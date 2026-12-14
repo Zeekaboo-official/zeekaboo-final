@@ -27,7 +27,7 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "postgresql://neondb_owner:npg_1CuBrOAhT9fy@ep-winter-forest-bidx8jwe.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require",   // ← CHANGE
+      "id": "506bc3ec330141ca9a7d8af40abd15c5",   // ← CHANGE
       "localConnectionString": "postgresql://zeekaboo:zeekaboo@127.0.0.1:5432/zeekaboo"
     }
   ],
