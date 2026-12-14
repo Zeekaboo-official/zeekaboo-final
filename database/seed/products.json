@@ -1,0 +1,340 @@
+[
+  {
+    "id": 1,
+    "slug": "cuddly-teddy-bear-30-cm",
+    "name": "Cuddly Teddy Bear 30 cm",
+    "description": "Super soft teddy with stitched eyes, safe for little ones. A perfect birthday gift.",
+    "category_id": 7,
+    "ages": [
+      "0-2",
+      "3-5",
+      "6-8"
+    ],
+    "price": 1850,
+    "compare_at": null,
+    "stock": 8,
+    "sku": "ZK-001",
+    "badge": "Best seller",
+    "featured": true,
+    "active": true,
+    "art": "bear",
+    "color": "gold",
+    "created_at": "2026-12-07T22:55:11.266Z"
+  },
+  {
+    "id": 2,
+    "slug": "rainbow-baby-rattle-set-4-pcs",
+    "name": "Rainbow Baby Rattle Set (4 pcs)",
+    "description": "Easy-grip rattles with gentle sounds and bright colours for tiny hands.",
+    "category_id": 1,
+    "ages": [
+      "0-2"
+    ],
+    "price": 950,
+    "compare_at": null,
+    "stock": 15,
+    "sku": "ZK-002",
+    "badge": "",
+    "featured": false,
+    "active": true,
+    "art": "rattle",
+    "color": "pink",
+    "created_at": "2026-12-07T23:55:11.266Z"
+  },
+  {
+    "id": 3,
+    "slug": "wooden-abc-blocks-26-pcs",
+    "name": "Wooden ABC Blocks (26 pcs)",
+    "description": "Smooth wooden blocks with letters and pictures. Builds early reading and stacking skills.",
+    "category_id": 2,
+    "ages": [
+      "0-2",
+      "3-5"
+    ],
+    "price": 1450,
+    "compare_at": null,
+    "stock": 22,
+    "sku": "ZK-003",
+    "badge": "New",
+    "featured": true,
+    "active": true,
+    "art": "blocks",
+    "color": "teal",
+    "created_at": "2026-12-08T00:55:11.266Z"
+  },
+  {
+    "id": 4,
+    "slug": "friction-race-car",
+    "name": "Friction Race Car",
+    "description": "Push it back and let it zoom. No batteries needed.",
+    "category_id": 4,
+    "ages": [
+      "3-5",
+      "6-8"
+    ],
+    "price": 650,
+    "compare_at": null,
+    "stock": 12,
+    "sku": "ZK-004",
+    "badge": "",
+    "featured": false,
+    "active": true,
+    "art": "car",
+    "color": "pink",
+    "created_at": "2026-12-08T01:55:11.266Z"
+  },
+  {
+    "id": 5,
+    "slug": "rc-stunt-car-4wd",
+    "name": "RC Stunt Car 4WD",
+    "description": "Rechargeable remote control stunt car that flips and spins. Includes charging cable.",
+    "category_id": 4,
+    "ages": [
+      "6-8",
+      "9+"
+    ],
+    "price": 3450,
+    "compare_at": 3950,
+    "stock": 19,
+    "sku": "ZK-005",
+    "badge": "Sale",
+    "featured": true,
+    "active": true,
+    "art": "car",
+    "color": "teal",
+    "created_at": "2026-12-08T02:55:11.266Z"
+  },
+  {
+    "id": 6,
+    "slug": "talking-smart-robot",
+    "name": "Talking Smart Robot",
+    "description": "Dancing, talking robot with lights and music. Teaches simple coding moves.",
+    "category_id": 2,
+    "ages": [
+      "6-8",
+      "9+"
+    ],
+    "price": 5900,
+    "compare_at": null,
+    "stock": 9,
+    "sku": "ZK-006",
+    "badge": "New",
+    "featured": true,
+    "active": true,
+    "art": "robot",
+    "color": "sky",
+    "created_at": "2026-12-08T03:55:11.266Z"
+  },
+  {
+    "id": 7,
+    "slug": "kitchen-cooking-set",
+    "name": "Kitchen Cooking Set",
+    "description": "Pots, pans and play food for little chefs. Sparks pretend play.",
+    "category_id": 3,
+    "ages": [
+      "3-5",
+      "6-8"
+    ],
+    "price": 4500,
+    "compare_at": null,
+    "stock": 16,
+    "sku": "ZK-007",
+    "badge": "",
+    "featured": false,
+    "active": true,
+    "art": "pot",
+    "color": "pink",
+    "created_at": "2026-12-08T04:55:11.266Z"
+  },
+  {
+    "id": 8,
+    "slug": "doctor-play-kit",
+    "name": "Doctor Play Kit",
+    "description": "Stethoscope, thermometer and more in a carry case.",
+    "category_id": 3,
+    "ages": [
+      "3-5",
+      "6-8"
+    ],
+    "price": 2250,
+    "compare_at": null,
+    "stock": 23,
+    "sku": "ZK-008",
+    "badge": "",
+    "featured": false,
+    "active": true,
+    "art": "kit",
+    "color": "teal",
+    "created_at": "2026-12-08T05:55:11.266Z"
+  },
+  {
+    "id": 9,
+    "slug": "jigsaw-puzzle-100-pcs",
+    "name": "Jigsaw Puzzle 100 pcs",
+    "description": "Colourful animal puzzle with thick pieces. Great for focus and patience.",
+    "category_id": 6,
+    "ages": [
+      "6-8",
+      "9+"
+    ],
+    "price": 1200,
+    "compare_at": null,
+    "stock": 13,
+    "sku": "ZK-009",
+    "badge": "",
+    "featured": false,
+    "active": true,
+    "art": "puzzle",
+    "color": "gold",
+    "created_at": "2026-12-08T06:55:11.266Z"
+  },
+  {
+    "id": 10,
+    "slug": "ludo-snakes-2-in-1",
+    "name": "Ludo & Snakes 2-in-1",
+    "description": "Classic family board games on one fold-out board.",
+    "category_id": 6,
+    "ages": [
+      "6-8",
+      "9+"
+    ],
+    "price": 600,
+    "compare_at": null,
+    "stock": 20,
+    "sku": "ZK-010",
+    "badge": "Best seller",
+    "featured": true,
+    "active": true,
+    "art": "dice",
+    "color": "pink",
+    "created_at": "2026-12-08T07:55:11.266Z"
+  },
+  {
+    "id": 11,
+    "slug": "bath-duck-trio",
+    "name": "Bath Duck Trio",
+    "description": "Three floating squeaky ducks for happy bath time.",
+    "category_id": 1,
+    "ages": [
+      "0-2",
+      "3-5"
+    ],
+    "price": 650,
+    "compare_at": null,
+    "stock": 10,
+    "sku": "ZK-011",
+    "badge": "",
+    "featured": false,
+    "active": true,
+    "art": "duck",
+    "color": "gold",
+    "created_at": "2026-12-08T08:55:11.266Z"
+  },
+  {
+    "id": 12,
+    "slug": "wooden-train-set",
+    "name": "Wooden Train Set",
+    "description": "Engine and carriages with magnetic links. Builds fine motor skills.",
+    "category_id": 2,
+    "ages": [
+      "3-5",
+      "6-8"
+    ],
+    "price": 3200,
+    "compare_at": 3600,
+    "stock": 17,
+    "sku": "ZK-012",
+    "badge": "Sale",
+    "featured": false,
+    "active": true,
+    "art": "train",
+    "color": "teal",
+    "created_at": "2026-12-08T09:55:11.266Z"
+  },
+  {
+    "id": 13,
+    "slug": "kids-kick-scooter",
+    "name": "Kids Kick Scooter",
+    "description": "Three-wheel scooter with adjustable handle and light-up wheels.",
+    "category_id": 5,
+    "ages": [
+      "3-5",
+      "6-8",
+      "9+"
+    ],
+    "price": 7500,
+    "compare_at": null,
+    "stock": 24,
+    "sku": "ZK-013",
+    "badge": "",
+    "featured": false,
+    "active": true,
+    "art": "scooter",
+    "color": "sky",
+    "created_at": "2026-12-08T10:55:11.266Z"
+  },
+  {
+    "id": 14,
+    "slug": "bouncy-play-ball-set",
+    "name": "Bouncy Play Ball Set",
+    "description": "Soft, colourful balls for indoor and outdoor games.",
+    "category_id": 5,
+    "ages": [
+      "0-2",
+      "3-5",
+      "6-8"
+    ],
+    "price": 900,
+    "compare_at": null,
+    "stock": 14,
+    "sku": "ZK-014",
+    "badge": "",
+    "featured": false,
+    "active": true,
+    "art": "ball",
+    "color": "mint",
+    "created_at": "2026-12-08T11:55:11.266Z"
+  },
+  {
+    "id": 15,
+    "slug": "colouring-crayon-kit",
+    "name": "Colouring & Crayon Kit",
+    "description": "Washable crayons with a colouring book in a handy case.",
+    "category_id": 8,
+    "ages": [
+      "3-5",
+      "6-8"
+    ],
+    "price": 850,
+    "compare_at": null,
+    "stock": 21,
+    "sku": "ZK-015",
+    "badge": "",
+    "featured": false,
+    "active": true,
+    "art": "crayons",
+    "color": "gold",
+    "created_at": "2026-12-08T12:55:11.266Z"
+  },
+  {
+    "id": 16,
+    "slug": "plush-bunny-friend",
+    "name": "Plush Bunny Friend",
+    "description": "Long-ear soft bunny, gentle on skin and easy to hug.",
+    "category_id": 7,
+    "ages": [
+      "0-2",
+      "3-5"
+    ],
+    "price": 1650,
+    "compare_at": null,
+    "stock": 11,
+    "sku": "ZK-016",
+    "badge": "New",
+    "featured": false,
+    "active": true,
+    "art": "bunny",
+    "color": "lav",
+    "created_at": "2026-12-08T13:55:11.266Z"
+  }
+]

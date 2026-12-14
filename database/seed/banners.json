@@ -1,0 +1,46 @@
+[
+  {
+    "theme": "aqua",
+    "tag": "",
+    "title": "Everything",
+    "highlight": "kids love!",
+    "text": "Toys, games and gifts for kids of every age. Shop online or visit our store in Gulshan-e-Iqbal.",
+    "button": "Shop all toys",
+    "link": "/shop",
+    "sticker": "Free delivery Rs 5,000+",
+    "art": "mascot"
+  },
+  {
+    "theme": "pink",
+    "tag": "Sale",
+    "title": "Toys on",
+    "highlight": "sale",
+    "text": "Lower prices on selected toys. Grab them before they sell out.",
+    "button": "See sale toys",
+    "link": "/shop?sale=1",
+    "sticker": "SALE!",
+    "art": "sale"
+  },
+  {
+    "theme": "gold",
+    "tag": "Birthday gifts",
+    "title": "Gifts they'll",
+    "highlight": "remember",
+    "text": "Gifts for every age, with gift wrapping. Message us on WhatsApp and we'll help you pick the perfect gift.",
+    "button": "Shop soft toys",
+    "link": "/c/soft-toys",
+    "sticker": "Gift wrap",
+    "art": "gift"
+  },
+  {
+    "theme": "lav",
+    "tag": "Gulshan-e-Iqbal, Karachi",
+    "title": "Visit our",
+    "highlight": "store",
+    "text": "See the toys up close and bring the kids along. KDA Market, Gulshan-e-Iqbal.",
+    "button": "Store details",
+    "link": "/page/contact",
+    "sticker": "KDA Market",
+    "art": "store"
+  }
+]

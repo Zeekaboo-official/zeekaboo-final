@@ -1,0 +1,43 @@
+// Admin: registered customers.
+const { query } = require('../../db');
+const { str, int } = require('../../utils/helpers');
+const { HttpError } = require('../../utils/errors');
+
+exports.list = async (req, res) => {
+  const params = []; const where = [];
+  if (req.query.q) {
+    params.push(`%${str(req.query.q, 80).replace(/[%_\\]/g, (m) => '\\' + m)}%`);
+    where.push(`(c.name ILIKE $${params.length} OR c.email ILIKE $${params.length} OR c.phone ILIKE $${params.length})`);
+  }
+  if (['active', 'blocked'].includes(req.query.status)) { params.push(req.query.status); where.push(`c.status=$${params.length}`); }
+  const w = where.length ? 'WHERE ' + where.join(' AND ') : '';
+  const page = Math.max(1, int(req.query.page, 1)); const limit = 50;
+  const [rows, count] = await Promise.all([
+    query(`SELECT c.id, c.name, c.email, c.phone, c.status, c.created_at, c.last_login_at,
+        (SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id) AS orders,
+        (SELECT COALESCE(SUM(total),0) FROM orders o WHERE o.customer_id=c.id AND o.status<>'cancelled') AS spent
+      FROM customers c ${w} ORDER BY c.id DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}`, params),
+    query(`SELECT COUNT(*) AS n FROM customers c ${w}`, params),
+  ]);
+  res.json({ items: rows.rows, total: count.rows[0].n, page, limit });
+};
+
+exports.get = async (req, res) => {
+  const id = int(req.params.id);
+  const c = (await query('SELECT id, name, email, phone, status, created_at, last_login_at FROM customers WHERE id=$1', [id])).rows[0];
+  if (!c) throw new HttpError('Customer not found', 404);
+  const [addresses, orders] = await Promise.all([
+    query('SELECT id, label, name, phone, city, address, is_default FROM customer_addresses WHERE customer_id=$1 ORDER BY is_default DESC, id', [id]),
+    query(`SELECT id, number, total, status, payment_method, payment_status, created_at,
+      (SELECT CAST(SUM(qty) AS INTEGER) FROM order_items i WHERE i.order_id=orders.id) AS items FROM orders WHERE customer_id=$1 ORDER BY created_at DESC LIMIT 200`, [id]),
+  ]);
+  res.json({ customer: c, addresses: addresses.rows, orders: orders.rows, spent: orders.rows.filter((o) => o.status !== 'cancelled').reduce((s, o) => s + o.total, 0) });
+};
+
+// Block / unblock an account. Blocked customers are logged out on their next click and cannot log in; their orders stay.
+exports.setStatus = async (req, res) => {
+  const status = req.body.status === 'blocked' ? 'blocked' : 'active';
+  const r = await query('UPDATE customers SET status=$2, updated_at=NOW() WHERE id=$1', [int(req.params.id), status]);
+  if (!r.rowCount) throw new HttpError('Customer not found', 404);
+  res.json({ ok: true, status });
+};

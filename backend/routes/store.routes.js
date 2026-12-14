@@ -1,0 +1,19 @@
+// /api/… – public shop API
+const express = require('express');
+const c = require('../controllers/store.controller');
+const limit = require('../middleware/rate-limit');
+const upload = require('../middleware/upload');
+const { asyncHandler: h } = require('../utils/errors');
+
+const r = express.Router();
+r.get('/boot', h(c.boot));
+r.get('/boot.js', h(c.bootScript));
+r.get('/products', h(c.products));
+r.get('/products/:slug', h(c.product));
+r.get('/pages/:slug', h(c.page));
+r.post('/cart/quote', limit.quote, h(c.quote));
+r.post('/orders', limit.orders, h(c.placeOrder));
+r.get('/orders/:number', h(c.order));
+r.post('/orders/:number/proof', limit.uploads, upload.images(1).single('image'), h(c.transferProof));
+r.get('/track', limit.track, h(c.track));
+module.exports = r;

@@ -1,0 +1,366 @@
+{
+  "_readme": "Source of the <head> and <script> lists of every HTML page. Edit this file, then run: npm run pages  (rewrites the HTML files in public/). To add an information page: npm run new-page -- my-page \"My page title\"",
+  "storeTitle": "Zeekaboo",
+  "adminTitle": "Zeekaboo Admin",
+  "storeDescription": "Zeekaboo – a colourful toy shop in Karachi. Toys for every age, delivered across Pakistan.",
+  "adminDescription": "Zeekaboo admin panel",
+  "storeCss": [
+    "theme",
+    "base",
+    "header",
+    "home",
+    "products",
+    "cart",
+    "checkout",
+    "order",
+    "pages",
+    "footer",
+    "unused-quick-view",
+    "responsive",
+    "account"
+  ],
+  "adminCss": [
+    "admin-theme",
+    "admin-base",
+    "admin-layout",
+    "admin-components",
+    "admin-login-toast",
+    "admin-responsive",
+    "admin-dialogs",
+    "admin-extra"
+  ],
+  "storeScriptsBefore": [
+    "/api/boot.js",
+    "site-config",
+    "brand",
+    "art",
+    "links",
+    "site",
+    "store/core",
+    "store/cart",
+    "store/components/announcement-bar",
+    "store/components/header",
+    "store/components/category-menu",
+    "store/components/footer",
+    "store/components/cart-drawer",
+    "store/layout",
+    "store/product-card",
+    "store/navigation"
+  ],
+  "storeScriptsAfter": [
+    "store/main"
+  ],
+  "adminScriptsBefore": [
+    "art",
+    "links",
+    "admin-site",
+    "admin/core"
+  ],
+  "adminScriptsAfter": [
+    "admin/layout"
+  ],
+  "storePages": [
+    {
+      "file": "index.html",
+      "page": "home",
+      "scripts": [
+        "store/sections/home/hero",
+        "store/sections/home/trust",
+        "store/sections/home/shop-by-age",
+        "store/sections/home/shop-by-category",
+        "store/sections/home/top-picks",
+        "store/sections/home/new-arrivals",
+        "store/sections/home/visit-store",
+        "store/pages/home"
+      ],
+      "comment": "Home page: banner slider, shop by age, shop by category, top picks, new arrivals, visit our store"
+    },
+    {
+      "file": "pages/shop.html",
+      "page": "shop",
+      "scripts": [
+        "store/pages/shop"
+      ],
+      "comment": "All toys and search results. Filters: ?q= (search) ?age= ?sort= ?sale=1"
+    },
+    {
+      "file": "pages/category.html",
+      "page": "category",
+      "scripts": [
+        "store/pages/shop"
+      ],
+      "comment": "One category: ?c=category-link-name (e.g. ?c=soft-toys)"
+    },
+    {
+      "file": "pages/product-details.html",
+      "page": "product",
+      "scripts": [
+        "store/pages/product"
+      ],
+      "comment": "Product details: ?p=product-link-name"
+    },
+    {
+      "file": "pages/checkout.html",
+      "page": "checkout",
+      "scripts": [
+        "store/pages/checkout"
+      ],
+      "comment": "Checkout (the cart itself is the slide-out drawer on every page)",
+      "private": true
+    },
+    {
+      "file": "pages/order.html",
+      "page": "order",
+      "scripts": [
+        "store/pages/order"
+      ],
+      "comment": "Order confirmation / status: ?no=ORDER-NUMBER&t=private-key",
+      "private": true
+    },
+    {
+      "file": "pages/order-tracking.html",
+      "page": "track",
+      "scripts": [
+        "store/pages/track"
+      ],
+      "comment": "Track an order with order number + mobile number"
+    },
+    {
+      "file": "pages/about.html",
+      "page": "text",
+      "slug": "about",
+      "scripts": [
+        "store/pages/content-page"
+      ],
+      "comment": "About us – text is edited in Admin panel → Pages"
+    },
+    {
+      "file": "pages/contact.html",
+      "page": "text",
+      "slug": "contact",
+      "scripts": [
+        "store/pages/content-page"
+      ],
+      "comment": "Contact us – text is edited in Admin panel → Pages"
+    },
+    {
+      "file": "pages/privacy-policy.html",
+      "page": "text",
+      "slug": "privacy",
+      "scripts": [
+        "store/pages/content-page"
+      ],
+      "comment": "Privacy policy – text is edited in Admin panel → Pages"
+    },
+    {
+      "file": "pages/terms-conditions.html",
+      "page": "text",
+      "slug": "terms",
+      "scripts": [
+        "store/pages/content-page"
+      ],
+      "comment": "Terms & conditions – text is edited in Admin panel → Pages"
+    },
+    {
+      "file": "pages/shipping.html",
+      "page": "text",
+      "slug": "shipping",
+      "scripts": [
+        "store/pages/content-page"
+      ],
+      "comment": "Delivery information – text is edited in Admin panel → Pages"
+    },
+    {
+      "file": "pages/returns.html",
+      "page": "text",
+      "slug": "returns",
+      "scripts": [
+        "store/pages/content-page"
+      ],
+      "comment": "Returns & exchanges – text is edited in Admin panel → Pages"
+    },
+    {
+      "file": "pages/page.html",
+      "page": "text",
+      "scripts": [
+        "store/pages/content-page"
+      ],
+      "comment": "Any extra page added in Admin panel → Pages: ?slug=page-link-name"
+    },
+    {
+      "file": "pages/account.html",
+      "page": "account",
+      "scripts": [
+        "store/pages/account"
+      ],
+      "comment": "My account: orders, saved addresses, profile and password (?tab=orders|addresses|profile)",
+      "private": true
+    },
+    {
+      "file": "pages/login.html",
+      "page": "login",
+      "scripts": [
+        "store/pages/account"
+      ],
+      "comment": "Customer log in (?next=/page to return to)",
+      "private": true
+    },
+    {
+      "file": "pages/register.html",
+      "page": "register",
+      "scripts": [
+        "store/pages/account"
+      ],
+      "comment": "Create a customer account",
+      "private": true
+    },
+    {
+      "file": "pages/forgot-password.html",
+      "page": "forgot-password",
+      "scripts": [
+        "store/pages/account"
+      ],
+      "comment": "Forgot password: emails a reset link",
+      "private": true
+    },
+    {
+      "file": "pages/reset-password.html",
+      "page": "reset-password",
+      "scripts": [
+        "store/pages/account"
+      ],
+      "comment": "Choose a new password (?token= from the email)",
+      "private": true
+    },
+    {
+      "file": "pages/404.html",
+      "page": "notfound",
+      "scripts": [],
+      "comment": "Page not found (the server shows this for unknown addresses, so it uses /-paths)",
+      "private": true,
+      "root": "/"
+    }
+  ],
+  "adminPages": [
+    {
+      "file": "admin/dashboard.html",
+      "page": "dashboard",
+      "scripts": [
+        "admin/views/dashboard"
+      ],
+      "comment": "Dashboard"
+    },
+    {
+      "file": "admin/index.html",
+      "page": "login",
+      "scripts": [
+        "admin/views/dashboard"
+      ],
+      "comment": "Admin login. Goes to the dashboard after login."
+    },
+    {
+      "file": "admin/orders.html",
+      "page": "orders",
+      "scripts": [
+        "admin/views/orders"
+      ],
+      "comment": "Orders list. Filters: ?q= ?status= ?payment_status= ?from= ?to= ?customer= ?page="
+    },
+    {
+      "file": "admin/order.html",
+      "page": "order",
+      "scripts": [
+        "admin/views/orders"
+      ],
+      "comment": "One order: ?id=ORDER-ID"
+    },
+    {
+      "file": "admin/products.html",
+      "page": "products",
+      "scripts": [
+        "admin/views/products"
+      ],
+      "comment": "Products list (stock and show/hide can be changed here). Filters: ?q= ?cat= ?status= ?stock=low ?page="
+    },
+    {
+      "file": "admin/product-edit.html",
+      "page": "product-edit",
+      "scripts": [
+        "admin/views/products"
+      ],
+      "comment": "Add product (no ?id) or edit product (?id=PRODUCT-ID)"
+    },
+    {
+      "file": "admin/categories.html",
+      "page": "categories",
+      "scripts": [
+        "admin/views/categories"
+      ],
+      "comment": "Categories (?edit=ID or ?edit=new)"
+    },
+    {
+      "file": "admin/inventory.html",
+      "page": "inventory",
+      "scripts": [
+        "admin/views/inventory"
+      ],
+      "comment": "Inventory: stock levels, add/remove stock, stock history (?q= ?stock=low|out ?page=)"
+    },
+    {
+      "file": "admin/customers.html",
+      "page": "customers",
+      "scripts": [
+        "admin/views/customers"
+      ],
+      "comment": "Registered customers (?q= ?status= ?page=)"
+    },
+    {
+      "file": "admin/customer.html",
+      "page": "customer",
+      "scripts": [
+        "admin/views/customers"
+      ],
+      "comment": "One customer: ?id=CUSTOMER-ID"
+    },
+    {
+      "file": "admin/coupons.html",
+      "page": "coupons",
+      "scripts": [
+        "admin/views/coupons"
+      ],
+      "comment": "Discount codes (?edit=ID or ?edit=new)"
+    },
+    {
+      "file": "admin/pages.html",
+      "page": "pages",
+      "scripts": [
+        "admin/views/pages"
+      ],
+      "comment": "Information pages (?edit=page-link-name or ?edit=new)"
+    },
+    {
+      "file": "admin/settings.html",
+      "page": "settings",
+      "scripts": [
+        "admin/views/settings"
+      ],
+      "comment": "Settings (owner only): store details, home page slides (banners), search engines, payments, delivery, cities"
+    },
+    {
+      "file": "admin/users.html",
+      "page": "users",
+      "scripts": [
+        "admin/views/users"
+      ],
+      "comment": "Admin users (owner only)"
+    },
+    {
+      "file": "admin/account.html",
+      "page": "account",
+      "scripts": [
+        "admin/views/account"
+      ],
+      "comment": "My admin profile and password"
+    }
+  ]
+}

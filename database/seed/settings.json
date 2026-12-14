@@ -1,0 +1,55 @@
+{
+  "storeName": "Zeekaboo",
+  "tagline": "Everything kids love",
+  "whatsapp": "923001234567",
+  "phone": "0300 1234567",
+  "email": "zeekaboo.official@gmail.com",
+  "address": "KDA Market, Gulshan-e-Iqbal, Karachi",
+  "mapsQuery": "KDA Market Gulshan-e-Iqbal Karachi",
+  "hours": "Every day, 12 pm – 11 pm",
+  "announcements": [
+    "Visit our store: KDA Market, Gulshan-e-Iqbal",
+    "Delivery across Pakistan",
+    "Cash on Delivery",
+    "Free delivery on orders over Rs 5,000",
+    "Order on WhatsApp",
+    "Gift wrapping available"
+  ],
+  "social": {
+    "instagram": "https://www.instagram.com/zeekaboo.official",
+    "facebook": "https://www.facebook.com/Zeekaboo",
+    "tiktok": ""
+  },
+  "delivery": {
+    "karachiFee": 200,
+    "otherFee": 300,
+    "freeOver": 5000,
+    "karachiDays": "1–2 days",
+    "otherDays": "3–5 working days"
+  },
+  "cities": [
+    "Karachi",
+    "Lahore",
+    "Islamabad",
+    "Rawalpindi",
+    "Faisalabad",
+    "Multan",
+    "Hyderabad",
+    "Peshawar",
+    "Quetta",
+    "Sialkot",
+    "Gujranwala",
+    "Other"
+  ],
+  "payments": {
+    "cod": true,
+    "bank": true,
+    "payfast": true
+  },
+  "bankAccounts": "",
+  "seo": {
+    "title": "Zeekaboo | Toys, games and gifts in Pakistan",
+    "description": "Shop toys, games and gifts for kids of every age. Cash on Delivery across Pakistan, or visit our store in Gulshan-e-Iqbal, Karachi."
+  },
+  "lowStockAlert": 3
+}

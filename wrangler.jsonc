@@ -1,0 +1,67 @@
+// Cloudflare Workers configuration for Zeekaboo.
+// Fill in the value marked "← CHANGE" (the Hyperdrive id – see docs/CLOUDFLARE_DEPLOYMENT.md); everything else can stay.
+// Secrets (SESSION_SECRET, ADMIN_PASSWORD, SMTP_PASS, PAYFAST_SECURED_KEY…) are NOT written here: add them in the
+// Cloudflare dashboard → Workers & Pages → zeekaboo → Settings → Variables and Secrets → Add → type "Secret".
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zeekaboo",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-10-01",
+  // nodejs_compat: Node.js APIs used by Express, pg, bcryptjs, nodemailer… (also fills process.env from vars and secrets)
+  "compatibility_flags": ["nodejs_compat"],
+
+  // The website files (public/) are served directly by Cloudflare. Only /api/* and /pay/* always go to the Worker;
+  // any path that is not a file (/, /shop, /uploads/…, /sitemap.xml…) also goes to the Worker.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": ["/api/*", "/pay/*"]
+  },
+
+  // PostgreSQL through Hyperdrive. Create it in the dashboard (Storage & Databases → Hyperdrive → Create configuration,
+  // paste your Neon connection string) and paste its id below.
+  // localConnectionString is only used by "npm run dev" on your computer (a local PostgreSQL). Instead of editing it you can set
+  // the environment variable CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE (see docs/LOCAL_DEVELOPMENT.md).
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "postgresql://neondb_owner:npg_1CuBrOAhT9fy@ep-winter-forest-bidx8jwe.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require",   // ← CHANGE
+      "localConnectionString": "postgresql://zeekaboo:zeekaboo@127.0.0.1:5432/zeekaboo"
+    }
+  ],
+
+  // Uploaded photos (products, categories, banners). Create the bucket in the dashboard: R2 → Create bucket → zeekaboo-uploads
+  "r2_buckets": [
+    { "binding": "UPLOADS", "bucket_name": "zeekaboo-uploads" }
+  ],
+
+  // Cloudflare Images: resizes uploaded photos and converts them to WebP (like the Node.js version does with sharp).
+  // Remove this block to store photos exactly as uploaded instead.
+  "images": { "binding": "IMAGES" },
+
+  // Hourly jobs: cancel online orders unpaid for 24 hours, remove expired login sessions
+  "triggers": { "crons": ["17 * * * *"] },
+
+  // Settings that are not secret (see .env.example for what each one does)
+  "vars": {
+    "NODE_ENV": "production",
+    // The live address of the shop: used in order emails, password-reset links, the sitemap and PayFast's return/notification
+    // addresses. The site also works on its workers.dev address for testing before the domain is moved (docs/LIVE_DEPLOYMENT.md).
+    "BASE_URL": "https://zeekaboo.com",
+    "STORAGE_DRIVER": "r2",
+    "TRUST_PROXY": "true",
+    "UPLOAD_MAX_MB": "8",
+    "SMTP_PORT": "465",
+    "SMTP_SECURE": "true",
+    "PAYFAST_MODE": "sandbox",
+    "PAYFAST_MERCHANT_NAME": "Zeekaboo"
+  },
+
+  // "sharp" (native image library) cannot run on Workers – see worker/stubs/sharp.js.
+  // Express 4's body-parser uses iconv-lite 0.4, whose browser build breaks on Workers; 0.6 has the same API and works.
+  "alias": { "sharp": "./worker/stubs/sharp.js", "iconv-lite": "iconv-lite-workers" },
+
+  "observability": { "enabled": true }
+}

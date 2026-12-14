@@ -1,0 +1,104 @@
+// Public shop API: start-up data, products, pages, cart prices, placing and viewing orders, tracking.
+const { query } = require('../db');
+const { getSettings } = require('../services/settings');
+const { listBanners } = require('../services/banners');
+const catalog = require('../services/catalog');
+const orders = require('../services/orders');
+const notify = require('../services/notifications');
+const { processProof } = require('../services/storage');
+const { str, normalizePhone, safeEqual } = require('../utils/helpers');
+const { HttpError } = require('../utils/errors');
+
+// Everything the store pages need to start (same shape the front end used in the demo)
+async function bootData() {
+  const s = await getSettings();
+  const [cats, slides] = await Promise.all([catalog.listCategories(), listBanners()]);
+  return {
+    settings: {
+      storeName: s.storeName, tagline: s.tagline, whatsapp: s.whatsapp, phone: s.phone, email: s.email,
+      address: s.address, mapsQuery: s.mapsQuery, hours: s.hours, announcements: s.announcements, social: s.social,
+      delivery: s.delivery, cities: s.cities, slides, lowStockAlert: s.lowStockAlert, seo: s.seo,
+    },
+    paymentMethods: orders.paymentMethods(s),
+    // Shown at checkout when "Bank transfer" is chosen (the same details appear on the order page)
+    bankAccounts: orders.paymentMethods(s).includes('bank') ? s.bankAccounts : '',
+    provinces: orders.PROVINCES,
+    categories: cats.map((c) => ({ slug: c.slug, name: c.name, description: c.description, art: c.art, color: c.color, extra: c.extra_art, image: c.image, count: c.product_count })),
+  };
+}
+
+exports.boot = async (req, res) => { res.set('Cache-Control', 'no-cache'); res.json(await bootData()); };
+
+// Loaded with <script src="/api/boot.js"> before the page scripts, so pages start without waiting
+exports.bootScript = async (req, res) => {
+  const data = JSON.stringify(await bootData()).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, '');
+  res.set('Content-Type', 'application/javascript; charset=utf-8');
+  res.set('Cache-Control', 'no-cache');
+  res.send(`window.ZK_BOOT=${data};`);
+};
+
+exports.products = async (req, res) => { res.set('Cache-Control', 'no-cache'); res.json(await catalog.listProducts(req.query)); };
+
+exports.product = async (req, res) => {
+  const p = await catalog.getProduct(req.params.slug);
+  if (!p) throw new HttpError('Product not found', 404);
+  const related = p.category ? (await catalog.listProducts({ cat: p.category.slug, exclude: p.id, limit: 4 })).items : [];
+  res.set('Cache-Control', 'no-cache');
+  res.json({ product: p, related });
+};
+
+exports.page = async (req, res) => {
+  const r = await query('SELECT slug, title, body, updated_at FROM pages WHERE slug=$1', [str(req.params.slug, 80)]);
+  if (!r.rows[0]) throw new HttpError('Page not found', 404);
+  res.json(r.rows[0]);
+};
+
+exports.quote = async (req, res) => {
+  const items = Array.isArray(req.body.items) ? req.body.items : [];
+  if (!items.length) return res.json({ lines: [], subtotal: 0, discount: 0, deliveryFee: 0, total: 0 });
+  res.json(await orders.quote({ items, city: req.body.city, coupon: req.body.coupon }));
+};
+
+exports.placeOrder = async (req, res) => {
+  const { order, items, duplicate } = await orders.createOrder(req.body || {}, { customerId: req.customer ? req.customer.id : null });
+  if (!duplicate) notify.orderPlaced(order, items);
+  const t = encodeURIComponent(order.access_token);
+  const next = order.payment_method === 'payfast' && order.payment_status !== 'paid'
+    ? `/pay/payfast/${encodeURIComponent(order.number)}?t=${t}`
+    : `/order/${encodeURIComponent(order.number)}?t=${t}`;
+  res.status(duplicate ? 200 : 201).json({ number: order.number, token: order.access_token, next, duplicate });
+};
+
+exports.order = async (req, res) => {
+  const o = await orders.getOrderPublic(req.params.number, String(req.query.t || ''));
+  if (!o) throw new HttpError('Order not found', 404);
+  res.set('Cache-Control', 'no-store');
+  res.json({ order: o, bankAccounts: o.payment_method === 'bank' ? (await getSettings()).bankAccounts : '' });
+};
+
+// Bank / wallet transfer: the customer sends the transaction ID and/or a screenshot
+exports.transferProof = async (req, res) => {
+  const o = (await query('SELECT * FROM orders WHERE number=$1', [str(req.params.number, 40)])).rows[0];
+  const t = String(req.body.t || req.query.t || '');
+  if (!o || !safeEqual(o.access_token, t)) throw new HttpError('Order not found', 404);
+  if (o.payment_method !== 'bank') throw new HttpError('This order does not use bank transfer.');
+  if (o.payment_status === 'paid') throw new HttpError('This order is already paid.');
+  if (o.status === 'cancelled') throw new HttpError('This order was cancelled.');
+  const ref = str(req.body.ref, 80);
+  if (!ref && !req.file) throw new HttpError('Please enter the transaction ID or attach a screenshot.');
+  const proof = req.file ? await processProof(req.file.buffer) : null;
+  await orders.addTransferProof(o, ref, proof);
+  notify.transferProofSent(o);
+  res.json({ ok: true });
+};
+
+exports.track = async (req, res) => {
+  const number = str(req.query.number, 40).toUpperCase();
+  const phone = normalizePhone(req.query.phone);
+  if (!number || !phone) throw new HttpError('Please enter your order number and mobile number.');
+  const o = (await query('SELECT number, access_token FROM orders WHERE number=$1 AND phone=$2', [number, phone])).rows[0];
+  if (!o) throw new HttpError('We could not find an order with these details.', 404);
+  res.json({ number: o.number, token: o.access_token });
+};
+
+exports.bootData = bootData;

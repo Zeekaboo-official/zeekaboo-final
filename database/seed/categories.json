@@ -1,0 +1,162 @@
+[
+  {
+    "id": 1,
+    "slug": "baby-toddler",
+    "name": "Baby & Toddler",
+    "description": "Rattles, teethers, bath toys and first toys for little ones.",
+    "art": "rattle",
+    "color": "pink",
+    "extra_art": [
+      [
+        "duck",
+        "gold"
+      ],
+      [
+        "ball",
+        "teal"
+      ]
+    ],
+    "position": 0,
+    "active": true
+  },
+  {
+    "id": 2,
+    "slug": "learning-stem",
+    "name": "Learning & STEM",
+    "description": "Blocks, puzzles, robots and science kits that make learning fun.",
+    "art": "blocks",
+    "color": "teal",
+    "extra_art": [
+      [
+        "robot",
+        "sky"
+      ],
+      [
+        "train",
+        "teal"
+      ]
+    ],
+    "position": 1,
+    "active": true
+  },
+  {
+    "id": 3,
+    "slug": "dolls-pretend-play",
+    "name": "Dolls & Pretend Play",
+    "description": "Dolls, kitchen sets, doctor kits and pretend play.",
+    "art": "pot",
+    "color": "lav",
+    "extra_art": [
+      [
+        "kit",
+        "teal"
+      ],
+      [
+        "bunny",
+        "pink"
+      ]
+    ],
+    "position": 2,
+    "active": true
+  },
+  {
+    "id": 4,
+    "slug": "cars-rc",
+    "name": "Cars & RC",
+    "description": "Friction cars, die-cast, tracks and remote control cars.",
+    "art": "car",
+    "color": "gold",
+    "extra_art": [
+      [
+        "car",
+        "teal"
+      ],
+      [
+        "car",
+        "pink"
+      ]
+    ],
+    "position": 3,
+    "active": true
+  },
+  {
+    "id": 5,
+    "slug": "outdoor-ride-ons",
+    "name": "Outdoor & Ride-ons",
+    "description": "Scooters, cycles, balls and outdoor fun.",
+    "art": "scooter",
+    "color": "sky",
+    "extra_art": [
+      [
+        "ball",
+        "pink"
+      ],
+      [
+        "ball",
+        "gold"
+      ]
+    ],
+    "position": 4,
+    "active": true
+  },
+  {
+    "id": 6,
+    "slug": "games-puzzles",
+    "name": "Games & Puzzles",
+    "description": "Board games, card games and jigsaw puzzles for the whole family.",
+    "art": "puzzle",
+    "color": "mint",
+    "extra_art": [
+      [
+        "dice",
+        "pink"
+      ],
+      [
+        "blocks",
+        "teal"
+      ]
+    ],
+    "position": 5,
+    "active": true
+  },
+  {
+    "id": 7,
+    "slug": "soft-toys",
+    "name": "Soft Toys",
+    "description": "Teddy bears, bunnies and cuddly friends.",
+    "art": "bear",
+    "color": "pink",
+    "extra_art": [
+      [
+        "bunny",
+        "lav"
+      ],
+      [
+        "duck",
+        "gold"
+      ]
+    ],
+    "position": 6,
+    "active": true
+  },
+  {
+    "id": 8,
+    "slug": "art-craft",
+    "name": "Art & Craft",
+    "description": "Crayons, clay, slime and colouring kits.",
+    "art": "crayons",
+    "color": "gold",
+    "extra_art": [
+      [
+        "puzzle",
+        "pink"
+      ],
+      [
+        "ball",
+        "teal"
+      ]
+    ],
+    "position": 7,
+    "active": true
+  }
+]
