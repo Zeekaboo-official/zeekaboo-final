@@ -1,0 +1,13 @@
+/* Information pages (about, contact, policies), not-found page, payment redirect page */
+.prose{max-width:760px;font-size:17px}
+.prose p{margin:0 0 14px;white-space:pre-line}
+.narrow{max-width:560px}
+.notfound{text-align:center;padding:60px 16px;display:grid;gap:14px;justify-items:center}
+.notfound .m{width:140px}
+/* payment redirect page */
+.paypage{background:var(--aqua);min-height:100vh;display:grid;place-items:center;padding:16px}
+.paybox{background:#fff;border-radius:28px;padding:32px;max-width:520px;text-align:center;display:grid;gap:12px}
+.paybox h1{font-size:28px}
+.spin{width:44px;height:44px;border-radius:50%;border:5px solid var(--aqua);border-top-color:var(--pink);margin:0 auto;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fsoc{display:flex;gap:10px;margin-top:14px}

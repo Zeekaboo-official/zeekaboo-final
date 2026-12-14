@@ -1,0 +1,52 @@
+/* Global styles (colours and fonts are set in theme.css): buttons, page bands, background decorations, messages, toast */
+/* VOICE  occasion: a cheerful kids toy shop, friendly and easy for parents
+   IDEA   the shop window of a toy store: peeking mascot, shelves of bright toys
+   PICTURE hero scene: the Zeekaboo character peeking over its wall with toys around it
+   COLOUR white + light aqua ground, purple ink, pink / golden / teal working colours
+   TYPE   Fredoka (logo letters) for headings + Nunito for text
+   LAYOUT laptop: hero text left, scene right, then trust row, ages, categories, shop grid; phone: stacked */
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-body);overflow-x:clip}
+h1,h2,h3{font-family:var(--font-heading);line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,40px)}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:var(--page-width);margin:0 auto;padding:0 var(--page-side)}
+.band{padding:clamp(36px,5vw,72px) 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;border:0;font-weight:800;font-size:16px;text-decoration:none;white-space:nowrap}
+.btn.pink{background:var(--pink);color:#fff}.btn.pink:hover{background:#e23468}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.btn.ghost:hover{background:var(--goldl)}
+.btn.teal{background:var(--teal);color:#fff}.btn.teal:hover{background:#18a8a1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cband{position:relative;background-color:var(--bandc)}
+.cband::before{content:"";position:absolute;left:0;right:0;top:-39px;height:40px;background:var(--bandc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C100 4 200 4 300 18S500 36 600 20 800 2 900 16 1100 34 1200 14V40Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C100 4 200 4 300 18S500 36 600 20 800 2 900 16 1100 34 1200 14V40Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;pointer-events:none}
+.pat{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' opacity='.11'%3E%3Ccircle cx='32' cy='34' r='9' stroke='%23F7457A'/%3E%3Cpath d='M132 22v18M123 31h18' stroke='%2322BDB5'/%3E%3Cpath d='M30 136c8-8 16-8 24 0s16 8 24 0' stroke='%23E39A00'/%3E%3Ccircle cx='150' cy='150' r='5' fill='%239B7BE0' stroke='none'/%3E%3Cpath d='M168 78l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z' stroke='%23F7457A'/%3E%3Crect x='86' y='92' width='14' height='14' rx='3' transform='rotate(20 93 99)' stroke='%2322BDB5'/%3E%3C/g%3E%3C/svg%3E");background-size:200px 200px}
+.cband>.wrap{position:relative;z-index:1}
+.deco{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.blob{position:absolute;width:clamp(220px,26vw,420px);aspect-ratio:1;background:var(--blobc);opacity:.9}
+.blob.a{left:calc(-1 * clamp(110px,13vw,210px));top:8%;border-radius:42% 58% 63% 37%/41% 44% 56% 59%;animation:drift 14s ease-in-out infinite}
+.blob.b{right:calc(-1 * clamp(110px,13vw,210px));bottom:4%;border-radius:58% 42% 37% 63%/52% 61% 39% 48%;animation:drift 16s ease-in-out infinite reverse}
+@keyframes drift{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(14px,-18px) rotate(8deg)}}
+.sh{position:absolute;width:clamp(44px,4.5vw,72px)}
+.sh.p1{left:3.5%;top:16%}.sh.p2{right:4%;top:20%}.sh.p3{left:6%;bottom:12%}.sh.p4{right:5.5%;bottom:16%}
+.sechead h2::after{content:"";display:block;width:110px;height:13px;margin-top:10px;background:var(--sq,var(--pink));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M3 9c10-8 18-8 28 0s18 8 28 0 18-8 28 0 18 8 28 0' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") left/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M3 9c10-8 18-8 28 0s18 8 28 0 18-8 28 0 18 8 28 0' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") left/contain no-repeat}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.zsh *{fill:#2A1650!important;stroke:none!important;opacity:1!important}
+.zol *{stroke:#2A1650;stroke-width:5;stroke-linejoin:round}
+.sechead{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sechead p{margin:6px 0 0;color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:#fff;font-weight:800;padding:12px 20px;border-radius:999px;z-index:70;transition:transform .25s,visibility .25s;white-space:nowrap;visibility:hidden}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.skip{position:absolute;left:-999px;top:8px;z-index:100;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px}
+.skip:focus{left:8px}
+#app{outline:none;min-height:50vh}
+.loading{padding:80px 16px;text-align:center;color:var(--soft);font-weight:800}
+.sec{padding:clamp(36px,5vw,64px) 0}
+.sechead a.btn{min-height:42px}
+.msg{font-size:14px;font-weight:700;border-radius:12px;padding:10px 12px}
+.msg.err{background:#FFE3EA;color:#A3123F}.msg.ok{background:#DDF4F1;color:#0E6E69}
+.formerr{margin-top:10px}
+.btn[disabled]{opacity:.6;pointer-events:none}

@@ -1,0 +1,13 @@
+/* Admin: additions for the full website – customers, inventory, admin users, category photos, refund option */
+.pill.active{background:#DDF4F1;color:#0E6E69}.pill.blocked{background:#FFE1E1;color:#B42318}
+.pill.owner{background:#FFF1CC;color:#8A5A00}.pill.staff{background:#EDE6FB;color:#4B2C8F}
+.pill.in{background:#DDF4F1;color:#0E6E69}.pill.out{background:#FFE1E1;color:#B42318}
+.restock{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 12px}
+.restock[hidden]{display:none}
+.restock input{width:18px;height:18px}
+.adj{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.adj input[type=number]{width:84px;height:36px;border-radius:10px;border:2px solid var(--line);padding:0 8px;font:inherit}
+.adj select{height:36px;border-radius:10px;border:2px solid var(--line);padding:0 6px;font:inherit;background:#fff}
+.chg-plus{color:#0E6E69;font-weight:800}.chg-minus{color:var(--red);font-weight:800}
+.catimg{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.catimg img{width:96px;height:96px;object-fit:cover;border-radius:16px;border:2px solid var(--line);background:#fff}

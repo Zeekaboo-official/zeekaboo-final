@@ -1,0 +1,16 @@
+/* Tablet and phone layouts (all screen-size rules in one place, in their original order) */
+@media(max-width:1180px){.sh{display:none}}
+@media(max-width:720px){.hd{flex-wrap:wrap;height:auto;padding:10px 0;gap:10px}.logo-link{height:38px}.search{order:3;flex-basis:100%;max-width:none}}
+@media(max-width:1100px){.sbtn{display:none}}
+@media(max-width:760px){.slide .wrap{grid-template-columns:1fr;min-height:0;gap:8px;padding-bottom:56px}.scene{max-width:400px;width:100%;margin:0 auto}.slide p{font-size:17px;margin:12px 0 18px}}
+@media(max-width:860px){.trust .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.trust .wrap{grid-template-columns:1fr}}
+@media(max-width:760px){.ages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.catgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card .body{padding:12px}.res{margin-left:0;width:100%}}
+@media(max-width:760px){.store .wrap{grid-template-columns:1fr}}
+@media(max-width:860px){.fg{grid-template-columns:repeat(2,minmax(0,1fr))}.fg>div:first-child{grid-column:1/-1}}
+@media(max-width:820px){.pdp{grid-template-columns:1fr}}
+@media(max-width:820px){.ord{grid-template-columns:1fr}.steps li{font-size:11px}}
+@media(max-width:720px){.hd{padding:10px max(4vw,16px)}}

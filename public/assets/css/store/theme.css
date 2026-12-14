@@ -1,0 +1,32 @@
+/* STORE THEME – change the look of the whole shop here.
+   These variables are used by every other store CSS file (base, header, home, products, cart, checkout, footer…).
+   Load order on every page: theme.css → base.css → header.css → … → responsive.css → account.css
+
+   Breakpoints (screen widths where the layout changes) are in the @media rules: most are in responsive.css
+   (1180, 1100, 1000, 860, 820, 760, 720, 700 px); checkout.css (760 px), account.css (760, 430, 350 px). */
+:root{
+  color-scheme:light;
+
+  /* Colours */
+  --bg:#fff;          /* page background */
+  --aqua:#D9F3F1;     /* light aqua (backgrounds, trust icons) */
+  --ink:#2A1650;      /* main text and dark purple */
+  --soft:#5B4E7A;     /* secondary text */
+  --pink:#F7457A;     /* main buttons, prices, highlights */
+  --gold:#FFB81C;     /* yellow accents */
+  --teal:#22BDB5;     /* teal buttons and focus ring */
+  --line:#E7E3EF;     /* borders and dividers */
+  --pinkl:#FFE3EA;    /* light pink */
+  --goldl:#FFF1CC;    /* light yellow */
+  --lav:#ECE6F7;      /* light lavender */
+
+  /* Fonts (files in assets/fonts/, loaded by assets/fonts/fonts.css) */
+  --font-body:Nunito,system-ui,sans-serif;     /* all normal text */
+  --font-heading:Fredoka,Nunito,sans-serif;    /* h1, h2, h3 */
+  --font-display:Fredoka,sans-serif;           /* big numbers, logo-style text (age cards, slide sticker, footer tag) */
+  --font-ui:Nunito,sans-serif;                 /* small labels (product badges, footer copyright) */
+
+  /* Page width and side padding of every section (.wrap) */
+  --page-width:1240px;
+  --page-side:max(4vw,16px);
+}

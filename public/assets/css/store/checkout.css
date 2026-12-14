@@ -1,0 +1,57 @@
+/* Checkout form, payment options, order summary, discount code */
+.co{padding:30px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+.co h2{font-size:30px;margin-bottom:14px}
+.f{display:grid;gap:6px;margin-bottom:12px}
+.f label{font-weight:800;font-size:15px}
+.f input,.f select,.f textarea{height:48px;border-radius:14px;border:2px solid var(--line);padding:0 14px;font-size:16px;background:#fff}
+.f textarea{height:80px;padding:10px 14px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--teal);outline:none}
+.f .err{color:#C81E4F;font-size:14px;font-weight:700;display:none}
+.f.bad input,.f.bad textarea{border-color:#C81E4F}.f.bad .err{display:block}
+.pay{display:grid;gap:8px}
+.pay label{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:700;cursor:pointer}
+.pay input{width:20px;height:20px;accent-color:var(--pink)}
+.pay label:has(input:checked){border-color:var(--pink);background:var(--pinkl)}
+.sum{background:#FBFAFD;border-radius:20px;padding:18px;display:grid;gap:8px;align-self:start}
+.sum .li{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.sum .li span:last-child{white-space:nowrap}
+.done{padding:40px 28px;text-align:center;display:grid;gap:14px;justify-items:center}
+.done .m{width:120px}
+/* Phone layout for checkout. It stays here (not in responsive.css) because, as in the original, the padding rule further down must win over it. */
+@media(max-width:760px){.co{grid-template-columns:1fr;padding:22px 18px}}
+/* checkout */
+.panel{background:#fff;border-radius:28px;box-shadow:0 6px 0 rgba(42,22,80,.08);border:2px solid var(--line)}
+.co{padding:clamp(18px,3vw,30px)}
+.co h2{font-size:26px;margin:6px 0 14px}
+.f .hint{font-size:13px;color:var(--soft)}
+.f.bad select{border-color:#C81E4F}
+.pay label{align-items:flex-start}
+.pay label small{display:block;font-weight:600;color:var(--soft);font-size:14px;margin-top:2px}
+.pay label input{margin-top:2px;flex:none}
+.sum .li{align-items:center}
+.sum .th{width:52px;height:52px;flex:none;border-radius:12px;padding:6px;margin-right:10px}
+.sum .ln{display:flex;align-items:center;gap:0;min-width:0}
+.sum .ln span{overflow:hidden;text-overflow:ellipsis}
+.coupon{display:flex;gap:8px}.coupon input{flex:1;height:44px;border-radius:12px;border:2px solid var(--line);padding:0 12px;text-transform:uppercase;font-weight:800}
+.coupon button{height:44px;border-radius:12px;border:0;background:var(--ink);color:#fff;font-weight:800;padding:0 16px}
+.secure{font-size:13px;color:var(--soft);text-align:center;margin:4px 0 0}
+/* Checkout sections: contact, shipping address, shipping method, payment (same colours, borders and radius as the rest of the shop) */
+.co-sec{padding-bottom:8px;margin-bottom:14px;border-bottom:2px dashed var(--line)}
+.co-sec:last-child{border-bottom:0;margin-bottom:0}
+.co .co-sec h2{display:flex;align-items:center;gap:10px;font-size:24px;margin:8px 0 14px}
+.stepn{flex:none;width:32px;height:32px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-size:17px;box-shadow:0 3px 0 rgba(42,22,80,.15)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.f label small{font-weight:600;color:var(--soft)}
+.f select:disabled{background:#F6F4FA;color:var(--ink);opacity:1}
+.pay .pi{flex:none;width:44px;height:44px;border-radius:12px;background:#fff;border:2px solid var(--line);display:grid;place-items:center}
+.pay label span:last-child{display:block}
+.payinfo:empty{display:none}
+.payinfo{margin-top:10px;background:#FFF4D6;border-radius:14px;padding:12px 16px;font-size:15px}
+.payinfo p{margin:4px 0}
+.bankinfo{white-space:pre-wrap;font-family:inherit;font-weight:800;background:#fff;border:2px dashed var(--gold);border-radius:12px;padding:10px 12px;margin:8px 0}
+.sum .ln b{display:block;font-weight:800;overflow:hidden;text-overflow:ellipsis}
+.sum .each{display:block;color:var(--soft);font-size:13px;font-weight:700}
+@media(max-width:560px){.row2{grid-template-columns:1fr}.co .co-sec h2{font-size:21px}}
+.row2 .f{align-content:start}
+/* Desktop: the order summary (with the total and Place order button) stays in view while the form is filled in, below the sticky header */
+@media(min-width:761px){.co .sum{position:sticky;top:176px}}

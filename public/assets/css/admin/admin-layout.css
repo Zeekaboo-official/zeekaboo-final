@@ -1,0 +1,25 @@
+/* Admin: side menu, top bar and page layout */
+.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.side{background:#fff;border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.side .brand{display:flex;align-items:center;gap:10px;padding:4px 10px 16px;font-family:var(--font-display);font-size:20px;text-decoration:none}
+.side .brand img{width:38px;height:38px}
+.side nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;text-decoration:none;font-weight:800;color:var(--soft)}
+.side nav a:hover{background:var(--bg)}
+.side nav a[aria-current=page]{background:var(--ink);color:#fff}
+.side nav .n{margin-left:auto;background:var(--pink);color:#fff;border-radius:99px;font-size:12px;padding:0 8px}
+.side .foot{margin-top:auto;display:grid;gap:6px;font-size:13px;color:var(--soft);padding:0 10px}
+.main{padding:24px clamp(14px,3vw,36px) 60px;max-width:1280px;width:100%}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top .acts{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+.card+.card{margin-top:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.stat b{display:block;font-family:var(--font-display);font-size:26px}
+.stat span{color:var(--soft);font-weight:700;font-size:13px}
+.stat.hl{background:var(--ink);color:#fff}.stat.hl span{color:#D8CFF0}
+.bars{display:flex;align-items:end;gap:6px;height:160px;padding-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:4px;height:100%}
+.bars i{display:block;width:100%;background:var(--teal);border-radius:6px 6px 2px 2px;min-height:2px}
+.bars small{font-size:11px;color:var(--soft)}

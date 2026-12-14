@@ -1,0 +1,23 @@
+/* Customer account pages (log in, create account, My account). Uses the same colours and panels as the rest of the store. */
+.acct-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
+.acct-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.acct-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.addr-list{display:grid;gap:14px}
+.addr{padding:18px 20px}
+.addr p{margin:8px 0 12px;color:var(--soft)}
+.addr-form{padding:clamp(18px,3vw,28px)}
+.acct-orders{padding:8px clamp(10px,2vw,20px);overflow-x:auto}
+.acct-orders table{width:100%;border-collapse:collapse;min-width:560px}
+.acct-orders th{text-align:left;font-size:13px;color:var(--soft);font-weight:800;padding:12px 8px;border-bottom:2px solid var(--line)}
+.acct-orders td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.acct-orders tr:last-child td{border-bottom:0}
+.st{display:inline-block;border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;background:var(--aqua);color:#0E6E69}
+.st-pending{background:var(--goldl);color:#8A5A00}.st-cancelled{background:#FFE1E1;color:#B42318}.st-delivered{background:#DDF4F1;color:#0E6E69}
+.co-acct{margin:0 0 14px;padding:12px 14px;border-radius:16px;background:var(--aqua);font-size:15px}
+.co-acct select{width:100%;margin-top:8px}
+@media(max-width:760px){.acct-grid{grid-template-columns:1fr}}
+.chk{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 12px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--pink)}
+/* Header: room for the extra "My account" button on small phones (keeps all four round buttons on the logo row) */
+@media(max-width:430px){.icons{gap:6px!important}.ibtn{width:42px;height:42px}.ibtn svg{width:21px;height:21px}}
+@media(max-width:350px){.ibtn{width:38px;height:38px}}

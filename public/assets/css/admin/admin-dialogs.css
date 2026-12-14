@@ -1,0 +1,4 @@
+/* Admin: the in-page yes/no box */
+.ask{position:fixed;inset:0;background:rgba(30,16,60,.45);display:grid;place-items:center;z-index:120;padding:16px}
+.askbox{background:#fff;border-radius:18px;padding:20px;width:min(420px,100%);display:grid;gap:14px}
+.askbox p{margin:0;font-weight:700}.askbox div{display:flex;gap:8px;justify-content:flex-end}

@@ -1,0 +1,12 @@
+/* Product quick-view popup styles from the original file. No page uses them now; kept unchanged so nothing is lost */
+.modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.box{background:#fff;border-radius:28px;width:min(900px,100%);max-height:calc(100% - 16px);overflow:auto;position:relative}
+.box .x{position:absolute;right:14px;top:14px;z-index:2}
+.pd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pd .big{padding:12%;border-radius:28px 0 0 28px}
+.pd .txt{padding:36px 30px 30px;display:flex;flex-direction:column;gap:12px}
+.pd h2{font-size:clamp(26px,3vw,34px);padding-right:44px}
+.pd .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.pd ul{margin:0;padding-left:18px;color:var(--soft)}
+@media(max-width:700px){.pd{grid-template-columns:1fr}.pd .big{border-radius:28px 28px 0 0;padding:14% 22%}.pd .txt{padding:22px 20px 24px}}

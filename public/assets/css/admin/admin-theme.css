@@ -1,0 +1,17 @@
+/* ADMIN THEME – colours and fonts of the admin panel. Load order: admin-theme.css → admin-base.css → … */
+:root{
+  --ink:#2A1650;
+  --soft:#5B4E7A;
+  --pink:#F7457A;
+  --gold:#FFB81C;
+  --teal:#22BDB5;
+  --aqua:#D9F3F1;
+  --line:#E7E3EF;
+  --bg:#F6F4FA;
+  --lav:#ECE6F7;
+  --red:#C81E4F;
+  --green:#0E8A6A;
+  --font-body:Nunito,system-ui,sans-serif;
+  --font-heading:Fredoka,Nunito,sans-serif;
+  --font-display:Fredoka,sans-serif;
+}

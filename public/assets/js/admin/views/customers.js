@@ -1,0 +1,45 @@
+/* Zeekaboo admin panel – Customers: registered accounts, their contact details, addresses and orders; block / unblock. */
+(function (K) {
+  'use strict';
+  const { $, esc, rs, dt, STATUS, PAY, H, ask, api, toast, fail, pill, main, top, pager, qsHash } = K;
+  const CST = { active: 'Active', blocked: 'Blocked' };
+
+  async function customers() {
+    const q = qsHash(); const page = +(q.get('page') || 1);
+    const d = await api('/customers?' + q.toString());
+    main().innerHTML = top('Customers') + `<div class="card">
+      <form class="filters" id="cf"><input name="q" placeholder="Name, email or phone" value="${esc(q.get('q'))}">
+        <select name="status"><option value="">All accounts</option><option value="active"${q.get('status') === 'active' ? ' selected' : ''}>Active</option><option value="blocked"${q.get('status') === 'blocked' ? ' selected' : ''}>Blocked</option></select>
+        <button class="btn" type="submit">Filter</button>${[...q].length ? '<a class="btn ghost" href="#/customers">Clear</a>' : ''}</form>
+      ${d.items.length ? `<div class="tbl"><table><thead><tr><th>Customer</th><th>Phone</th><th>Orders</th><th>Spent</th><th>Account</th><th>Joined</th></tr></thead><tbody>
+        ${d.items.map((c) => `<tr class="click" data-href="#/customers/${c.id}"><td><b>${esc(c.name)}</b><br><span class="muted">${esc(c.email)}</span></td><td>${esc(c.phone || '–')}</td><td>${c.orders}</td><td>${rs(c.spent)}</td><td>${pill(c.status, CST)}</td><td class="muted">${dt(c.created_at)}</td></tr>`).join('')}</tbody></table></div>`
+    : '<p class="muted">No registered customers yet. Customers who check out as guests are not listed here – you will find them in Orders.</p>'}
+      ${pager(d, page, 'customers', q)}</div>`;
+    $('#cf').addEventListener('submit', (e) => { e.preventDefault(); const p = new URLSearchParams(); new FormData(e.target).forEach((v, k) => { if (v) p.set(k, v); }); H.set('#/customers' + (p.toString() ? '?' + p : '')); });
+  }
+
+  async function customerDetail(id) {
+    const d = await api('/customers/' + id); const c = d.customer;
+    const wa = c.phone ? c.phone.replace(/^0/, '92') : '';
+    main().innerHTML = top(esc(c.name), `<a class="btn ghost" href="#/customers">← Customers</a>${wa ? `<a class="btn teal" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">WhatsApp</a>` : ''}`) + `
+      <div class="grid2"><div>
+        <div class="card"><h2 style="margin-bottom:10px">Orders (${d.orders.length})</h2>
+        ${d.orders.length ? `<div class="tbl"><table><thead><tr><th>Order</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th></tr></thead><tbody>
+          ${d.orders.map((o) => `<tr class="click" data-href="#/orders/${o.id}"><td><b>${esc(o.number)}</b></td><td>${o.items || 0}</td><td>${rs(o.total)}</td><td>${pill(o.payment_status, PAY)}</td><td>${pill(o.status, STATUS)}</td><td class="muted">${dt(o.created_at)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No orders yet.</p>'}</div>
+      </div><div>
+        <div class="card"><h2 style="margin-bottom:10px">Contact details</h2><dl class="kv"><dt>Email</dt><dd><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></dd>
+          <dt>Mobile</dt><dd>${c.phone ? `<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : '–'}</dd><dt>Joined</dt><dd>${dt(c.created_at)}</dd>
+          <dt>Last login</dt><dd>${c.last_login_at ? dt(c.last_login_at) : '–'}</dd><dt>Total spent</dt><dd><b>${rs(d.spent)}</b></dd><dt>Account</dt><dd>${pill(c.status, CST)}</dd></dl>
+          <button class="btn ${c.status === 'active' ? 'danger' : 'pink'} sm" type="button" id="toggle" style="margin-top:12px">${c.status === 'active' ? 'Block this account' : 'Unblock this account'}</button>
+          <p class="hint muted" style="font-size:13px;margin:8px 0 0">Blocked customers cannot log in. Their past orders are kept.</p></div>
+        <div class="card"><h2 style="margin-bottom:10px">Saved addresses</h2>${d.addresses.length ? `<ul class="events">${d.addresses.map((a) => `<li><b>${esc(a.label)}</b>${a.is_default ? ' (default)' : ''}<br>${esc(a.name)} · ${esc(a.phone)}<br>${esc(a.address)}, ${esc(a.city)}</li>`).join('')}</ul>` : '<p class="muted">No saved addresses.</p>'}</div>
+      </div></div>`;
+    $('#toggle').addEventListener('click', async () => {
+      const next = c.status === 'active' ? 'blocked' : 'active';
+      if (next === 'blocked' && !await ask(`Block ${c.name}? They will not be able to log in.`, 'Block')) return;
+      try { await api('/customers/' + id, { method: 'PATCH', body: { status: next } }); toast(next === 'blocked' ? 'Account blocked' : 'Account unblocked'); K.route(); } catch (err) { fail(err); }
+    });
+  }
+
+  Object.assign(K.views, { customers, customerDetail });
+})(window.ZKA);

@@ -1,0 +1,46 @@
+/* Header: announcement bar, logo, search bar, icon buttons, category menu */
+.ann{background:var(--ink);color:#fff;font-weight:800;font-size:14px;overflow:hidden;white-space:nowrap;text-shadow:0 1px 0 rgba(42,22,80,.35)}
+.ann .track{display:inline-flex;gap:40px;padding:9px 0;animation:marq 28s linear infinite}
+.ann span{display:inline-flex;align-items:center;gap:10px}
+.ann svg{flex:none}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* #chrome only wraps the announcement bar + header; display:contents lets the sticky header stay at the top of the whole page */
+#chrome{display:contents}
+header{position:sticky;top:0;z-index:30;background:#fff}
+header::after{content:"";display:block;height:6px;background:linear-gradient(90deg,var(--pink) 0 25%,var(--gold) 25% 50%,var(--teal) 50% 75%,#9B7BE0 75%)}
+.hd{display:flex;align-items:center;gap:20px;height:84px}
+.logo-link{flex:none;display:block;height:56px;transition:transform .2s}
+.logo-link:hover{transform:rotate(-3deg) scale(1.04)}
+.logo-svg{height:100%;width:auto;display:block}
+.search{flex:1;max-width:520px;margin:0 auto;position:relative}
+.search input{width:100%;height:50px;border-radius:999px;border:3px solid var(--teal);background:#fff;padding:0 64px 0 22px;font-size:16px;box-shadow:0 4px 0 rgba(34,189,181,.25)}
+.search input:focus{border-color:var(--pink);outline:none;box-shadow:0 4px 0 rgba(247,69,122,.25)}
+.search .sgo{position:absolute;right:6px;top:6px;width:38px;height:38px;border-radius:50%;background:var(--pink);display:grid;place-items:center}
+.icons{display:flex;gap:6px;margin-left:auto}
+.icons{gap:10px!important}
+.ibtn{position:relative;width:48px;height:48px;border-radius:50%;border:0;background:var(--ic);display:grid;place-items:center;box-shadow:0 4px 0 rgba(42,22,80,.18);transition:transform .15s}
+.ibtn:hover{transform:translateY(-2px)}
+.count{position:absolute;top:-4px;right:-4px;border:2px solid #fff;min-width:20px;height:20px;border-radius:10px;background:var(--pink);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.count[hidden]{display:none}
+.navband{background:#FFF4D6;background-image:radial-gradient(circle,rgba(247,69,122,.18) 0 2px,transparent 3px);background-size:22px 22px}
+.cats{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:12px max(4vw,16px) 14px}
+/* Category menu scroller: left/right arrows beside the pills (components/category-menu.js → bindCategoryMenu) */
+.catscroll{display:flex;align-items:center;gap:6px;padding:0 max(2vw,8px)}
+.catscroll .cats{flex:1;min-width:0;padding-left:6px;padding-right:6px}
+.cbtn{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 12px rgba(42,22,80,.18);display:grid;place-items:center;cursor:pointer;transition:background .15s,opacity .15s}
+.cbtn:hover{background:var(--gold)}
+.cbtn:disabled{opacity:.35;cursor:default;background:#fff}
+.catscroll.fits .cbtn{display:none}
+@media(max-width:720px){.cbtn{width:34px;height:34px}.catscroll{gap:4px;padding:0 6px}}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;display:inline-flex;align-items:center;gap:8px;border:2px solid var(--solid);background:#fff;font-weight:800;font-size:15px;padding:5px 16px 5px 6px;border-radius:999px;white-space:nowrap;transition:transform .15s;box-shadow:0 4px 0 var(--solid)}
+.cats .ni{width:32px;height:32px;border-radius:50%;background:var(--tint);display:grid;place-items:center;padding:3px}
+.cats button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--solid)}
+.cats button:hover{transform:translateY(-2px)}
+.cats button[aria-pressed=true]{background:var(--solid);color:var(--on)}
+.cats a{flex:none;display:inline-flex;align-items:center;gap:8px;border:2px solid var(--solid);background:#fff;font-weight:800;font-size:15px;padding:5px 16px 5px 6px;border-radius:999px;white-space:nowrap;transition:transform .15s;box-shadow:0 4px 0 var(--solid);text-decoration:none}
+.cats a:hover{transform:translateY(-2px)}
+.cats a[aria-current=page]{background:var(--solid);color:var(--on)}
+.search{display:block}
+.search .sgo{border:0;padding:0}
+.ann{position:relative}

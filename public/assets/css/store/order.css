@@ -1,0 +1,19 @@
+/* Order confirmation / status page */
+.ord{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start;padding-bottom:clamp(36px,5vw,64px)}
+.ord .panel{padding:clamp(18px,3vw,28px)}
+.ord h2{font-size:24px;margin-bottom:12px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 6px;list-style:none;padding:0}
+.steps li{text-align:center;font-size:13px;font-weight:800;color:#8C84A3}
+.steps li::before{content:"";display:block;height:8px;border-radius:99px;background:var(--line);margin-bottom:8px}
+.steps li.on{color:var(--ink)}.steps li.on::before{background:var(--teal)}
+.banner{border-radius:22px;padding:20px 22px;display:flex;gap:16px;align-items:center;margin:8px 0 20px}
+.banner .m{width:84px;flex:none}
+.banner h1{font-size:clamp(26px,3.2vw,38px)}
+.banner p{margin:6px 0 0;font-weight:700}
+.banner.ok{background:#DDF4F1}.banner.warn{background:#FFF1CC}.banner.bad{background:#FFE3EA}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+.kv dt{font-weight:800}.kv dd{margin:0;color:var(--soft);overflow-wrap:anywhere}
+.bankbox{background:var(--goldl);border-radius:16px;padding:14px 16px;white-space:pre-line;font-weight:700;margin:10px 0 14px;overflow-wrap:anywhere}
+.events{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.events li{font-size:14px;border-left:4px solid var(--teal);padding-left:10px}
+.events time{display:block;color:var(--soft);font-size:13px}
