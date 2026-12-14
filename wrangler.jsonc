@@ -4,7 +4,7 @@
 // Cloudflare dashboard → Workers & Pages → zeekaboo → Settings → Variables and Secrets → Add → type "Secret".
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "zeekaboo",
+  "name": "zeekaboo-final",
   "main": "worker/index.js",
   "compatibility_date": "2025-10-01",
   // nodejs_compat: Node.js APIs used by Express, pg, bcryptjs, nodemailer… (also fills process.env from vars and secrets)
