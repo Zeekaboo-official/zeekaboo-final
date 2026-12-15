@@ -73,18 +73,24 @@ exports.clearBootCache = () => { bootCache = null; bootAt = 0; homeCache = null;
 //   promo: real figures for the banners (number of toys on offer, biggest real discount, newest toys).
 let homeCache = null; let homeAt = 0; let homeBusy = null;
 async function homeData() {
-  const [featured, offers, fresh, best, cats, newOnes] = await Promise.all([
+  const AGES = ['0-2', '3-5', '6-8', '9+'];
+  const [featured, offers, fresh, best, cats, newOnes, trending, recent, ...byAge] = await Promise.all([
     catalog.listProducts({ type: 'featured', sort: 'featured', limit: 8 }),
     catalog.listProducts({ type: 'sale', stock: 'in', sort: 'featured', limit: 12 }),
     catalog.listProducts({ sort: 'new', limit: 24 }),
     catalog.hasSales().then((y) => (y ? catalog.listProducts({ type: 'best', sort: 'best', limit: 8 }) : { items: [] })),
     catalog.listCategories(),
     catalog.listProducts({ type: 'new', limit: 1 }),
+    catalog.listProducts({ type: 'trending', sort: 'trending', limit: 8 }),
+    catalog.listProducts({ sort: 'new', limit: 8 }),
+    ...AGES.map((a) => catalog.listProducts({ age: a, sort: 'featured', limit: 8 })),
   ]);
-  const byCat = await Promise.all(cats.filter((c) => Number(c.product_count) >= 4).map((c) => catalog.listProducts({ cat: c.slug, sort: 'featured', limit: 8 }).then((r) => [c.slug, r.items])));
+  const byCat = await Promise.all(cats.filter((c) => Number(c.product_count) >= 1).map((c) => catalog.listProducts({ cat: c.slug, sort: 'featured', limit: 8 }).then((r) => [c.slug, r.items])));
   const off = offers.items.map((p) => Math.round((1 - p.price / p.compare_at) * 100));
   return {
     featured: featured.items, offers: offers.items, fresh: fresh.items, best: best.items,
+    trending: trending.items, recent: recent.items,
+    ages: Object.fromEntries(AGES.map((a, i) => [a, byAge[i].items])),
     categories: Object.fromEntries(byCat),
     promo: { saleCount: offers.total, maxOff: off.length ? Math.max(...off) : 0, newCount: newOnes.total },
   };
@@ -187,6 +193,17 @@ exports.subscribe = async (req, res) => {
 exports.contact = async (req, res) => {
   if (req.body && req.body.website) return res.status(201).json({ ok: true }); // hidden field filled in = a spam bot
   await contact.create(req.body || {});
+  res.status(201).json({ ok: true });
+};
+
+// Customer feedback form on the home page: saved as a review that is NOT shown until the owner publishes it in
+// Admin → Customers → Reviews (so every published review is a real, checked one).
+exports.submitReview = async (req, res) => {
+  const b = req.body || {};
+  if (b.website) return res.status(201).json({ ok: true }); // hidden field filled in = a spam bot
+  const rating = b.rating === '' || b.rating === undefined ? null : b.rating;
+  if (rating === null) throw new HttpError('Please choose 1 to 5 stars.');
+  await reviews.submit({ name: b.name, place: b.place, text: b.text, rating, title: b.title, order_number: b.order_number });
   res.status(201).json({ ok: true });
 };
 

@@ -34,7 +34,7 @@ const config = {
   isProd: env.NODE_ENV === 'production',
   port: Number(env.PORT || 3000),
   // Public address of the site, e.g. https://zeekaboo.com (used in emails and payment return links)
-  baseUrl: (env.BASE_URL || 'http://localhost:3000').replace(/\/+$/, ''),
+  baseUrl: (env.BASE_URL || 'https://zeekaboo.com').replace(/\/+$/, ''),
   db: dbSettings(),
   sessionSecret: env.SESSION_SECRET || '',
   trustProxy: bool(env.TRUST_PROXY, true),

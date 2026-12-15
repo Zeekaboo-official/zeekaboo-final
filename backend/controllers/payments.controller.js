@@ -7,7 +7,7 @@ const orders = require('../services/orders');
 const notify = require('../services/notifications');
 const { esc, str, safeEqual, rs } = require('../utils/helpers');
 
-const orderPath = (o, extra = '') => `/pages/order.html?no=${encodeURIComponent(o.number)}&t=${encodeURIComponent(o.access_token)}${extra}`;
+const orderPath = (o, extra = '') => `/order/${encodeURIComponent(o.number)}?t=${encodeURIComponent(o.access_token)}${extra}`;
 
 function page(title, body) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -64,7 +64,7 @@ async function applyResult(params, kind) {
 // Step 2: the customer comes back from PayFast (success or failure)
 exports.return = async (req, res) => {
   const { order, v } = await applyResult({ ...req.query, ...(req.body || {}) }, 'return');
-  if (!order || !v.valid) return res.redirect('/pages/order-tracking.html?payment=unverified');
+  if (!order || !v.valid) return res.redirect('/track-order?payment=unverified');
   res.redirect(orderPath(order, `&pay=${v.success ? 'ok' : 'fail'}`));
 };
 

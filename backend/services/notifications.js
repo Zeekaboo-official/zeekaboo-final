@@ -7,7 +7,7 @@ const { getSettings } = require('./settings');
 const { esc, rs } = require('../utils/helpers');
 const { STATUS_LABEL, PAYMENT_LABEL, methodLabel } = require('./orders');
 
-const orderLink = (o) => `${config.baseUrl}/pages/order.html?no=${encodeURIComponent(o.number)}&t=${encodeURIComponent(o.access_token)}`;
+const orderLink = (o) => `${config.baseUrl}/order/${encodeURIComponent(o.number)}?t=${encodeURIComponent(o.access_token)}`;
 const adminOrderLink = (o) => `${config.baseUrl}/admin/order.html?id=${o.id}`;
 
 function itemsTable(order, items) {
@@ -77,7 +77,7 @@ function transferProofSent(order) {
 function passwordReset(customer, tokenValue) {
   return run((async () => {
     const s = await getSettings();
-    const link = `${config.baseUrl}/pages/reset-password.html?token=${encodeURIComponent(tokenValue)}`;
+    const link = `${config.baseUrl}/reset-password?token=${encodeURIComponent(tokenValue)}`;
     await mailer.send(customer.email, `Reset your ${s.storeName} password`,
       mailer.layout('Reset your password', `<p>Hi ${esc(customer.name.split(' ')[0])}, we got a request to reset your password. The link works for 1 hour.</p>${mailer.button(link, 'Choose a new password')}<p style="color:#8a80a3;font-size:13px">If you did not ask for this, you can ignore this email.</p>`, s.storeName));
   })());
@@ -87,7 +87,7 @@ function welcome(customer) {
   return run((async () => {
     const s = await getSettings();
     await mailer.send(customer.email, `Welcome to ${s.storeName}!`,
-      mailer.layout(`Welcome, ${customer.name.split(' ')[0]}!`, `<p>Your account is ready. You can now save addresses, check out faster and see all your orders in one place.</p>${mailer.button(`${config.baseUrl}/pages/account.html`, 'Go to my account')}`, s.storeName));
+      mailer.layout(`Welcome, ${customer.name.split(' ')[0]}!`, `<p>Your account is ready. You can now save addresses, check out faster and see all your orders in one place.</p>${mailer.button(`${config.baseUrl}/account`, 'Go to my account')}`, s.storeName));
   })());
 }
 

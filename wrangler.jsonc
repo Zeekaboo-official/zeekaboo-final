@@ -17,7 +17,7 @@
     "binding": "ASSETS",
     "html_handling": "none",
     "not_found_handling": "none",
-    "run_worker_first": ["/api/*", "/pay/*", "/", "/index.html", "/pages/*"]  // store pages go through the Worker for SEO tags (backend/services/seo.js)
+    "run_worker_first": ["/api/*", "/pay/*", "/", "/index.html", "/pages/*", "/shop", "/search", "/category/*", "/c/*", "/product/*", "/p/*", "/checkout", "/order/*", "/track-order", "/track", "/page/*", "/about", "/contact", "/shipping-delivery", "/returns-refunds", "/privacy-policy", "/terms-and-conditions", "/account", "/login", "/register", "/forgot-password", "/reset-password", "/sitemap.xml", "/robots.txt"]  // store pages (clean addresses from public/assets/js/addresses.js) go through the Worker for SEO tags and old-address redirects
   },
 
   // PostgreSQL through Hyperdrive. Create it in the dashboard (Storage & Databases → Hyperdrive → Create configuration,

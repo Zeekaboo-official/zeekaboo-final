@@ -19,4 +19,5 @@ r.post('/orders/:number/proof', limit.uploads, upload.images(1).single('image'),
 r.get('/track', limit.track, h(c.track));
 r.post('/newsletter', limit.newsletter, h(c.subscribe));
 r.post('/contact', limit.contact, h(c.contact));
+r.post('/reviews', limit.reviews, h(c.submitReview));
 module.exports = r;

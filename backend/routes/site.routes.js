@@ -10,17 +10,9 @@ const storage = require('../services/storage');
 const r = express.Router();
 const pub = config.publicDir;
 
-// Short / old addresses (used in banners and links) → the page files
-const TEXT = { shipping: 'shipping', returns: 'returns', privacy: 'privacy-policy', terms: 'terms-conditions', contact: 'contact', about: 'about' };
-const qs = (req, extra) => { const p = new URLSearchParams(req.query); Object.entries(extra || {}).forEach(([k, v]) => p.set(k, v)); const s = p.toString(); return s ? '?' + s : ''; };
-r.get(['/shop', '/search'], (req, res) => res.redirect(301, '/pages/shop.html' + qs(req)));
-r.get('/c/:slug', (req, res) => res.redirect(301, '/pages/category.html' + qs(req, { c: req.params.slug })));
-r.get('/p/:slug', (req, res) => res.redirect(301, '/pages/product-details.html' + qs(req, { p: req.params.slug })));
-r.get('/order/:no', (req, res) => res.redirect(302, '/pages/order.html' + qs(req, { no: req.params.no })));
-r.get('/checkout', (req, res) => res.redirect(302, '/pages/checkout.html'));
-r.get('/track', (req, res) => res.redirect(302, '/pages/order-tracking.html'));
-r.get('/account', (req, res) => res.redirect(302, '/pages/account.html'));
-r.get('/page/:slug', (req, res) => res.redirect(301, TEXT[req.params.slug] ? `/pages/${TEXT[req.params.slug]}.html` : `/pages/page.html${qs(req, { slug: req.params.slug })}`));
+// Page addresses: the same rules as in the browser (public/assets/js/addresses.js)
+const ADDR = require('../../public/assets/js/addresses');
+const TEXT = Object.fromEntries(Object.entries(ADDR.INFO).map(([slug, [file]]) => [slug, file.replace(/\.html$/, '')]));
 
 // Store pages (home, products, categories, information pages…): sent with their own title, description, canonical
 // link and structured data for search engines (backend/services/seo.js). If the shop data cannot be read, the page
@@ -34,17 +26,27 @@ async function readPage(req, file) {
   }
   try { return await fs.promises.readFile(path.join(pub, file), 'utf8'); } catch (e) { return null; }
 }
+// Clean addresses (/product/teddy, /category/soft-toys, /about…) are answered with their page file. Old or short
+// addresses (/pages/product-details.html?p=teddy, /p/teddy, /c/soft-toys, /page/about…) get a permanent redirect (301)
+// to the clean address, so old links and search results keep working and count for the clean address.
 const storePage = h(async (req, res, next) => {
-  const file = req.path === '/' || req.path === '/index.html' ? 'index.html' : req.path.slice(1);
-  if (!/^(index|pages\/[a-z0-9-]+)\.html$/.test(file) || file === 'pages/404.html') return next();
+  const at = ADDR.parse(req.originalUrl);
+  if (!at) return next();
+  const cleanUrl = ADDR.clean(at.file, at.params);
+  const cleanPath = cleanUrl.split('?')[0];
+  if (req.path !== cleanPath && decodeURIComponent(req.path) !== decodeURIComponent(cleanPath)) {
+    // order pages carry a private link code: temporary redirect, so it is not remembered by browsers or search engines
+    return res.redirect(at.file === 'pages/order.html' ? 302 : 301, cleanUrl);
+  }
+  const file = at.file;
   const html = await readPage(req, file);
   if (html === null) return next();
   let meta = null;
-  try { meta = await seo.forPage(file, req.query); } catch (e) { console.error('SEO tags skipped:', e.message); }
+  try { meta = await seo.forPage(file, Object.fromEntries(at.params)); } catch (e) { console.error('SEO tags skipped:', e.message); }
   res.status(meta && meta.status ? meta.status : 200).set('Content-Type', 'text/html; charset=utf-8').set('Cache-Control', 'no-cache');
   res.send(seo.inject(html, meta));
 });
-r.get(['/', '/index.html', /^\/pages\/[a-z0-9-]+\.html$/], storePage);
+r.get('*', storePage);
 
 // Cloudflare: the admin login is a folder (/admin/) – send its index.html (on the Node.js server express.static does this)
 if (platform.isWorkers) {
@@ -79,7 +81,7 @@ r.get(/^\/media\/([\w\-./]+)$/, h(async (req, res) => {
 }));
 
 // Robots and sitemap
-r.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nDisallow: /admin/\nDisallow: /api/\nDisallow: /pay/\nDisallow: /pages/checkout.html\nDisallow: /pages/order.html\nDisallow: /pages/account.html\nDisallow: /pages/login.html\nDisallow: /pages/register.html\nDisallow: /pages/forgot-password.html\nDisallow: /pages/reset-password.html\nSitemap: ${config.baseUrl}/sitemap.xml\n`));
+r.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nDisallow: /admin/\nDisallow: /api/\nDisallow: /pay/\nDisallow: /checkout\nDisallow: /order/\nDisallow: /account\nDisallow: /login\nDisallow: /register\nDisallow: /forgot-password\nDisallow: /reset-password\nDisallow: /shop?q=\nSitemap: ${config.baseUrl}/sitemap.xml\n`));
 r.get('/sitemap.xml', h(async (req, res) => {
   const [prods, cats, pages] = await Promise.all([
     query('SELECT slug, updated_at FROM products WHERE active=TRUE ORDER BY id'),
@@ -89,10 +91,10 @@ r.get('/sitemap.xml', h(async (req, res) => {
   const day = (d) => (d ? new Date(d).toISOString().slice(0, 10) : '');
   const pageDate = Object.fromEntries(pages.rows.map((p) => [p.slug, p.updated_at]));
   const u = (loc, mod) => `<url><loc>${config.baseUrl}${loc.replace(/&/g, '&amp;')}</loc>${mod ? `<lastmod>${day(mod)}</lastmod>` : ''}</url>`;
-  const urls = [u('/'), u('/pages/shop.html'),
-    ...Object.entries(TEXT).map(([slug, f]) => u(`/pages/${f}.html`, pageDate[slug])),
-    ...cats.rows.map((c) => u(`/pages/category.html?c=${encodeURIComponent(c.slug)}`)),
-    ...prods.rows.map((p) => u(`/pages/product-details.html?p=${encodeURIComponent(p.slug)}`, p.updated_at))];
+  const urls = [u('/'), u('/shop'),
+    ...Object.keys(TEXT).map((slug) => u(ADDR.url.page(slug), pageDate[slug])),
+    ...cats.rows.map((c) => u(ADDR.url.category(c.slug))),
+    ...prods.rows.map((p) => u(ADDR.url.product(p.slug), p.updated_at))];
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>`);
 }));
 

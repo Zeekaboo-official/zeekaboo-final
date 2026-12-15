@@ -12,6 +12,8 @@ const config = require('../config');
 const { query } = require('../db');
 const catalog = require('./catalog');
 const { getSettings } = require('./settings');
+const { withoutWhatsappOrdering } = require('../utils/helpers');
+const ADDR = require('../../public/assets/js/addresses'); // clean page addresses
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const clip = (s, n = 158) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; };
@@ -36,14 +38,14 @@ async function forPage(file, q) {
     if (s.email) org.email = s.email;
     if (s.phone) org.contactPoint = { '@type': 'ContactPoint', telephone: s.phone, contactType: 'customer service', areaServed: 'PK' };
     if (s.address) org.address = { '@type': 'PostalAddress', streetAddress: s.address, addressCountry: 'PK' };
-    const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: store, url: config.baseUrl + '/', potentialAction: { '@type': 'SearchAction', target: `${config.baseUrl}/pages/shop.html?q={search_term_string}`, 'query-input': 'required name=search_term_string' } };
+    const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: store, url: config.baseUrl + '/', potentialAction: { '@type': 'SearchAction', target: `${config.baseUrl}/shop?q={search_term_string}`, 'query-input': 'required name=search_term_string' } };
     return { ...home, canonical: config.baseUrl + '/', type: 'website', data: [org, site] };
   }
 
   if (file === 'pages/product-details.html') {
     const p = q.p ? await catalog.getProduct(q.p) : null;
     if (!p) return { status: 404, title: `Product not found | ${store}`, description: home.description, robots: 'noindex' };
-    const url = `${config.baseUrl}/pages/product-details.html?p=${encodeURIComponent(p.slug)}`;
+    const url = config.baseUrl + ADDR.url.product(p.slug);
     const imgs = (p.images || []).map((i) => abs(i.large));
     const desc = clip(p.description || `${p.name}${p.ages && p.ages.length ? ` for ages ${p.ages.map(AGE).join(', ')}` : ''}. Rs ${p.price.toLocaleString('en-US')} at ${store}, delivered across Pakistan.`);
     const prod = {
@@ -52,24 +54,24 @@ async function forPage(file, q) {
     };
     if (imgs.length) prod.image = imgs;
     if (p.category) prod.category = p.category.name;
-    const bc = [['Home', '/']].concat(p.category ? [[p.category.name, `/pages/category.html?c=${encodeURIComponent(p.category.slug)}`]] : [['All toys', '/pages/shop.html']]).concat([[p.name, url]]);
+    const bc = [['Home', '/']].concat(p.category ? [[p.category.name, ADDR.url.category(p.category.slug)]] : [['All toys', '/shop']]).concat([[p.name, url]]);
     return { title: `${p.name} | ${store}`, description: desc, canonical: url, image: imgs[0], type: 'product', data: [prod, crumbs(bc)] };
   }
 
   if (file === 'pages/category.html') {
     const c = q.c ? (await query('SELECT c.slug, c.name, c.description, (SELECT COUNT(*)::int FROM products p WHERE p.category_id=c.id AND p.active) AS n FROM categories c WHERE c.slug=$1 AND c.active', [String(q.c).slice(0, 80)])).rows[0] : null;
     if (!c) return { status: 404, title: `Category not found | ${store}`, description: home.description, robots: 'noindex' };
-    const url = `${config.baseUrl}/pages/category.html?c=${encodeURIComponent(c.slug)}`;
+    const url = config.baseUrl + ADDR.url.category(c.slug);
     const desc = clip(c.description ? `${c.description} Shop ${c.n} ${c.name.toLowerCase()} at ${store}, delivered across Pakistan.` : `Shop ${c.n} ${c.name.toLowerCase()} at ${store}, delivered across Pakistan.`);
     const filtered = Object.keys(q).some((k) => k !== 'c');
     return {
       title: `${c.name} | ${store}`, description: desc, canonical: url, type: 'website', robots: filtered ? 'noindex, follow' : '',
-      data: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: c.name, url, description: desc }, crumbs([['Home', '/'], ['All toys', '/pages/shop.html'], [c.name, url]])],
+      data: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: c.name, url, description: desc }, crumbs([['Home', '/'], ['All toys', '/shop'], [c.name, url]])],
     };
   }
 
   if (file === 'pages/shop.html') {
-    const url = `${config.baseUrl}/pages/shop.html`;
+    const url = `${config.baseUrl}/shop`;
     if (q.q) return { title: `Search: ${clip(q.q, 60)} | ${store}`, description: home.description, canonical: url, robots: 'noindex, follow' };
     const filtered = Object.keys(q).length > 0;
     return { title: `All toys | ${store}`, description: clip(`Shop all toys, games and gifts at ${store}: baby toys, learning & STEM, dolls, cars, ride-ons, puzzles and more. Delivery across Pakistan.`), canonical: url, robots: filtered ? 'noindex, follow' : '', data: [crumbs([['Home', '/'], ['All toys', url]])] };
@@ -79,11 +81,18 @@ async function forPage(file, q) {
   if (INFO[name]) {
     const pg = (await query('SELECT title, body FROM pages WHERE slug=$1', [INFO[name]])).rows[0];
     if (!pg) return null;
-    const url = `${config.baseUrl}/pages/${name}`;
+    const url = config.baseUrl + ADDR.clean(file, {});
     const desc = name === 'contact.html'
       ? clip(`Contact ${store}: ${[s.phone, s.email].filter(Boolean).join(', ')}${s.address ? `. Visit our store: ${s.address}` : ''}.`)
-      : clip(pg.body);
+      : clip(withoutWhatsappOrdering(pg.body));
     return { title: `${pg.title} | ${store}`, description: desc, canonical: url, data: [crumbs([['Home', '/'], [pg.title, url]])] };
+  }
+  // other information pages made in Admin → Pages (/page/<web-name>)
+  if (file === 'pages/page.html' && q.slug) {
+    const pg = (await query('SELECT title, body FROM pages WHERE slug=$1', [String(q.slug)])).rows[0];
+    if (!pg) return { status: 404, title: `Page not found | ${store}`, description: home.description, robots: 'noindex' };
+    const url = config.baseUrl + ADDR.url.page(String(q.slug));
+    return { title: `${pg.title} | ${store}`, description: clip(withoutWhatsappOrdering(pg.body)), canonical: url, data: [crumbs([['Home', '/'], [pg.title, url]])] };
   }
   return null;
 }

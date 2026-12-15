@@ -26,16 +26,18 @@ function shape(p) {
 
 // Units sold of a product (orders that were not cancelled) – used for "Best selling" sort and the "Best sellers" filter
 const SOLD = `(SELECT COALESCE(SUM(oi.qty), 0) FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE oi.product_id = p.id AND o.status <> 'cancelled')`;
+// "Trending": units sold in the last 30 days (real orders that were not cancelled)
+const SOLD_30 = `(SELECT COALESCE(SUM(oi.qty), 0) FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE oi.product_id = p.id AND o.status <> 'cancelled' AND o.created_at > NOW() - INTERVAL '30 days')`;
 // "New arrivals": marked New in the admin panel, or added in the last 30 days
 const IS_NEW = `(LOWER(p.badge) = 'new' OR p.created_at > NOW() - INTERVAL '30 days')`;
 const SORTS = {
   featured: 'p.featured DESC, p.id DESC', new: 'p.created_at DESC, p.id DESC', low: 'p.price ASC, p.id DESC', high: 'p.price DESC, p.id DESC',
-  name: 'p.name ASC', best: `${SOLD} DESC, p.featured DESC, p.id DESC`,
+  name: 'p.name ASC', best: `${SOLD} DESC, p.featured DESC, p.id DESC`, trending: `${SOLD_30} DESC, p.id DESC`,
 };
 const list = (v, max, n = 20) => String(v || '').split(',').map((x) => str(x, max)).filter(Boolean).slice(0, n);
 
 // Filters (all optional, combine with AND; values inside one filter combine with OR):
-//   cat=slug[,slug]  age=0-2[,3-5]  min= max= (Rs)  stock=in|out  type=new,featured,sale,best  q=search
+//   cat=slug[,slug]  age=0-2[,3-5]  min= max= (Rs)  stock=in|out  type=new,featured,sale,best,trending  q=search
 //   sale=1 and featured=1 still work (older links)
 async function listProducts(q = {}) {
   const where = ['p.active = TRUE'];
@@ -56,7 +58,7 @@ async function listProducts(q = {}) {
   const types = new Set(list(q.type, 10));
   if (q.sale === '1' || q.sale === true) types.add('sale');
   if (q.featured === '1') types.add('featured');
-  const TYPE_SQL = { new: IS_NEW, featured: 'p.featured = TRUE', sale: '(p.compare_at IS NOT NULL AND p.compare_at > p.price)', best: `${SOLD} > 0` };
+  const TYPE_SQL = { new: IS_NEW, featured: 'p.featured = TRUE', sale: '(p.compare_at IS NOT NULL AND p.compare_at > p.price)', best: `${SOLD} > 0`, trending: `${SOLD_30} > 0` };
   const typeSql = [...types].map((t) => TYPE_SQL[t]).filter(Boolean);
   if (typeSql.length) where.push(`(${typeSql.join(' OR ')})`);
   if (q.ids) {

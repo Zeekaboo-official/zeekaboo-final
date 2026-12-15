@@ -89,4 +89,12 @@ async function update(id, b) {
 }
 async function remove(id) { return (await query('DELETE FROM reviews WHERE id=$1', [id])).rowCount > 0; }
 
-module.exports = { published, summary, all, create, update, remove };
+// From the website's feedback form: never published automatically, product not set by the customer
+async function submit(b) {
+  try { return await create({ name: b.name, place: b.place, text: b.text, rating: b.rating, title: b.title, order_number: b.order_number, source: 'Website feedback form', published: false, position: 0 }); } catch (e) {
+    if (notSetUp(e)) throw new HttpError('Sorry, reviews cannot be sent right now. Please contact us instead.', 503);
+    throw e;
+  }
+}
+
+module.exports = { published, summary, all, create, update, remove, submit };
