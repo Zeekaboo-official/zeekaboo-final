@@ -36,6 +36,7 @@
     "site-config",
     "brand",
     "art",
+    "addresses",
     "links",
     "site",
     "store/core",
@@ -55,6 +56,7 @@
   ],
   "adminScriptsBefore": [
     "art",
+    "addresses",
     "links",
     "admin-site",
     "admin/core"
@@ -79,6 +81,7 @@
         "store/sections/home/best-sellers",
         "store/sections/home/stats",
         "store/sections/home/reviews",
+        "store/sections/home/more-rows",
         "store/sections/home/videos",
         "store/sections/home/visit-store",
         "store/pages/home"

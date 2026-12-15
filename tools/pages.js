@@ -2,7 +2,7 @@
 //
 //   npm run pages                                   rewrite every page (after changing the CSS/JS lists or a page entry)
 //   npm run new-page -- gift-guide "Gift guide"     add a new information page: public/pages/gift-guide.html
-//                                                   (also adds it to links.js and backend/routes/site.routes.js so /page/gift-guide opens it)
+//                                                   (also adds it to assets/js/addresses.js so /page/gift-guide opens it)
 //
 // Every store page is a small HTML "shell": the header, footer and page content are drawn by the JavaScript files
 // it loads. So a page file only lists its stylesheets and scripts – which is what this tool writes.
@@ -76,9 +76,8 @@ function newPage(slug, title) {
   if (cfg.storePages.some((p) => p.file === file)) throw new Error(`${file} already exists in tools/pages.config.json`);
   cfg.storePages.push({ file, page: 'text', slug, scripts: ['store/pages/content-page'], comment: `${title || slug} – text is edited in Admin panel → Pages (link name: ${slug})` });
   fs.writeFileSync(cfgFile, JSON.stringify(cfg, null, 2) + '\n');
-  // Make "/page/<slug>" links open the new file (browser: links.js, server redirects + sitemap: site.routes.js)
-  addToMap('public/assets/js/links.js', /const TEXT_FILES = \{([^}]*)\};/, `'${slug}': '${slug}.html'`);
-  addToMap('backend/routes/site.routes.js', /const TEXT = \{([^}]*)\};/, `'${slug}': '${slug}'`);
+  // Make "/page/<slug>" open the new file (addresses.js is used by the browser and the server)
+  addToMap('public/assets/js/addresses.js', /const INFO = \{([^}]*)\};/, `'${slug}': ['${slug}.html', '/page/${slug}'],`);
   build();
   console.log(`\nCreated public/${file}.
 Next: in the admin panel → Pages → "+ Add page", use the link name "${slug}" and write the text.
@@ -88,7 +87,7 @@ Link to it as /page/${slug} (for example in assets/js/site-config.js → footerH
 function addToMap(file, re, entry) {
   const f = path.join(root, file); const src = fs.readFileSync(f, 'utf8'); const m = src.match(re);
   if (!m) { console.warn(`Could not update ${file} – add ${entry} to it by hand.`); return; }
-  fs.writeFileSync(f, src.replace(m[0], m[0].replace(/\s*\};$/, `, ${entry} };`)));
+  fs.writeFileSync(f, src.replace(m[0], m[0].replace(/,?\s*\};$/, `,\n    ${entry}\n  };`)));
 }
 
 const [cmd, ...args] = process.argv.slice(2);
