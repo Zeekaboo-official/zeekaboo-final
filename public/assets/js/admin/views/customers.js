@@ -9,7 +9,8 @@
   // Customer reviews for the home page ("What our customers say")
   async function reviewsView() {
     const d = await api('/reviews');
-    const form = (r = {}) => `<form class="card rvf" data-id="${r.id || ''}" style="margin:0 0 12px;border:1px solid var(--line)">
+    const form = (r = {}) => `<form class="card rvf" data-id="${r.id || ''}" style="margin:0 0 12px;border:1px solid ${r.id && r.published === false ? 'var(--pink-deep,#D62D60)' : 'var(--line)'}">
+      ${r.id && r.published === false ? `<div class="msg warn" style="margin-bottom:10px">${r.source === 'Website feedback form' ? 'Sent by a customer through the website. ' : ''}Not shown on the website yet – check it, then tick "Show on the website" and save.</div>` : ''}
       <div class="row"><div class="f"><label>Customer name *</label><input name="name" maxlength="80" required value="${esc(r.name || '')}" placeholder="e.g. Sana A."></div>
         <div class="f"><label>City (optional)</label><input name="place" maxlength="80" value="${esc(r.place || '')}" placeholder="Karachi"></div>
         <div class="f" style="max-width:150px"><label>Stars (optional)</label><select name="rating"><option value="">No rating</option>${[5, 4, 3, 2, 1].map((n) => `<option value="${n}"${r.rating === n ? ' selected' : ''}>${n} star${n > 1 ? 's' : ''}</option>`).join('')}</select></div></div>

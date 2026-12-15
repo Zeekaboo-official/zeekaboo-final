@@ -15,6 +15,7 @@
   Z.CATS = Z.BOOT.categories;
   Object.assign(Z, window.ZK); // C, TINT, art, onC (from art.js)
   Z.LOGO = document.getElementById('logo-src').innerHTML;
+  Z.ROOT = document.body.dataset.root || ''; // '' on the home page, '../' on the other pages (for picture paths)
   Z.state = { mascot: '', firstRender: true };
 
   // Mascot drawing (empty cart, banners, order page)

@@ -39,18 +39,24 @@
     const KEY = 'zk-catnav';
     let saved = null;
     try { saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { /* storage blocked */ }
-    if (saved && typeof saved.x === 'number') nav.scrollLeft = saved.x;
-    // make sure the category of the current page is visible
-    const curA = nav.querySelector('a[aria-current=page]');
-    if (curA) {
-      const l = curA.offsetLeft - nav.offsetLeft; const r = l + curA.offsetWidth;
-      if (l < nav.scrollLeft) nav.scrollLeft = l - 8; else if (r > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = r - nav.clientWidth + 8;
+    // jump without the smooth-scroll animation (otherwise the automatic scrolling below starts from the old place)
+    const jump = (x) => { nav.style.scrollBehavior = 'auto'; nav.scrollLeft = x; nav.style.scrollBehavior = ''; };
+    if (saved && typeof saved.x === 'number') jump(saved.x);
+    // make sure the category of the current page is visible (called again by navigation.js once it has marked the
+    // current category)
+    function showCurrent() {
+      const curA = nav.querySelector('a[aria-current=page]'); if (!curA) return false;
+      const l = curA.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft; const r = l + curA.offsetWidth;
+      if (l < nav.scrollLeft) jump(l - 8); else if (r > nav.scrollLeft + nav.clientWidth) jump(r - nav.clientWidth + 8);
+      return true;
     }
+    const curA = showCurrent();
     const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ x: nav.scrollLeft, dir })); } catch (e) { /* ignore */ } };
 
     let pausedUntil = 0; let hovering = false; let dir = saved && saved.dir === -1 ? -1 : 1; let pos = nav.scrollLeft; let last = 0; let selfScroll = false;
     const pause = (ms = RESUME_AFTER) => { pausedUntil = Math.max(pausedUntil, performance.now() + ms); };
-    if (saved) pause(); // just arrived from another category: hold still for a moment
+    if (saved || curA) pause(); // just arrived on a category: hold still for a moment
+    Z.ui.showCurrentCategory = () => { if (showCurrent()) { pos = nav.scrollLeft; pause(); } };
     nav.addEventListener('click', (e) => { if (e.target.closest('a')) save(); });
     window.addEventListener('pagehide', save);
     let saveT = 0;

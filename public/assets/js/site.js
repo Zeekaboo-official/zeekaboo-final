@@ -6,8 +6,8 @@
   'use strict';
   const body = document.body;
   const page = body.dataset.page;
-  const params = new URLSearchParams(location.search);
   const { toFile } = window.ZK_LINKS;
+  const params = window.ZK_LINKS.params; // from the clean address, e.g. /product/teddy → p=teddy (addresses.js)
 
   // The short address of this page, as the store scripts expect it
   function path() {

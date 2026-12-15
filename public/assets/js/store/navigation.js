@@ -21,6 +21,7 @@
     const m = Z.R.path().match(/^\/c\/([^/]+)/);
     const cur = m ? m[1] : Z.R.path() === '/shop' && !Z.R.search() ? 'all' : '';
     $$('#catNav a').forEach((a) => { if (a.dataset.nav === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (Z.ui.showCurrentCategory) Z.ui.showCurrentCategory(); // scroll the menu so the current category is in view
     const q = $('#q'); if (q && Z.R.path() !== '/search') q.value = '';
   }
 

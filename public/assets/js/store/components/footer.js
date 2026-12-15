@@ -23,15 +23,6 @@
     return list.length ? `<div class="fsoc">${list.map(([k, u]) => `<a class="si si-${k}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${SOC[k][0]}" title="${SOC[k][0]}">${SOC[k][1]}</a>`).join('')}</div>` : '';
   };
 
-  // Ways to pay, shown at the bottom of the footer (only the ones that can be used right now)
-  Z.ui.payIcons = function payIcons() {
-    const ready = new Set(((Z.BOOT && Z.BOOT.paymentOptions) || []).filter((o) => o.available).map((o) => o.method));
-    const list = [];
-    if (ready.has('cod')) list.push('Cash on Delivery');
-    if (ready.has('payfast')) list.push('Visa', 'Mastercard', 'JazzCash', 'Easypaisa');
-    if (ready.has('bank')) list.push('Bank transfer');
-    return list.length ? `<ul class="paylist" aria-label="Ways to pay">${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
-  };
 
   Z.ui.footer = function footer(S, CATS, LOGO) {
     const SITE = window.ZK_SITE; const n = SITE.newsletter;
@@ -55,15 +46,15 @@
         </form>
       </div>
       <div class="wrap fg">
-        <div class="fbrand"><a class="flogo" href="/" aria-label="${esc(S.storeName)} home">${LOGO}</a><div class="tag">${esc((S.tagline || '').toUpperCase())}</div>
-          ${S.seo && S.seo.description ? `<p class="fdesc">${esc(S.seo.description)}</p>` : ''}
+        <div class="fbrand"><a class="flogo" href="/" aria-label="${esc(S.storeName)} home"><img src="${Z.ROOT}assets/images/logo-white.svg" alt="${esc(S.storeName)}" width="230" height="60" loading="lazy" decoding="async"></a><div class="tag">${esc((S.tagline || '').toUpperCase())}</div>
+          <p class="fdesc">Toys, games and gifts for kids of every age, delivered across Pakistan.</p>
           <ul class="fcontact">${contact}</ul>
           ${Z.ui.socialIcons(S)}</div>
         <div><h3>Customer support</h3><ul>${SITE.footerSupportLinks.map(li).join('')}</ul></div>
         <div><h3>Shop</h3><ul><li><a href="/shop">All toys</a></li>${CATS.slice(0, SITE.footerShopCount).map((c) => `<li><a href="/c/${esc(c.slug)}">${esc(c.name)}</a></li>`).join('')}<li><a href="/shop?type=sale">Sale</a></li></ul></div>
         <div><h3>Useful links</h3><ul>${SITE.footerUsefulLinks.map(li).join('')}</ul></div>
       </div>
-      <div class="wrap copy"><span>© ${new Date().getFullYear()} ${esc(S.storeName)} · ${esc(Z.R.host())}. All rights reserved.</span>${Z.ui.payIcons()}</div>
+      <div class="wrap copy"><span>© ${new Date().getFullYear()} ${esc(S.storeName)} · ${esc(Z.R.host())}. All rights reserved.</span></div>
       <div class="wordmark" aria-hidden="true"><svg viewBox="0 0 1000 158" preserveAspectRatio="xMidYMax meet" focusable="false"><text x="500" y="150" text-anchor="middle" textLength="992" lengthAdjust="spacingAndGlyphs">ZEEKABOO</text></svg></div>
     </footer>`;
   };
