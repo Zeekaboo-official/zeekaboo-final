@@ -25,6 +25,7 @@ are the same as before.
 |---|---|
 | `README.md` (this file) | Architecture, folder map, **where to edit each part of the site**, backend, PostgreSQL, settings |
 | **`docs/LIVE_DEPLOYMENT.md`** | **A-to-Z guide for going live on zeekaboo.com: old vs new deployment, backups, Neon, GitHub upload, secrets, moving the domain, SSL, payments, testing, rollback, future updates** |
+| **`docs/UPDATE_DEC15_PART3_REPORT.md`** | **15 Dec 2026 update, part 3: premium look, photo viewer, checkout payment, logo loader, reviews, SEO, email OTP – files, database steps, tests** |
 | **`docs/UPDATE_DEC15_PART2_REPORT.md`** | **15 Dec 2026 update, part 2: readability, premium cards, duplicates removed, WhatsApp, product page, Contact page form – files, GitHub steps, tests** |
 | **`docs/UPDATE_DEC15_REPORT.md`** | **15 Dec 2026 update: menu, filters, footer, newsletter, numbers section, card payment options – changed files, GitHub steps, payment and test report** |
 | `docs/PROJECT_REPORT.md` | What the project contains, every added/changed file, issues fixed, test results, what you still have to configure |

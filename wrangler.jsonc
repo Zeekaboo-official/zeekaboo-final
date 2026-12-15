@@ -17,7 +17,7 @@
     "binding": "ASSETS",
     "html_handling": "none",
     "not_found_handling": "none",
-    "run_worker_first": ["/api/*", "/pay/*"]
+    "run_worker_first": ["/api/*", "/pay/*", "/", "/index.html", "/pages/*"]  // store pages go through the Worker for SEO tags (backend/services/seo.js)
   },
 
   // PostgreSQL through Hyperdrive. Create it in the dashboard (Storage & Databases → Hyperdrive → Create configuration,
