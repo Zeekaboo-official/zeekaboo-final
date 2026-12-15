@@ -4,7 +4,7 @@
 window.ZK_SITE = {
   // Home page sections, top to bottom. Reorder, remove or add names here.
   // Each name is a file in assets/js/store/sections/home/ (see README → "Home page sections").
-  homeSections: ['hero', 'trust', 'shopByAge', 'shopByCategory', 'topPicks', 'specialOffers', 'newArrivals', 'bestSellers', 'stats', 'visitStore'],
+  homeSections: ['hero', 'trust', 'shopByAge', 'shopByCategory', 'topPicks', 'specialOffers', 'newArrivals', 'bestSellers', 'stats', 'reviews', 'visitStore'],
 
   // Header: placeholder text in the search box
   searchPlaceholder: 'Search toys, gifts, games...',
@@ -54,6 +54,6 @@ window.ZK_SITE = {
     button: 'Subscribe',
   },
 
-  // Floating WhatsApp button (bottom corner)
-  floatingWhatsappMessage: 'Hi Zeekaboo! I would like to order.',
+  // Floating WhatsApp button (bottom corner) – for questions; orders are placed through the website checkout
+  floatingWhatsappMessage: 'Hi Zeekaboo! I have a question.',
 };

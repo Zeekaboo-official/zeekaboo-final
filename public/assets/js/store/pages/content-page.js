@@ -23,7 +23,7 @@
     const waShow = S.whatsapp ? '+' + S.whatsapp.replace(/^(\d{2})(\d{3})(\d+)$/, '$1 $2 $3') : '';
     const cards = [
       S.phone ? `<div class="ccard">${ic('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>')}<div><h2>Call us</h2><a href="tel:${esc(S.phone.replace(/[^\d+]/g, ''))}">${esc(S.phone)}</a>${S.hours ? `<p>${esc(S.hours)}</p>` : ''}</div></div>` : '',
-      S.whatsapp ? `<div class="ccard">${ic('<path d="M4 20l1.3-3.8A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5"/>')}<div><h2>WhatsApp</h2><a href="${esc(Z.waLink('Hi Zeekaboo! I have a question.'))}" target="_blank" rel="noopener">${esc(waShow)}</a><p>Questions, orders and gift ideas.</p></div></div>` : '',
+      S.whatsapp ? `<div class="ccard">${ic('<path d="M4 20l1.3-3.8A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5"/>')}<div><h2>WhatsApp</h2><a href="${esc(Z.waLink('Hi Zeekaboo! I have a question.'))}" target="_blank" rel="noopener">${esc(waShow)}</a><p>Questions and gift ideas.</p></div></div>` : '',
       S.email ? `<div class="ccard">${ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>')}<div><h2>Email</h2><a href="mailto:${esc(S.email)}">${esc(S.email)}</a><p>We reply as soon as we can.</p></div></div>` : '',
     ].join('');
     Z.app.innerHTML = `<section class="band cband ipage" style="--bandc:#F7F3FD;padding-top:0"><div class="wrap">

@@ -33,12 +33,31 @@
       next.disabled = nav.scrollLeft >= m - 1;
     }
 
-    let pausedUntil = 0; let hovering = false; let dir = 1; let pos = nav.scrollLeft; let last = 0; let selfScroll = false;
+    // Keep the menu where the visitor left it. Every category opens a new page, and a new page used to draw the menu
+    // scrolled back to the start – so after each click the visitor had to scroll to the next categories again.
+    // The position is saved while scrolling / clicking and put back when the next page draws the menu.
+    const KEY = 'zk-catnav';
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { /* storage blocked */ }
+    if (saved && typeof saved.x === 'number') nav.scrollLeft = saved.x;
+    // make sure the category of the current page is visible
+    const curA = nav.querySelector('a[aria-current=page]');
+    if (curA) {
+      const l = curA.offsetLeft - nav.offsetLeft; const r = l + curA.offsetWidth;
+      if (l < nav.scrollLeft) nav.scrollLeft = l - 8; else if (r > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = r - nav.clientWidth + 8;
+    }
+    const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ x: nav.scrollLeft, dir })); } catch (e) { /* ignore */ } };
+
+    let pausedUntil = 0; let hovering = false; let dir = saved && saved.dir === -1 ? -1 : 1; let pos = nav.scrollLeft; let last = 0; let selfScroll = false;
     const pause = (ms = RESUME_AFTER) => { pausedUntil = Math.max(pausedUntil, performance.now() + ms); };
+    if (saved) pause(); // just arrived from another category: hold still for a moment
+    nav.addEventListener('click', (e) => { if (e.target.closest('a')) save(); });
+    window.addEventListener('pagehide', save);
+    let saveT = 0;
 
     prev.addEventListener('click', () => { pause(); dir = -1; nav.scrollBy({ left: -nav.clientWidth * 0.7, behavior: 'smooth' }); });
     next.addEventListener('click', () => { pause(); dir = 1; nav.scrollBy({ left: nav.clientWidth * 0.7, behavior: 'smooth' }); });
-    nav.addEventListener('scroll', () => { if (!selfScroll) { pos = nav.scrollLeft; pause(); } selfScroll = false; update(); }, { passive: true });
+    nav.addEventListener('scroll', () => { if (!selfScroll) { pos = nav.scrollLeft; pause(); } selfScroll = false; update(); clearTimeout(saveT); saveT = setTimeout(save, 150); }, { passive: true });
     ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach((ev) => box.addEventListener(ev, () => pause(), { passive: true }));
     // a mouse resting on the menu holds it still (touch screens use the pause above instead)
     box.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovering = true; });

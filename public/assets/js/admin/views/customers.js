@@ -4,7 +4,36 @@
   const { $, esc, rs, dt, STATUS, PAY, H, ask, api, toast, fail, pill, main, top, pager, qsHash } = K;
   const CST = { active: 'Active', blocked: 'Blocked' };
 
-  const tabs = (on) => `<div class="tabs" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"><a class="btn ${on === 'accounts' ? '' : 'ghost'}" href="#/customers">Accounts</a><a class="btn ${on === 'messages' ? '' : 'ghost'}" href="#/customers?view=messages">Messages</a><a class="btn ${on === 'subscribers' ? '' : 'ghost'}" href="#/customers?view=subscribers">Newsletter subscribers</a></div>`;
+  const tabs = (on) => `<div class="tabs" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"><a class="btn ${on === 'accounts' ? '' : 'ghost'}" href="#/customers">Accounts</a><a class="btn ${on === 'messages' ? '' : 'ghost'}" href="#/customers?view=messages">Messages</a><a class="btn ${on === 'reviews' ? '' : 'ghost'}" href="#/customers?view=reviews">Reviews</a><a class="btn ${on === 'subscribers' ? '' : 'ghost'}" href="#/customers?view=subscribers">Newsletter subscribers</a></div>`;
+
+  // Customer reviews for the home page ("What our customers say")
+  async function reviewsView() {
+    const d = await api('/reviews');
+    const form = (r = {}) => `<form class="card rvf" data-id="${r.id || ''}" style="margin:0 0 12px;border:1px solid var(--line)">
+      <div class="row"><div class="f"><label>Customer name *</label><input name="name" maxlength="80" required value="${esc(r.name || '')}" placeholder="e.g. Sana A."></div>
+        <div class="f"><label>City (optional)</label><input name="place" maxlength="80" value="${esc(r.place || '')}" placeholder="Karachi"></div>
+        <div class="f" style="max-width:150px"><label>Stars (optional)</label><select name="rating"><option value="">No rating</option>${[5, 4, 3, 2, 1].map((n) => `<option value="${n}"${r.rating === n ? ' selected' : ''}>${n} star${n > 1 ? 's' : ''}</option>`).join('')}</select></div></div>
+      <div class="f"><label>Review *</label><textarea name="text" maxlength="600" rows="3" required>${esc(r.text || '')}</textarea></div>
+      <div class="row"><div class="f"><label>Where it came from (only you see this)</label><input name="source" maxlength="80" value="${esc(r.source || '')}" placeholder="WhatsApp message, Google review…"></div>
+        <div class="f" style="max-width:110px"><label>Order</label><input name="position" type="number" value="${r.position || 0}"></div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><label class="checks"><input type="checkbox" name="published"${r.published === false ? '' : ' checked'}> Show on the website</label>
+        <button class="btn" type="submit">${r.id ? 'Save' : 'Add review'}</button>${r.id ? `<button class="btn danger" type="button" data-rdel="${r.id}">Delete</button>` : ''}</div></form>`;
+    main().innerHTML = top('Customers') + tabs('reviews') + `<div class="card">
+      ${d.ready ? '' : '<div class="msg warn" style="margin-bottom:10px">The reviews table is not in the database yet. Run database/migrations/005_reviews.sql once in the Neon SQL Editor (see docs/UPDATE_DEC15_PART3_REPORT.md).</div>'}
+      <div class="msg warn" style="margin-bottom:12px">Only add reviews that customers really sent you, with their permission to show their name. The home page section stays hidden until at least one review is shown.</div>
+      <h2 style="margin:0 0 8px">Add a review</h2>${form()}
+      <h2 style="margin:18px 0 8px">Reviews (${d.items.length})</h2>${d.items.map(form).join('') || '<p class="muted">No reviews yet.</p>'}</div>`;
+    main().onsubmit = async (e) => {
+      const f = e.target.closest('.rvf'); if (!f) return; e.preventDefault();
+      const body = { name: f.name.value, place: f.place.value, rating: f.rating.value, text: f.text.value, source: f.source.value, position: f.position.value, published: f.published.checked };
+      try { if (f.dataset.id) await api('/reviews/' + f.dataset.id, { method: 'PUT', body }); else await api('/reviews', { method: 'POST', body }); toast('Saved'); K.route(); } catch (err) { fail(err); }
+    };
+    main().onclick = async (e) => {
+      const b = e.target.closest('[data-rdel]'); if (!b) return;
+      if (!await ask('Delete this review?', 'Delete')) return;
+      try { await api('/reviews/' + b.dataset.rdel, { method: 'DELETE' }); toast('Deleted'); K.route(); } catch (err) { fail(err); }
+    };
+  }
 
   // Messages from the Contact page form
   async function messages(q) {
@@ -55,6 +84,7 @@
     const q = qsHash(); const page = +(q.get('page') || 1);
     if (q.get('view') === 'subscribers') return subscribers(q);
     if (q.get('view') === 'messages') return messages(q);
+    if (q.get('view') === 'reviews') return reviewsView();
     const d = await api('/customers?' + q.toString());
     main().innerHTML = top('Customers') + tabs('accounts') + `<div class="card">
       <form class="filters" id="cf"><input name="q" placeholder="Name, email or phone" value="${esc(q.get('q'))}">

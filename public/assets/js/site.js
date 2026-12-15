@@ -47,6 +47,7 @@
 
   // Empty areas for the header, page content and footer, plus the store data
   if (!window.ZK_BOOT) {
+    if (window.ZKS && window.ZKS.loader) window.ZKS.loader.hide();
     body.insertAdjacentHTML('afterbegin', '<main style="padding:40px;text-align:center;font-family:sans-serif"><h1>Sorry, the shop could not load.</h1><p>Please refresh the page in a moment.</p></main>');
     throw new Error('Store data (/api/boot.js) did not load');
   }

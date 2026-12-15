@@ -38,12 +38,11 @@
   // Checkout payment choices (the server says which ones are switched on and ready: BOOT.paymentOptions).
   // Debit card, credit card and PayFast are all paid on PayFast's own secure page; the website never sees card numbers.
   Z.PAYOPT = {
+    online: ['Online payment', 'Card, JazzCash, Easypaisa or bank account via PayFast'],
     cod: ['Cash on Delivery', 'Pay in cash when your order arrives.'],
-    debit_card: ['Debit card', 'Visa or Mastercard debit card, paid on PayFast’s secure page.'],
-    credit_card: ['Credit card', 'Visa or Mastercard credit card, paid on PayFast’s secure page.'],
-    bank: ['Bank transfer', 'Send the amount to our bank account or wallet, then share the transaction ID.'],
-    payfast: ['PayFast', 'JazzCash, Easypaisa or your bank account, on PayFast’s secure page.'],
+    bank: ['Bank transfer', 'Send the amount to our bank account, then share the transaction ID.'],
   };
+
 
   // Floating shapes and blobs used as background decoration on coloured bands
   const STAR = '<path d="M30 4l7.6 15.6 17.2 2.5-12.4 12.1 2.9 17.1L30 43.2l-15.3 8.1 2.9-17.1L5.2 22.1l17.2-2.5z"';

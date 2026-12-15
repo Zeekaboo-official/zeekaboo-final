@@ -75,7 +75,7 @@
       </div>
       <div class="wrap copy"><span>© ${new Date().getFullYear()} ${esc(S.storeName)} · ${esc(Z.R.host())}. All rights reserved.</span>${Z.ui.payIcons()}</div>
     </footer>
-    <a class="wa" href="${esc(waLink(SITE.floatingWhatsappMessage))}" target="_blank" rel="noopener" aria-label="Order on WhatsApp">${ICON.wa}</a>`;
+    <a class="wa" href="${esc(waLink(SITE.floatingWhatsappMessage))}" target="_blank" rel="noopener" aria-label="Questions? Chat with us on WhatsApp" title="Questions? Chat with us on WhatsApp">${ICON.wa}</a>`;
   };
 
   // Newsletter form: checks the email, sends it to the server (POST /api/newsletter) and shows the result.

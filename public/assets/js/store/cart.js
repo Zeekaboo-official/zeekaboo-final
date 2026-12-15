@@ -1,7 +1,7 @@
 /* Zeekaboo store – shopping cart: saved in the browser, quantity changes, the slide-out cart drawer. */
 (function (Z) {
   'use strict';
-  const { $, esc, rs, waLink } = Z;
+  const { $, esc, rs } = Z;
   const CART_KEY = 'zk-cart-v2';
   Z.CART_KEY = CART_KEY;
 
@@ -49,7 +49,7 @@
       <div class="row tot"><span>Subtotal</span><span>${rs(sub)}</span></div>
       <p style="margin:0;font-size:14px;color:var(--soft)">Delivery and discounts are worked out at checkout.</p>
       <a class="btn pink" href="/checkout">Checkout</a>
-      <a class="btn ghost" href="${esc(waLink('Hi Zeekaboo! I would like to order:\n' + lines.map((l) => `- ${l.name} x${l.qty} (${rs(l.price * l.qty)})`).join('\n') + `\nSubtotal: ${rs(sub)}`))}" target="_blank" rel="noopener">Order on WhatsApp</a>` : '';
+      <a class="btn ghost" href="/shop">Continue shopping</a>` : '';
   }
   let lastFocus = null;
   function openCart() { lastFocus = document.activeElement; drawCart(); $('#drawer').classList.add('on'); $('#drawer').removeAttribute('inert'); $('#drawer').setAttribute('aria-hidden', 'false'); $('#scrim').classList.add('on'); $('#drawer .x').focus(); }

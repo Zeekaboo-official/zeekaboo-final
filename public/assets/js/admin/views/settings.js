@@ -26,8 +26,10 @@
         <div class="f"><label for="s12">Top bar messages (one per line)</label><textarea id="s12" name="announcements" style="min-height:120px">${esc(s.announcements.join('\n'))}</textarea></div></div>
       <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2>Home page slides</h2><button class="btn ghost sm" type="button" id="addSlide">+ Add slide</button></div><div id="slides">${s.slides.map(slideEd).join('')}</div></div>
       <div class="card"><h2 style="margin-bottom:6px">Numbers section (home page)</h2>
-        <p class="hint" style="margin:0 0 10px">Two big numbers shown on the home page, e.g. “2,500+ Happy Orders”. Only switch this on with figures you have checked – customers will read them as facts.</p>
-        <div class="checks" style="margin-bottom:10px"><label><input type="checkbox" name="statsOn"${s.stats && s.stats.enabled ? ' checked' : ''}> Show the numbers section</label></div>
+        <p class="hint" style="margin:0 0 10px">Four facts on the home page. Normally the first two are counted automatically from your shop (number of products, e.g. "500+", and number of categories), followed by "Delivery across Pakistan" and "Secure checkout".</p>
+        <div class="checks" style="margin-bottom:6px"><label><input type="checkbox" name="statsHide"${s.stats && s.stats.hidden ? ' checked' : ''}> Hide the numbers section</label></div>
+        <div class="checks" style="margin-bottom:10px"><label><input type="checkbox" name="statsOn"${s.stats && s.stats.enabled ? ' checked' : ''}> Use my own figures below instead of the two counted ones</label></div>
+        <p class="hint" style="margin:0 0 10px">Only use your own figures if you have checked them – customers will read them as facts.</p>
         <div class="f"><label for="st0">Heading (optional)</label><input id="st0" name="statsTitle" maxlength="60" value="${esc((s.stats && s.stats.title) || '')}"></div>
         ${[0, 1].map((i) => { const x = (s.stats && s.stats.items && s.stats.items[i]) || {}; return `<div class="row"><div class="f" style="max-width:130px"><label for="stv${i}">Number ${i + 1}</label><input id="stv${i}" name="statsV${i}" maxlength="12" value="${esc(x.value || '')}" placeholder="2,500+"></div><div class="f"><label for="stl${i}">Label</label><input id="stl${i}" name="statsL${i}" maxlength="40" value="${esc(x.label || '')}"></div></div><div class="f"><label for="stt${i}">Short text</label><input id="stt${i}" name="statsT${i}" maxlength="120" value="${esc(x.text || '')}"></div>`; }).join('')}
       </div>
@@ -66,7 +68,7 @@
       e.preventDefault(); readSlides(); const f = e.target; const b = $('button[type=submit]', f); b.disabled = true;
       const body = { storeName: f.storeName.value, tagline: f.tagline.value, whatsapp: f.whatsapp.value, phone: f.phone.value, email: f.email.value, address: f.address.value, mapsQuery: f.mapsQuery.value, hours: f.hours.value,
         social: { instagram: f.instagram.value, facebook: f.facebook.value, tiktok: f.tiktok.value, youtube: f.youtube.value }, announcements: f.announcements.value,
-        stats: { enabled: f.statsOn.checked, title: f.statsTitle.value, items: [0, 1].map((i) => ({ value: f['statsV' + i].value, label: f['statsL' + i].value, text: f['statsT' + i].value })) },
+        stats: { enabled: f.statsOn.checked, hidden: f.statsHide.checked, title: f.statsTitle.value, items: [0, 1].map((i) => ({ value: f['statsV' + i].value, label: f['statsL' + i].value, text: f['statsT' + i].value })) },
         payments: { cod: f.pcod.checked, payfast: f.ppayfast.checked, bank: f.pbank.checked }, bankAccounts: f.bankAccounts.value,
         delivery: { karachiFee: f.karachiFee.value, otherFee: f.otherFee.value, freeOver: f.freeOver.value, karachiDays: f.karachiDays.value, otherDays: f.otherDays.value },
         cities: f.cities.value, slides, seo: { title: f.seoTitle.value, description: f.seoDescription.value }, lowStockAlert: f.lowStockAlert.value };

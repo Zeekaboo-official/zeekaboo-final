@@ -1,5 +1,5 @@
 /* Zeekaboo store – product details page: photo gallery, price, stock, quantity,
-   Add to cart, Buy now, Order on WhatsApp (message with product, price, quantity, code and link), product details,
+   Add to cart, Buy now (straight to checkout), photo viewer (click the picture), product details,
    delivery facts and "You may also like". */
 (function (Z) {
   'use strict';
@@ -16,10 +16,6 @@
     const sale = p.compare_at && p.compare_at > p.price;
     const off = sale ? Math.round((1 - p.price / p.compare_at) * 100) : 0;
     const ageTxt = (p.ages || []).map((a) => (a === '9+' ? '9+ years' : a + ' years')).join(', ');
-    // WhatsApp order message: product, price, quantity, code and link (quantity follows the − / + buttons)
-    const waMsg = (q) => [`Hi Zeekaboo! I would like to order:`, `• ${p.name}`, `• Price: ${rs(p.price)}${q > 1 ? ` × ${q} = ${rs(p.price * q)}` : ''}`, `• Quantity: ${q}`,
-      p.sku ? `• Product code: ${p.sku}` : '', `${location.origin}/p/${p.slug}`].filter(Boolean).join('\n');
-    const waAsk = `Hi Zeekaboo! Is "${p.name}" (${p.sku || rs(p.price)}) back in stock?\n${location.origin}/p/${p.slug}`;
     const IC = {
       truck: '<path d="M2 7h11v9H2zM13 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>',
       box: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
@@ -31,7 +27,8 @@
     Z.app.innerHTML = `<div class="wrap"><nav class="crumbs pcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span>${p.category ? `<a href="/c/${esc(p.category.slug)}">${esc(p.category.name)}</a><span aria-hidden="true">›</span>` : '<a href="/shop">All toys</a><span aria-hidden="true">›</span>'}<span aria-current="page">${esc(p.name)}</span></nav>
       <div class="pdp">
       <div class="gal">
-        <div class="gal-main${imgs.length ? ' has-img' : ''}" id="galMain" style="background:${TINT[p.color] || TINT.pink}">${p.badge ? `<span class="badge" style="background:${Z.badgeColor(p.badge)}">${esc(p.badge)}</span>` : ''}${imgs.length ? `<img src="${esc(imgs[0].large)}" alt="${esc(p.name)}" width="1200" height="1200">` : art(p.art, p.color)}</div>
+        ${imgs.length ? `<button type="button" class="gal-main has-img" id="galMain" aria-label="Open photo viewer: ${esc(p.name)}">${p.badge ? `<span class="badge" style="background:${Z.badgeColor(p.badge)}">${esc(p.badge)}</span>` : ''}<img src="${esc(imgs[0].large)}" alt="${esc(p.name)}" width="1200" height="1200"><span class="zoomhint" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg>Click to zoom</span></button>`
+    : `<div class="gal-main" id="galMain">${p.badge ? `<span class="badge" style="background:${Z.badgeColor(p.badge)}">${esc(p.badge)}</span>` : ''}${art(p.art, p.color)}</div>`}
         ${imgs.length > 1 ? `<div class="thumbs" id="thumbs">${imgs.map((im, i) => `<button type="button" data-i="${i}" aria-label="Photo ${i + 1} of ${imgs.length}" aria-current="${i === 0}"><img src="${esc(im.small)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
       </div>
       <div class="pinfo">
@@ -42,7 +39,6 @@
         ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ''}
         <div class="buy">${out ? '' : `<div class="qty" role="group" aria-label="Quantity"><button type="button" id="qm" aria-label="One less">−</button><span id="qv" aria-live="polite">1</span><button type="button" id="qp" aria-label="One more">+</button></div>
           <button class="btn pink" type="button" id="addBtn">Add to cart</button><button class="btn teal" type="button" id="buyBtn">Buy now</button>`}</div>
-        ${S.whatsapp ? `<a class="btn wabtn" id="waBtn" target="_blank" rel="noopener" href="${esc(Z.waLink(out ? waAsk : waMsg(1)))}">${Z.ICON.wa.replace('width="30" height="30"', 'width="22" height="22"')}${out ? 'Ask on WhatsApp when it is back' : 'Order on WhatsApp'}</a>` : ''}
         <dl class="specs">
           ${p.sku ? `<div><dt>Product code</dt><dd>${esc(p.sku)}</dd></div>` : ''}
           ${ageTxt ? `<div><dt>Age</dt><dd>${(p.ages || []).map((a) => `<a href="/shop?age=${encodeURIComponent(a)}">${esc(a === '9+' ? '9+ years' : a + ' years')}</a>`).join(', ')}</dd></div>` : ''}
@@ -57,12 +53,15 @@
         </ul>
       </div></div></div>
     ${d.related && d.related.length ? `<section class="band cband" style="--bandc:#F3EEFC"><div class="wrap"><div class="sechead"><div><h2>You may also like</h2><p>More toys from ${p.category ? esc(p.category.name) : 'our shop'}.</p></div>${p.category ? `<a class="btn ghost" href="/c/${esc(p.category.slug)}">See all ${esc(p.category.name)}</a>` : ''}</div><div class="grid" style="margin-top:22px">${d.related.map(Z.card).join('')}</div></div></section>` : ''}`;
-    // Photo thumbnails
-    if (imgs.length > 1) $('#thumbs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const im = imgs[+b.dataset.i]; $('#galMain img').src = im.large; $$('#thumbs button').forEach((x) => x.setAttribute('aria-current', String(x === b))); });
+    // Photo thumbnails + full-screen viewer (components/image-viewer.js)
+    let shown = 0;
+    const showImg = (i) => { shown = i; $('#galMain img').src = imgs[i].large; $$('#thumbs button').forEach((x, k) => x.setAttribute('aria-current', String(k === i))); };
+    if (imgs.length > 1) $('#thumbs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showImg(+b.dataset.i); });
+    if (imgs.length) $('#galMain').addEventListener('click', () => Z.ui.openViewer(imgs.map((im, i) => ({ src: im.large, thumb: im.small, alt: `${p.name} – photo ${i + 1}` })), shown, showImg));
     // Quantity, Add to cart, Buy now
     if (!out) {
       let qty = 1; const max = Math.min(p.stock, 99);
-      const upd = () => { $('#qv').textContent = qty; const wa = $('#waBtn'); if (wa) wa.href = Z.waLink(waMsg(qty)); };
+      const upd = () => { $('#qv').textContent = qty; };
       $('#qm').addEventListener('click', () => { qty = Math.max(1, qty - 1); upd(); });
       $('#qp').addEventListener('click', () => { if (qty >= max) Z.toast(`Only ${p.stock} in stock`); qty = Math.min(max, qty + 1); upd(); });
       $('#addBtn').addEventListener('click', () => Z.addToCart(p, qty));

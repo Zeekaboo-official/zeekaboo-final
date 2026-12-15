@@ -51,6 +51,7 @@
     }
     if (!Z.state.firstRender) app.focus({ preventScroll: true });
     Z.state.firstRender = false;
+    if (Z.loader) Z.loader.hide(); // page drawn: remove the logo loading screen
   }
 
   function notFound() {

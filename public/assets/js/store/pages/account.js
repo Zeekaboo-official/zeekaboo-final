@@ -21,6 +21,37 @@
     try { return await fn(); } finally { btn.disabled = false; btn.textContent = old; }
   }
 
+  // ---------- email code step (OTP) – used by "Create an account" and "Log in with a code" ----------
+  // Shows "We sent a 6-digit code to …", the code box, Verify, and "Send a new code" (available after 60 seconds).
+  function codeStep(target, { email, verify, resend, back }) {
+    target.innerHTML = `<form id="otpForm" novalidate>
+      <p class="otp-sent">We sent a 6-digit code to <b>${esc(email)}</b>. It works for 10 minutes. Check your spam folder if you can't see it.</p>
+      <div class="f"><label for="otpCode">6-digit code</label><input id="otpCode" class="otp-in" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" required></div>
+      <button class="btn pink" type="submit">Verify</button>
+      <div id="otpMsg" style="margin-top:12px" role="status" aria-live="polite"></div>
+      <p class="otp-more"><button type="button" class="linkbtn" id="otpResend" disabled>Send a new code</button><span id="otpWait"></span>${back ? '<button type="button" class="linkbtn" id="otpBack">Use a different email</button>' : ''}</p></form>`;
+    const code = $('#otpCode'); code.focus();
+    code.addEventListener('input', () => { code.value = code.value.replace(/\D/g, '').slice(0, 6); });
+    let timer = 0;
+    const wait = (sec) => {
+      clearInterval(timer); const b = $('#otpResend'); let left = sec; b.disabled = true;
+      const tick = () => { if (!document.body.contains(b)) return clearInterval(timer); if (left <= 0) { clearInterval(timer); b.disabled = false; $('#otpWait').textContent = ''; return; } $('#otpWait').textContent = ` (in ${left} s)`; left -= 1; };
+      tick(); timer = setInterval(tick, 1000);
+    };
+    wait(60);
+    $('#otpForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!/^\d{6}$/.test(code.value)) return msg($('#otpMsg'), 'Please enter the 6-digit code from the email.');
+      await busy(e.target.querySelector('button[type=submit]'), 'Checking…', async () => {
+        try { await verify(code.value); } catch (err) { msg($('#otpMsg'), err.message); code.select(); }
+      });
+    });
+    $('#otpResend').addEventListener('click', async () => {
+      try { const r = await resend(); msg($('#otpMsg'), 'A new code is on its way. Only the newest code works.', true); code.value = ''; code.focus(); wait((r && r.resendIn) || 60); } catch (err) { msg($('#otpMsg'), err.message); }
+    });
+    if (back) $('#otpBack').addEventListener('click', back);
+  }
+
   // ---------- log in ----------
   async function login(params) {
     Z.setTitle('Log in');
@@ -30,6 +61,7 @@
       `<form id="lf" novalidate>${field('lEmail', 'Email', 'type="email" autocomplete="email" required maxlength="160"')}
       ${field('lPass', 'Password', 'type="password" autocomplete="current-password" required')}
       <button class="btn pink" type="submit">Log in</button><div id="lMsg" style="margin-top:12px"></div></form>
+      ${Z.BOOT.otp ? '<p style="margin:14px 0 0"><button type="button" class="linkbtn" id="codeLogin">Log in with an email code instead</button></p>' : ''}
       <p style="margin:18px 0 0;display:flex;gap:14px;flex-wrap:wrap"><a href="/forgot-password">Forgot your password?</a><a href="/register${params.get('next') ? '?next=' + encodeURIComponent(params.get('next')) : ''}">Create an account</a></p>
       <p style="color:var(--soft);font-size:14px;margin:12px 0 0">No account? You can still <a href="/checkout">check out as a guest</a>.</p>`);
     $('#lf').addEventListener('submit', async (e) => {
@@ -39,6 +71,32 @@
       await busy(e.target.querySelector('button'), 'Logging in…', async () => {
         try { await api('/account/login', { method: 'POST', body: { email, password } }); Z.go(nextUrl(params), { replace: true }); } catch (err) { msg($('#lMsg'), err.message); }
       });
+    });
+    // Log in with a code sent to the email (no password needed)
+    if ($('#codeLogin')) $('#codeLogin').addEventListener('click', () => {
+      const form = $('#lf'); const email0 = $('#lEmail').value.trim();
+      $('#codeLogin').parentElement.remove();
+      form.outerHTML = `<form id="cf" novalidate>${field('cEmail', 'Email', 'type="email" autocomplete="email" required maxlength="160"', email0)}
+        <button class="btn pink" type="submit">Send me a code</button><div id="cMsg" style="margin-top:12px"></div></form>`;
+      const ask = async (email) => api('/account/login/code', { method: 'POST', body: { email } });
+      $('#cf').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = $('#cEmail').value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg($('#cMsg'), 'Please enter a valid email address.');
+        await busy(e.target.querySelector('button'), 'Sending…', async () => {
+          try {
+            await ask(email);
+            const holder = document.createElement('div'); $('#cf').replaceWith(holder);
+            codeStep(holder, {
+              email,
+              verify: async (code) => { await api('/account/login/code/verify', { method: 'POST', body: { email, code } }); Z.go(nextUrl(params), { replace: true }); },
+              resend: () => ask(email),
+              back: () => Z.go('/login' + (params.get('next') ? '?next=' + encodeURIComponent(params.get('next')) : ''), { replace: true }),
+            });
+          } catch (err) { msg($('#cMsg'), err.message); }
+        });
+      });
+      $('#cEmail').focus();
     });
   }
 
@@ -60,8 +118,26 @@
       if (body.name.length < 2) return msg($('#rMsg'), 'Please enter your name.');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) return msg($('#rMsg'), 'Please enter a valid email address.');
       if (body.password.length < 8) return msg($('#rMsg'), 'Password must be at least 8 characters.');
-      await busy(e.target.querySelector('button'), 'Creating your account…', async () => {
-        try { await api('/account/register', { method: 'POST', body }); Z.go(nextUrl(params), { replace: true }); } catch (err) { msg($('#rMsg'), err.message); }
+      if (!Z.BOOT.otp) {
+        await busy(e.target.querySelector('button'), 'Creating your account…', async () => {
+          try { await api('/account/register', { method: 'POST', body }); Z.go(nextUrl(params), { replace: true }); } catch (err) { msg($('#rMsg'), err.message); }
+        });
+        return;
+      }
+      // With email codes: send a code first; the account is created when the code is entered
+      const start = () => api('/account/register/start', { method: 'POST', body });
+      await busy(e.target.querySelector('button'), 'Sending your code…', async () => {
+        try {
+          const r = await start();
+          const form = $('#rf'); const holder = document.createElement('div'); form.replaceWith(holder);
+          $('.panel h1').textContent = 'Confirm your email';
+          codeStep(holder, {
+            email: r.email,
+            verify: async (code) => { await api('/account/register/verify', { method: 'POST', body: { email: r.email, code } }); Z.toast('Welcome to Zeekaboo! Your account is ready.'); Z.go(nextUrl(params), { replace: true }); },
+            resend: start,
+            back: () => Z.go('/register', { replace: true }),
+          });
+        } catch (err) { msg($('#rMsg'), err.message); }
       });
     });
   }
