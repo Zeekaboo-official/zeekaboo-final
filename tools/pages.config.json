@@ -74,9 +74,12 @@
         "store/sections/home/top-picks",
         "store/sections/home/special-offers",
         "store/sections/home/new-arrivals",
+        "store/sections/home/category-rows",
+        "store/sections/home/promos",
         "store/sections/home/best-sellers",
         "store/sections/home/stats",
         "store/sections/home/reviews",
+        "store/sections/home/videos",
         "store/sections/home/visit-store",
         "store/pages/home"
       ],
