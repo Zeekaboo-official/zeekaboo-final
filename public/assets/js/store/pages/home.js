@@ -28,21 +28,22 @@
     };
     // a browsing row: unseen toys first, then the others (nothing marked as shown)
     const browse = (list, max = 8) => { const l = list || []; return l.filter((p) => !shown.has(p.id)).concat(l.filter((p) => shown.has(p.id))).slice(0, max); };
-    const featured = take(home.featured);
+    const featured = { items: [] }; // "Top picks" is no longer on the home page
     const best = take(home.best);
     const fresh = take(home.fresh);
     // rows based on real shop activity: if every toy in them is already shown above, they are shown anyway
     // (better than hiding real trending toys or real offers)
     const signal = (list) => { const t = take(list); return t.items.length ? t : { items: browse(list, 4) }; };
     const trending = signal(home.trending);
-    const catRows = (window.ZK_SITE.homeCategoryRows || []).map((slug) => {
+    const catRows = []; /* category rows are no longer on the home page */ void (window.ZK_SITE.homeCategoryRows || []).map((slug) => {
       const c = CATS.find((x) => x.slug === slug);
       return c && home.categories[slug] ? { cat: c, items: browse(home.categories[slug]) } : null;
     }).filter((r) => r && r.items.length);
-    const offers = signal(home.offers);
+    const offers = { items: [] }; // the "Special offers" row is no longer on the home page (offers stay in the slider and banner)
+    const allToys = { items: browse(home.all || [], 8), total: home.allCount || 0 };
     const recent = take(home.recent);
     const ages = Object.entries(home.ages || {}).map(([age, list]) => ({ age, items: browse(list) })).filter((a) => a.items.length);
-    const d = { S, CATS, BOOT, slides, featured, offers, fresh, best, trending, recent, ages, catRows, home, card };
+    const d = { S, CATS, BOOT, slides, featured, offers, fresh, best, trending, recent, ages, catRows, allToys, home, card };
     const names = window.ZK_SITE.homeSections.filter((n) => Z.homeSections[n]);
     Z.app.innerHTML = '\n    ' + names.map((n) => Z.homeSections[n](d)).join('\n    ');
     names.forEach((n) => { if (Z.homeSections[n].after) Z.homeSections[n].after(d); });

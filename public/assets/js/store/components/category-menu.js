@@ -20,7 +20,7 @@
     const next = document.getElementById('catNext');
     if (!box || !nav || !prev || !next) return;
 
-    const SPEED = 30;          // automatic scrolling speed, pixels per second
+    const SPEED = 28;          // automatic scrolling speed, pixels per second
     const RESUME_AFTER = 4000; // pause after the visitor uses the arrows, swipes or scrolls the menu (ms)
     const END_PAUSE = 1500;    // short rest at each end before turning round (ms)
     const max = () => nav.scrollWidth - nav.clientWidth;
@@ -61,9 +61,31 @@
     window.addEventListener('pagehide', save);
     let saveT = 0;
 
-    prev.addEventListener('click', () => { pause(); dir = -1; nav.scrollBy({ left: -nav.clientWidth * 0.7, behavior: 'smooth' }); });
-    next.addEventListener('click', () => { pause(); dir = 1; nav.scrollBy({ left: nav.clientWidth * 0.7, behavior: 'smooth' }); });
+    // Arrows move to the start of a category, so a category is never left half cut off at the edge:
+    // → the first category that does not fully fit on the right moves to the left edge,
+    // ← the categories before the left edge come back into view
+    const links = () => [...nav.querySelectorAll('a')];
+    const leftOf = (a) => a.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+    const PAD = 6;
+    function goTo(x) { pause(); nav.scrollTo({ left: Math.max(0, Math.min(max(), x)), behavior: 'smooth' }); }
+    next.addEventListener('click', () => {
+      dir = 1;
+      const edge = nav.scrollLeft + nav.clientWidth;
+      const a = links().find((x) => leftOf(x) + x.offsetWidth > edge - 1);
+      goTo(a ? leftOf(a) - PAD : max());
+    });
+    prev.addEventListener('click', () => {
+      dir = -1;
+      const start = nav.scrollLeft;
+      const before = links().filter((x) => leftOf(x) < start - 1);
+      if (!before.length) return goTo(0);
+      // go back by about one screen width, landing on the start of a category
+      const target = before.find((x) => leftOf(x) >= start - nav.clientWidth + PAD) || before[before.length - 1];
+      goTo(leftOf(target) - PAD);
+    });
     nav.addEventListener('scroll', () => { if (!selfScroll) { pos = nav.scrollLeft; pause(); } selfScroll = false; update(); clearTimeout(saveT); saveT = setTimeout(save, 150); }, { passive: true });
+    // keep the automatic scrolling in step after an arrow / swipe has finished moving the menu
+    nav.addEventListener('scrollend', () => { pos = nav.scrollLeft; });
     ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach((ev) => box.addEventListener(ev, () => pause(), { passive: true }));
     // a mouse resting on the menu holds it still (touch screens use the pause above instead)
     box.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovering = true; });
@@ -78,8 +100,9 @@
         pos += dir * SPEED * dt / 1000;
         if (pos >= m) { pos = m; dir = -1; pause(END_PAUSE); }
         if (pos <= 0) { pos = 0; dir = 1; pause(END_PAUSE); }
+        // whole pixels, compared with a tolerance: phones report fractional scroll positions
         const px = Math.round(pos);
-        if (px !== nav.scrollLeft) { selfScroll = true; nav.scrollLeft = px; }
+        if (Math.abs(px - nav.scrollLeft) >= 1) { selfScroll = true; nav.scrollLeft = px; }
       }
       requestAnimationFrame(step);
     }

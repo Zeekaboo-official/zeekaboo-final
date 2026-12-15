@@ -47,8 +47,9 @@
         <div class="rev-tools"><button class="btn ghost sm" type="button" id="revWrite" aria-controls="revForm" aria-expanded="false">Write a review</button>${list.length > 1 ? `<div class="rev-nav"><button class="rbtn" type="button" id="revPrev" aria-label="Previous reviews">${ARR('M15 5l-7 7 7 7')}</button><button class="rbtn" type="button" id="revNext" aria-label="More reviews">${ARR('M9 5l7 7-7 7')}</button></div>` : ''}</div></div>
       <div class="revs"><div class="rev-track" id="revTrack" tabindex="0" aria-label="Customer reviews">${list.map((r) => {
         const link = r.product_slug ? '/p/' + esc(r.product_slug) : '';
+        // every card has the same picture area: the toy's photo, or (no photo) a soft brand panel with a quote mark
         return `<figure class="rev${r.product_image ? ' has-pic' : ''}">
-        ${r.product_image ? `<a class="rev-pic" href="${link}" tabindex="-1" aria-hidden="true"><img src="${esc(r.product_image)}" alt="" loading="lazy" decoding="async"></a>` : ''}
+        ${r.product_image ? `<a class="rev-pic" href="${link}" tabindex="-1" aria-hidden="true"><img src="${esc(r.product_image)}" alt="" loading="lazy" decoding="async"></a>` : `<div class="rev-pic rev-nopic" aria-hidden="true"><svg width="54" height="54" viewBox="0 0 24 24"><path d="M7.2 17.5c-2 0-3.4-1.6-3.4-3.8 0-3.3 2.2-6.4 5.6-7.9l.8 1.3C8 8.2 6.9 9.7 6.8 11.2c.3-.1.6-.1.9-.1 1.8 0 3.1 1.3 3.1 3.1s-1.5 3.3-3.6 3.3zm9.5 0c-2 0-3.4-1.6-3.4-3.8 0-3.3 2.2-6.4 5.6-7.9l.8 1.3c-2.2 1.1-3.3 2.6-3.4 4.1.3-.1.6-.1.9-.1 1.8 0 3.1 1.3 3.1 3.1s-1.5 3.3-3.6 3.3z" fill="currentColor"/></svg></div>`}
         <div class="rev-body">
           <div class="rev-top">${r.rating ? stars(r.rating) : '<span></span>'}${r.review_date ? `<time datetime="${esc(r.review_date)}">${esc(day(r.review_date))}</time>` : ''}</div>
           ${r.title ? `<h3>${esc(r.title)}</h3>` : ''}
@@ -64,8 +65,27 @@
     const t = $('#revTrack'); const p = $('#revPrev'); const n = $('#revNext'); if (!t || !p) return;
     const step = () => { const c = t.querySelector('.rev'); return c ? c.getBoundingClientRect().width + 18 : t.clientWidth; };
     const upd = () => { p.disabled = t.scrollLeft < 4; n.disabled = t.scrollLeft + t.clientWidth >= t.scrollWidth - 4; };
-    p.addEventListener('click', () => t.scrollBy({ left: -step(), behavior: 'smooth' }));
-    n.addEventListener('click', () => t.scrollBy({ left: step(), behavior: 'smooth' }));
+    // Automatic sliding: one card every 5 seconds, back to the first card after the last one. It waits while the mouse
+    // is over the reviews or the keyboard is inside them, and for 8 seconds after a swipe, tap or arrow click.
+    // Nothing moves for visitors who asked their device for less motion.
+    const sec = t.closest('.reviews');
+    let holdUntil = 0; let hovering = false; let inside = false;
+    const hold = (ms = 8000) => { holdUntil = Date.now() + ms; };
+    const atEnd = () => t.scrollLeft + t.clientWidth >= t.scrollWidth - 4;
+    p.addEventListener('click', () => { hold(); t.scrollBy({ left: -step(), behavior: 'smooth' }); });
+    n.addEventListener('click', () => { hold(); t.scrollBy({ left: step(), behavior: 'smooth' }); });
+    ['pointerdown', 'touchstart', 'wheel'].forEach((ev) => t.addEventListener(ev, () => hold(), { passive: true }));
+    sec.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovering = true; });
+    sec.addEventListener('pointerleave', () => { hovering = false; });
+    sec.addEventListener('focusin', () => { inside = true; }); sec.addEventListener('focusout', () => { inside = false; });
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!still) {
+      const timer = setInterval(() => {
+        if (!document.body.contains(t)) return clearInterval(timer);
+        if (hovering || inside || document.hidden || Date.now() < holdUntil || t.scrollWidth <= t.clientWidth + 4) return;
+        t.scrollTo({ left: atEnd() ? 0 : t.scrollLeft + step(), behavior: 'smooth' });
+      }, 5000);
+    }
     t.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); upd();
   };
 

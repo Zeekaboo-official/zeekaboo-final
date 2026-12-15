@@ -172,13 +172,9 @@ footer.cband{background-color:var(--surface)!important;border-top:1px solid var(
 #zk-loader p{margin:14px 0 0;font-weight:700;color:var(--soft);font-size:15px}
 #zk-loader p:empty{display:none}
 #zk-loader.veil{background:rgba(255,255,255,.9)}
-#zk-bar{position:fixed;top:0;left:0;height:3px;width:0;z-index:210;background:var(--pink-deep);opacity:0;pointer-events:none}
-#zk-bar.on{opacity:1;animation:zk-grow 2.5s .2s cubic-bezier(.1,.6,.3,1) both}
-#zk-bar.done{opacity:0;width:100%;transition:opacity .3s .1s}
 @keyframes zk-pulse{0%,100%{opacity:1}50%{opacity:.7}}
 @keyframes zk-slide{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 @keyframes zk-show{from{opacity:0}to{opacity:1}}
-@keyframes zk-grow{0%{width:0}100%{width:85%}}
 
 /* ---------- image viewer (product page) ---------- */
 .gal-main{cursor:zoom-in;position:relative}
@@ -524,3 +520,44 @@ footer .paylist li{background:rgba(255,255,255,.08);border-color:rgba(255,255,25
 .rf-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .rf-msg{margin:0;font-weight:700;font-size:15px}.rf-msg.ok{color:var(--teal-deep)}.rf-msg.err{color:var(--berry)}
 @media(max-width:560px){.age-tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.age-tabs button{min-width:0;padding:10px 14px}}
+
+/* ---------- category menu under the header (components/category-menu.js) ----------
+   Arrows sit in their own space at both ends (never on top of a category), the menu fades out softly at the edges
+   while there is more to scroll, and each category is a comfortable touch target. When every category fits
+   (large screens) the arrows are hidden. */
+.navband{background:#fff!important;background-image:none!important;border-bottom:1px solid var(--border)}
+.catscroll{display:flex;align-items:center;gap:8px;padding:0 max(2vw,10px)}
+.catscroll .cats{flex:1;min-width:0;gap:10px;padding:10px 2px;scroll-behavior:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.catscroll:not(.fits) .cats{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%)}
+.cats a{min-height:42px;align-items:center}
+.cbtn{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--border),0 2px 8px rgba(42,22,80,.08)}
+.cbtn:hover:not(:disabled){background:var(--ink)}.cbtn:hover:not(:disabled) svg{stroke:#fff}
+.cbtn:disabled{opacity:.35}
+.catscroll.fits .cats{-webkit-mask-image:none;mask-image:none}
+@media(max-width:720px){.catscroll{gap:4px;padding:0 8px}.cbtn{width:36px;height:36px}.cats a{font-size:14px;padding:8px 14px}}
+#app>section.band.all-toys{background:#fff!important}
+.all-more{margin:24px 0 0;text-align:center}
+
+/* ---------- Shop by age (sections/home/shop-by-age.js) ---------- */
+#app>section.band.shop-age{background:#fff!important}
+.ages2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:24px}
+.age2{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;text-decoration:none;color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1px var(--border);transition:transform .15s,box-shadow .15s}
+.age2:hover{transform:translateY(-3px);box-shadow:var(--shadow-h)}
+.a2-pic{display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden}
+.a2-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.a2-n{font-family:var(--font-heading);font-weight:700;font-size:clamp(44px,5vw,64px);line-height:1}
+.age2.t-pink .a2-pic{background:var(--t-pink)}.age2.t-pink .a2-n{color:var(--pink-deep)}
+.age2.t-teal .a2-pic{background:var(--t-teal)}.age2.t-teal .a2-n{color:var(--teal-deep)}
+.age2.t-lav .a2-pic{background:var(--t-lav)}.age2.t-lav .a2-n{color:#5B3FA8}
+.age2.t-gold .a2-pic{background:var(--t-gold)}.age2.t-gold .a2-n{color:var(--berry)}
+.a2-txt{display:flex;flex-direction:column;gap:2px;padding:16px 18px 18px}
+.a2-txt b{font-family:var(--font-heading);font-size:20px}
+.a2-txt small{color:var(--soft);font-size:14px;font-weight:600}
+.a2-go{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-weight:800;font-size:14px;color:var(--pink-deep)}
+@media(max-width:900px){.ages2{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:380px){.a2-txt{padding:12px 12px 14px}.a2-txt b{font-size:17px}}
+/* reviews: same picture area on every card (photo, or a soft panel with a quote mark) */
+.rev-pic{display:block;aspect-ratio:4/3;background:var(--surface);overflow:hidden}
+.rev-nopic{display:grid;place-items:center;background:linear-gradient(135deg,var(--t-pink),var(--t-lav));color:var(--pink-deep)}
+.rev-track{scroll-snap-type:x mandatory}
+@media(min-width:1200px){.catscroll .cats{gap:8px}.cats a{padding:8px 13px;font-size:14.5px}}

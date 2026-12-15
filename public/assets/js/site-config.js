@@ -4,9 +4,10 @@
 window.ZK_SITE = {
   // Home page sections, top to bottom. Reorder, remove or add names here.
   // Each name is a file in assets/js/store/sections/home/ (see README → "Home page sections").
-  homeSections: ['hero', 'trust', 'shopByCategory', 'topPicks', 'bestSellers', 'newArrivals', 'trending', 'popularByAge',
-    'promoDelivery', 'categoryRows', 'specialOffers', 'promoPair', 'reviews', 'videos', 'shopByAge', 'recentlyAdded',
-    'brandPromo', 'stats', 'visitStore'],
+  // (removed from the home page on 15 Dec, part 6: shopByCategory, topPicks, categoryRows, specialOffers, popularByAge –
+  //  their code is kept, so a name can be added back here if ever wanted)
+  homeSections: ['hero', 'trust', 'shopByAge', 'bestSellers', 'newArrivals', 'trending', 'allToys', 'promoDelivery',
+    'promoPair', 'reviews', 'videos', 'recentlyAdded', 'brandPromo', 'stats', 'visitStore'],
 
   // Designed slides at the start of the home page slider, in this order (remove a name to hide that slide).
   // 'coming' = Coming soon / new toys on the way · 'delivery' = Free delivery across Pakistan (only when Admin → Settings →

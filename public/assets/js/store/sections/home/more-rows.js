@@ -2,6 +2,7 @@
    trending       – "Trending now": toys bought most in the last 30 days (real orders, not cancelled). Hidden while
                     there are no recent orders.
    popularByAge   – "Popular toys by age": tabs 0–2, 3–5, 6–8, 9+ with that age group's toys.
+   allToys        – "All toys": a selection from the whole shop with "Shop all toys" / "View all toys" buttons.
    recentlyAdded  – "Recently added": the newest toys not shown higher up.
    brandPromo     – "Why families choose Zeekaboo": the brand section with the shop's real facts (store address,
                     delivery and payment from the settings).
@@ -36,6 +37,15 @@
       t.addEventListener('click', () => pick(i));
       t.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') pick((i + 1) % tabs.length, true); if (e.key === 'ArrowLeft') pick((i - 1 + tabs.length) % tabs.length, true); });
     });
+  };
+
+  // "All toys": a selection from the whole shop with a button to the All toys page (/shop)
+  Z.homeSections.allToys = function (d) {
+    if (!d.allToys.items.length) return '';
+    return `<section class="band all-toys"><div class="wrap">
+      <div class="sechead"><div><span class="kicker">Our shop</span><h2>All toys</h2><p>${d.allToys.total ? `${d.allToys.total} ${d.allToys.total === 1 ? 'toy' : 'toys'} for every age – ` : ''}browse the whole Zeekaboo collection.</p></div><a class="btn pink" href="/shop">Shop all toys</a></div>
+      <div class="grid" style="margin-top:22px">${d.allToys.items.map(d.card).join('')}</div>
+      <p class="all-more"><a class="btn ghost" href="/shop">View all toys</a></p></div></section>`;
   };
 
   Z.homeSections.recentlyAdded = function (d) {
