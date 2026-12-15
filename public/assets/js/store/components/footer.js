@@ -1,4 +1,4 @@
-/* Component: footer area – WhatsApp band, newsletter form, footer columns, social icons, copyright line and the
+/* Component: footer area – newsletter form (with the WhatsApp updates link), footer columns, social icons, copyright line and the
    floating WhatsApp button.
    Links and texts: site-config.js (whatsappBand, newsletter, footerSupportLinks, footerUsefulLinks…).
    Address, hours, phone, email and social links (Facebook, Instagram, TikTok, YouTube): Admin → Settings.
@@ -24,6 +24,18 @@
     return list.length ? `<div class="fsoc">${list.map(([k, u]) => `<a class="si si-${k}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${SOC[k][0]}" title="${SOC[k][0]}">${SOC[k][1]}</a>`).join('')}</div>` : '';
   };
 
+  // Ways to pay, shown at the bottom of the footer (only the ones that can be used right now)
+  Z.ui.payIcons = function payIcons() {
+    const ready = new Set(((Z.BOOT && Z.BOOT.paymentOptions) || []).filter((o) => o.available).map((o) => o.method));
+    const list = [];
+    if (ready.has('cod')) list.push('Cash on Delivery');
+    if (ready.has('payfast')) list.push('Visa', 'Mastercard', 'JazzCash', 'Easypaisa');
+    if (ready.has('bank')) list.push('Bank transfer');
+    return list.length ? `<ul class="paylist" aria-label="Ways to pay">${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  };
+
+  // Pink "Be first to see new toys" band – no longer placed on pages (it repeated the newsletter row); its texts
+  // (site-config.js → whatsappBand) are now used for the WhatsApp link under the newsletter form.
   Z.ui.whatsappBand = function whatsappBand() {
     const w = window.ZK_SITE.whatsappBand;
     return `<section class="join cband"><div class="wrap"><div><h2>${esc(w.title)}</h2><p>${esc(w.text)}</p></div>
@@ -49,6 +61,7 @@
             <button class="btn pink" type="submit" id="newsBtn">${esc(n.button)}</button></div>
           <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <p class="news-msg" id="newsMsg" role="status" aria-live="polite"></p>
+          ${S.whatsapp ? `<a class="news-wa" href="${esc(waLink(SITE.whatsappBand.message))}" target="_blank" rel="noopener">${ICON.wa.replace('stroke="#fff"', 'stroke="#0E7F79"')}<span>${esc(SITE.whatsappBand.text)} <b>${esc(SITE.whatsappBand.button)}</b></span></a>` : ''}
         </form>
       </div>
       <div class="wrap fg">
@@ -60,7 +73,7 @@
         <div><h3>Shop</h3><ul><li><a href="/shop">All toys</a></li>${CATS.slice(0, SITE.footerShopCount).map((c) => `<li><a href="/c/${esc(c.slug)}">${esc(c.name)}</a></li>`).join('')}<li><a href="/shop?type=sale">Sale</a></li></ul></div>
         <div><h3>Useful links</h3><ul>${SITE.footerUsefulLinks.map(li).join('')}</ul></div>
       </div>
-      <div class="wrap copy">© ${new Date().getFullYear()} ${esc(S.storeName)} · ${esc(Z.R.host())} · ${esc(S.address)}</div>
+      <div class="wrap copy"><span>© ${new Date().getFullYear()} ${esc(S.storeName)} · ${esc(Z.R.host())}. All rights reserved.</span>${Z.ui.payIcons()}</div>
     </footer>
     <a class="wa" href="${esc(waLink(SITE.floatingWhatsappMessage))}" target="_blank" rel="noopener" aria-label="Order on WhatsApp">${ICON.wa}</a>`;
   };

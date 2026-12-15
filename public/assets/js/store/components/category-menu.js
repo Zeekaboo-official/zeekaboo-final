@@ -7,7 +7,9 @@
   Z.ui = Z.ui || {};
   Z.ui.categoryMenu = function categoryMenu(CATS) {
     const nav = [{ slug: '', ...window.ZK_SITE.allToysLink }].concat(CATS);
-    return nav.map((c) => `<a href="${c.slug ? '/c/' + c.slug : '/shop'}" data-nav="${c.slug || 'all'}" style="--tint:${TINT[c.color] || TINT.pink};--solid:${C[c.color] || C.pink};--on:${onC(c.color)}"><span class="ni">${art(c.art, c.color === 'ink' ? 'pink' : c.color)}</span>${esc(c.name)}</a>`).join('');
+    // Colour of the current category's chip: darker shades where the text is white, so it stays easy to read
+    const SOLID = { pink: '#D62D60', teal: '#0E7F79', lav: '#7254C4' };
+    return nav.map((c) => `<a href="${c.slug ? '/c/' + c.slug : '/shop'}" data-nav="${c.slug || 'all'}" style="--tint:${TINT[c.color] || TINT.pink};--solid:${SOLID[c.color] || C[c.color] || C.pink};--on:${onC(c.color)}"><span class="ni">${art(c.art, c.color === 'ink' ? 'pink' : c.color)}</span>${esc(c.name)}</a>`).join('');
   };
 
   // Arrows + automatic scrolling for the category menu

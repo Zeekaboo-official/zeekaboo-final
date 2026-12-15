@@ -33,7 +33,7 @@
           ${CATS.map(cat).join('')}
         </ul>
         <h2 class="mh">Shop by age</h2>
-        <div class="mages">${AGES.map((a) => `<a href="/shop?age=${encodeURIComponent(a.id)}" style="--ac:${C[a.c]}"><b>${esc(a.id)}</b><span>${esc(a.label)}</span></a>`).join('')}</div>
+        <div class="mages">${AGES.map((a) => `<a href="/shop?age=${encodeURIComponent(a.id)}" style="--ac:${({ pink: 'var(--pink-deep)', teal: 'var(--teal-deep)', lav: 'var(--lav-deep)', gold: 'var(--gold-deep)' })[a.c] || C[a.c]}"><b>${esc(a.id)}</b><span>${esc(a.label)}</span></a>`).join('')}</div>
         <h2 class="mh">Offers</h2>
         <ul class="mlinks">${link('/shop?type=new&sort=new', 'New arrivals')}${link('/shop?type=sale', 'On sale')}${link('/shop?type=featured', 'Top picks')}</ul>
         <h2 class="mh">Help</h2>

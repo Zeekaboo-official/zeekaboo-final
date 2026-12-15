@@ -72,7 +72,7 @@
     const res = await fetch('/api' + path, { ...opts, credentials: 'same-origin', headers: { 'X-Requested-With': 'zeekaboo', ...(json ? { 'Content-Type': 'application/json' } : {}) }, body: json ? JSON.stringify(opts.body) : opts.body });
     let data = {};
     try { data = await res.json(); } catch (e) { /* empty */ }
-    if (!res.ok) { const err = new Error(data.error || 'Something went wrong. Please try again.'); err.status = res.status; throw err; }
+    if (!res.ok) { const err = new Error(data.error || 'Something went wrong. Please try again.'); err.status = res.status; if (data.fields) err.fields = data.fields; throw err; }
     return data;
   };
 

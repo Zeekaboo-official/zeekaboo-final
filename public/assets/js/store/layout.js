@@ -20,7 +20,7 @@
     $('#cartBtn').addEventListener('click', Z.openCart);
 
     // ---------- WhatsApp band + footer + cart drawer + toast ----------
-    $('#foot').innerHTML = `${Z.ui.whatsappBand()}${Z.ui.footer(S, CATS, LOGO)}${Z.ui.cartDrawer()}${Z.ui.menuDrawer(S, CATS, LOGO)}
+    $('#foot').innerHTML = `${Z.ui.footer(S, CATS, LOGO)}${Z.ui.cartDrawer()}${Z.ui.menuDrawer(S, CATS, LOGO)}
     <div class="toast" id="toast" role="status"></div>`;
     Z.ui.bindCartDrawer();
     Z.ui.bindMenuDrawer();

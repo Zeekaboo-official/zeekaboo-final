@@ -3,7 +3,7 @@
 .ord .panel{padding:clamp(18px,3vw,28px)}
 .ord h2{font-size:24px;margin-bottom:12px}
 .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 6px;list-style:none;padding:0}
-.steps li{text-align:center;font-size:13px;font-weight:800;color:#8C84A3}
+.steps li{text-align:center;font-size:13px;font-weight:800;color:#665E82}
 .steps li::before{content:"";display:block;height:8px;border-radius:99px;background:var(--line);margin-bottom:8px}
 .steps li.on{color:var(--ink)}.steps li.on::before{background:var(--teal)}
 .banner{border-radius:22px;padding:20px 22px;display:flex;gap:16px;align-items:center;margin:8px 0 20px}

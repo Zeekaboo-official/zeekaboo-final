@@ -3,7 +3,8 @@
   'use strict';
   const { esc, rs, C, TINT, art, onC, ageText } = Z;
 
-  const badgeColor = (b) => (b === 'Sale' ? C.pink : b === 'New' ? C.teal : C.ink);
+  // Badge colours: dark enough for white text to be easy to read
+  const badgeColor = (b) => (b === 'Sale' ? 'var(--pink-deep)' : b === 'New' ? 'var(--teal-deep)' : C.ink);
   const productCache = new Map();
 
   // Every card has the same parts in the same places: picture (photo, or the cartoon until a photo is uploaded),

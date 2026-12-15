@@ -17,13 +17,13 @@ button{cursor:pointer}
 .wrap{max-width:var(--page-width);margin:0 auto;padding:0 var(--page-side)}
 .band{padding:clamp(36px,5vw,72px) 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;border:0;font-weight:800;font-size:16px;line-height:1.2;letter-spacing:.01em;text-decoration:none;white-space:nowrap}
-.btn.pink{background:var(--pink);color:#fff}.btn.pink:hover{background:#e23468}
+.btn.pink{background:var(--pink-deep);color:#fff}.btn.pink:hover{background:#C21F52}
 .btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.btn.ghost:hover{background:var(--goldl)}
-.btn.teal{background:var(--teal);color:#fff}.btn.teal:hover{background:#18a8a1}
+.btn.teal{background:var(--teal-deep);color:#fff}.btn.teal:hover{background:#0A6B66}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .cband{position:relative;background-color:var(--bandc)}
 .cband::before{content:"";position:absolute;left:0;right:0;top:-39px;height:40px;background:var(--bandc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C100 4 200 4 300 18S500 36 600 20 800 2 900 16 1100 34 1200 14V40Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C100 4 200 4 300 18S500 36 600 20 800 2 900 16 1100 34 1200 14V40Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;pointer-events:none}
-.pat{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' opacity='.11'%3E%3Ccircle cx='32' cy='34' r='9' stroke='%23F7457A'/%3E%3Cpath d='M132 22v18M123 31h18' stroke='%2322BDB5'/%3E%3Cpath d='M30 136c8-8 16-8 24 0s16 8 24 0' stroke='%23E39A00'/%3E%3Ccircle cx='150' cy='150' r='5' fill='%239B7BE0' stroke='none'/%3E%3Cpath d='M168 78l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z' stroke='%23F7457A'/%3E%3Crect x='86' y='92' width='14' height='14' rx='3' transform='rotate(20 93 99)' stroke='%2322BDB5'/%3E%3C/g%3E%3C/svg%3E");background-size:200px 200px}
+.pat{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' opacity='.07'%3E%3Ccircle cx='32' cy='34' r='9' stroke='%23F7457A'/%3E%3Cpath d='M132 22v18M123 31h18' stroke='%2322BDB5'/%3E%3Cpath d='M30 136c8-8 16-8 24 0s16 8 24 0' stroke='%23E39A00'/%3E%3Ccircle cx='150' cy='150' r='5' fill='%239B7BE0' stroke='none'/%3E%3Cpath d='M168 78l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z' stroke='%23F7457A'/%3E%3Crect x='86' y='92' width='14' height='14' rx='3' transform='rotate(20 93 99)' stroke='%2322BDB5'/%3E%3C/g%3E%3C/svg%3E");background-size:200px 200px}
 .cband>.wrap{position:relative;z-index:1}
 .deco{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .blob{position:absolute;width:clamp(220px,26vw,420px);aspect-ratio:1;background:var(--blobc);opacity:.9}
@@ -31,6 +31,8 @@ button{cursor:pointer}
 .blob.b{right:calc(-1 * clamp(110px,13vw,210px));bottom:4%;border-radius:58% 42% 37% 63%/52% 61% 39% 48%;animation:drift 16s ease-in-out infinite reverse}
 @keyframes drift{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(14px,-18px) rotate(8deg)}}
 .sh{position:absolute;width:clamp(44px,4.5vw,72px)}
+/* calmer look: the floating shapes stay in the hero banner only */
+.band .sh{display:none}
 .sh.p1{left:3.5%;top:16%}.sh.p2{right:4%;top:20%}.sh.p3{left:6%;bottom:12%}.sh.p4{right:5.5%;bottom:16%}
 .sechead h2::after{content:"";display:block;width:110px;height:13px;margin-top:10px;background:var(--sq,var(--pink));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M3 9c10-8 18-8 28 0s18 8 28 0 18-8 28 0 18 8 28 0' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") left/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M3 9c10-8 18-8 28 0s18 8 28 0 18-8 28 0 18 8 28 0' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") left/contain no-repeat}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

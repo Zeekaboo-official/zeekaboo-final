@@ -4,7 +4,32 @@
   const { $, esc, rs, dt, STATUS, PAY, H, ask, api, toast, fail, pill, main, top, pager, qsHash } = K;
   const CST = { active: 'Active', blocked: 'Blocked' };
 
-  const tabs = (on) => `<div class="tabs" style="display:flex;gap:8px;margin-bottom:12px"><a class="btn ${on === 'accounts' ? '' : 'ghost'}" href="#/customers">Accounts</a><a class="btn ${on === 'subscribers' ? '' : 'ghost'}" href="#/customers?view=subscribers">Newsletter subscribers</a></div>`;
+  const tabs = (on) => `<div class="tabs" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"><a class="btn ${on === 'accounts' ? '' : 'ghost'}" href="#/customers">Accounts</a><a class="btn ${on === 'messages' ? '' : 'ghost'}" href="#/customers?view=messages">Messages</a><a class="btn ${on === 'subscribers' ? '' : 'ghost'}" href="#/customers?view=subscribers">Newsletter subscribers</a></div>`;
+
+  // Messages from the Contact page form
+  async function messages(q) {
+    const page = +(q.get('page') || 1);
+    const d = await api('/messages?' + q.toString());
+    const st = q.get('status') || '';
+    main().innerHTML = top('Customers') + tabs('messages') + `<div class="card">
+      ${d.ready ? '' : '<div class="msg warn" style="margin-bottom:10px">The messages table is not in the database yet. Run database/migrations/004_contact_messages.sql once in the Neon SQL Editor (see docs/UPDATE_DEC15_REPORT.md).</div>'}
+      <form class="filters" id="mf"><input type="hidden" name="view" value="messages"><input name="q" placeholder="Name, email or subject" value="${esc(q.get('q'))}">
+        <select name="status"><option value="">All messages</option><option value="new"${st === 'new' ? ' selected' : ''}>Not answered</option><option value="done"${st === 'done' ? ' selected' : ''}>Answered</option></select><button class="btn" type="submit">Search</button></form>
+      <p class="muted" style="margin:4px 0 10px">${d.unread} not answered · ${d.total} shown. Reply by email, phone or WhatsApp, then mark the message as answered.</p>
+      ${d.items.length ? d.items.map((m) => `<article class="card" style="margin:0 0 10px;border:1px solid var(--line)${m.status === 'new' ? ';border-left:5px solid var(--pink)' : ''}">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><div><b>${esc(m.subject)}</b> <span class="pill">${m.status === 'new' ? 'Not answered' : 'Answered'}</span><div class="muted">${esc(m.name)} · <a href="mailto:${esc(m.email)}?subject=${encodeURIComponent('Re: ' + m.subject)}">${esc(m.email)}</a>${m.phone ? ` · <a href="tel:${esc(m.phone.replace(/\s/g, ''))}">${esc(m.phone)}</a>` : ''} · ${dt(m.created_at)}</div></div>
+        <div style="display:flex;gap:6px;align-items:flex-start"><button class="btn ghost sm" type="button" data-mstat="${m.id}" data-to="${m.status === 'new' ? 'done' : 'new'}">${m.status === 'new' ? 'Mark answered' : 'Mark not answered'}</button><button class="btn danger sm" type="button" data-mdel="${m.id}">Delete</button></div></div>
+        <p style="white-space:pre-wrap;margin:10px 0 0">${esc(m.message)}</p></article>`).join('') : '<p class="muted">No messages yet.</p>'}
+      ${pager(d, page, 'customers', q)}</div>`;
+    $('#mf').addEventListener('submit', (e) => { e.preventDefault(); const p = new URLSearchParams(); new FormData(e.target).forEach((v, k) => { if (v) p.set(k, v); }); H.set('#/customers?' + p); });
+    main().onclick = async (e) => {
+      const s = e.target.closest('[data-mstat]'); const del = e.target.closest('[data-mdel]');
+      try {
+        if (s) { await api('/messages/' + s.dataset.mstat, { method: 'PATCH', body: { status: s.dataset.to } }); toast('Saved'); K.route(); }
+        if (del) { if (!await ask('Delete this message?', 'Delete')) return; await api('/messages/' + del.dataset.mdel, { method: 'DELETE' }); toast('Deleted'); K.route(); }
+      } catch (err) { fail(err); }
+    };
+  }
 
   // Emails from the footer "Stay in the Loop!" form
   async function subscribers(q) {
@@ -29,6 +54,7 @@
   async function customers() {
     const q = qsHash(); const page = +(q.get('page') || 1);
     if (q.get('view') === 'subscribers') return subscribers(q);
+    if (q.get('view') === 'messages') return messages(q);
     const d = await api('/customers?' + q.toString());
     main().innerHTML = top('Customers') + tabs('accounts') + `<div class="card">
       <form class="filters" id="cf"><input name="q" placeholder="Name, email or phone" value="${esc(q.get('q'))}">

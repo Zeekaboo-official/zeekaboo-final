@@ -4,7 +4,7 @@
 window.ZK_SITE = {
   // Home page sections, top to bottom. Reorder, remove or add names here.
   // Each name is a file in assets/js/store/sections/home/ (see README → "Home page sections").
-  homeSections: ['hero', 'trust', 'shopByAge', 'shopByCategory', 'topPicks', 'newArrivals', 'stats', 'visitStore'],
+  homeSections: ['hero', 'trust', 'shopByAge', 'shopByCategory', 'topPicks', 'specialOffers', 'newArrivals', 'bestSellers', 'stats', 'visitStore'],
 
   // Header: placeholder text in the search box
   searchPlaceholder: 'Search toys, gifts, games...',
@@ -21,10 +21,10 @@ window.ZK_SITE = {
   // Category menu under the header: the first link (before the categories from the admin panel)
   allToysLink: { name: 'All toys', color: 'ink', art: 'gift' },
 
-  // Green band above the footer
+  // WhatsApp updates link under the newsletter form in the footer ("text" + bold "button")
   whatsappBand: {
     title: 'Be first to see new toys',
-    text: 'Get offers and new arrivals on WhatsApp.',
+    text: 'Prefer WhatsApp? Get new toys and offers there too.',
     button: 'Join on WhatsApp',
     message: 'Hi Zeekaboo! Please add me to your new toys and offers list.',
   },

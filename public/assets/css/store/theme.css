@@ -13,6 +13,9 @@
   --ink:#2A1650;      /* main text and dark purple */
   --soft:#5B4E7A;     /* secondary text */
   --pink:#F7457A;     /* main buttons, prices, highlights */
+  --teal-deep:#0E7F79;/* darker teal for buttons/badges with white text (contrast 4.9:1) */
+  --lav-deep:#7254C4; /* darker lavender for badges with white text */
+  --gold-deep:#8F5F00;/* dark gold for small gold text on light backgrounds */
   --pink-deep:#D62D60;/* darker logo pink: top bar background, prices (white text on it is easy to read) */
   --gold:#FFB81C;     /* yellow accents */
   --teal:#22BDB5;     /* teal buttons and focus ring */

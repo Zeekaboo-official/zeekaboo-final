@@ -6,10 +6,10 @@
   Z.homeSections = Z.homeSections || {};
   // Pictures and colours for each banner style
   const SCENES = {
-    mascot: { sun: '#FFD66B,#FFB81C', toys: [['ball', 'teal'], ['blocks', 'teal'], ['bear', 'gold'], ['car', 'pink']], main: 'mascot', stc: ['var(--pink)', '#fff'] },
+    mascot: { sun: '#FFD66B,#FFB81C', toys: [['ball', 'teal'], ['blocks', 'teal'], ['bear', 'gold'], ['car', 'pink']], main: 'mascot', stc: ['var(--pink-deep)', '#fff'] },
     sale: { sun: '#FF8FB0,#F7457A', toys: [['dice', 'pink'], ['ball', 'mint'], ['train', 'teal'], ['rattle', 'gold']], main: ['car', 'teal'], stc: ['var(--gold)', '#2A1650'] },
-    gift: { sun: '#FFFFFF,#FFD66B', toys: [['bunny', 'lav'], ['rattle', 'pink'], ['bear', 'gold'], ['duck', 'gold']], main: ['gift', 'pink'], stc: ['var(--teal)', '#fff'] },
-    store: { sun: '#C8B6F2,#9B7BE0', toys: [['crayons', 'gold'], ['puzzle', 'mint'], ['scooter', 'sky'], ['robot', 'sky']], main: 'mascot', stc: ['var(--pink)', '#fff'] },
+    gift: { sun: '#FFFFFF,#FFD66B', toys: [['bunny', 'lav'], ['rattle', 'pink'], ['bear', 'gold'], ['duck', 'gold']], main: ['gift', 'pink'], stc: ['var(--teal-deep)', '#fff'] },
+    store: { sun: '#C8B6F2,#9B7BE0', toys: [['crayons', 'gold'], ['puzzle', 'mint'], ['scooter', 'sky'], ['robot', 'sky']], main: 'mascot', stc: ['var(--pink-deep)', '#fff'] },
   };
   const THEME = { aqua: ['#7FDCD2', ['#FFB81C', '#F7457A', '#9B7BE0', '#F7457A']], pink: ['#FF9DBA', ['#FFB81C', '#22BDB5', '#FFB81C', '#22BDB5']], gold: ['#FFC53D', ['#F7457A', '#22BDB5', '#9B7BE0', '#F7457A']], lav: ['#B49FEE', ['#FFB81C', '#F7457A', '#22BDB5', '#FFB81C']] };
 

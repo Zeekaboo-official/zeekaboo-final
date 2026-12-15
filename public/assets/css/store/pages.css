@@ -10,3 +10,35 @@
 .paybox h1{font-size:28px}
 .spin{width:44px;height:44px;border-radius:50%;border:5px solid var(--aqua);border-top-color:var(--pink);margin:0 auto;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* Information pages (About, Shipping, Returns, Privacy, Terms…): text in a white card on a light lavender band */
+.ipage .crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:22px;margin-bottom:14px}
+.ipage-box{background:#fff;border:1px solid #EEE8F6;border-radius:26px;box-shadow:0 8px 24px rgba(42,22,80,.06);padding:clamp(22px,4vw,48px);max-width:880px}
+.ipage-box h1{font-size:clamp(32px,4vw,46px);margin-bottom:18px}
+.ipage-box .prose{max-width:none;color:#3E2F63;line-height:1.7}
+/* Contact us */
+.chead{max-width:720px;margin-bottom:24px}
+.chead h1{font-size:clamp(34px,4.4vw,52px)}
+.chead p{margin:10px 0 0;font-size:18px;line-height:1.6;color:#4B3F6B}
+.cgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:clamp(18px,3vw,32px);align-items:start}
+.ccol{display:grid;gap:14px}
+.ccard{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid #EEE8F6;border-radius:22px;padding:18px 20px;box-shadow:0 6px 18px rgba(42,22,80,.05)}
+.ccard h2{font-size:20px;margin-bottom:4px}
+.ccard a:not(.btn){font-weight:800;font-size:17px;color:var(--ink);overflow-wrap:anywhere}
+.ccard p{margin:4px 0 0;color:var(--soft);font-size:15px;line-height:1.5}
+.ccard .caddr{color:var(--ink);font-weight:700;font-size:16px}
+.ccard .btn{margin-top:12px}
+.cic{flex:none;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:#E6F7F5;color:var(--teal-deep)}
+.cstore .cic{background:#FFEAF0;color:var(--pink-deep)}
+.cform{background:#fff;border:1px solid #EEE8F6;border-radius:26px;padding:clamp(20px,3.4vw,36px);box-shadow:0 8px 24px rgba(42,22,80,.06)}
+.cform h2{font-size:clamp(24px,2.6vw,30px)}
+.cform .muted{margin:6px 0 16px;color:var(--soft);font-size:14px}
+.cform textarea{height:150px!important}
+.cform .f .ferr{display:block;margin:0}
+.cform [aria-invalid=true]{border-color:#C81E4F!important}
+.cform .btn{min-width:190px}
+.cmsg{font-weight:700;font-size:15px;margin:4px 0 14px}
+.cmsg:empty{display:none}
+.cmsg.ok{color:#0B6B44;background:#E2F6EC;border-radius:12px;padding:12px 14px}
+.cmsg.err{color:#A3123F}
+@media(max-width:900px){.cgrid{grid-template-columns:1fr}}
+@media(max-width:420px){.cform .btn{width:100%}}

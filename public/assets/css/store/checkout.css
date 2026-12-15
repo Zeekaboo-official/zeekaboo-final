@@ -39,7 +39,7 @@
 .co-sec{padding-bottom:8px;margin-bottom:14px;border-bottom:2px dashed var(--line)}
 .co-sec:last-child{border-bottom:0;margin-bottom:0}
 .co .co-sec h2{display:flex;align-items:center;gap:10px;font-size:24px;margin:8px 0 14px}
-.stepn{flex:none;width:32px;height:32px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-size:17px;box-shadow:0 3px 0 rgba(42,22,80,.15)}
+.stepn{flex:none;width:32px;height:32px;border-radius:50%;background:var(--pink-deep);color:#fff;display:grid;place-items:center;font-size:17px;box-shadow:0 3px 0 rgba(42,22,80,.15)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .f label small{font-weight:600;color:var(--soft)}
 .f select:disabled{background:#F6F4FA;color:var(--ink);opacity:1}

@@ -4,7 +4,7 @@
 @media(max-width:1100px){.sbtn{display:none}}
 @media(max-width:760px){.slide .wrap{grid-template-columns:1fr;min-height:0;gap:8px;padding-bottom:56px}.scene{max-width:400px;width:100%;margin:0 auto}.slide p{font-size:17px;margin:12px 0 18px}}
 @media(max-width:860px){.trust .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:420px){.trust .wrap{grid-template-columns:1fr}}
+@media(max-width:560px){.trust .wrap{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:48px}.ti{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.ti .ic{width:40px;height:40px}}
 @media(max-width:760px){.ages{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.catgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
