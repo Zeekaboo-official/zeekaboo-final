@@ -4,16 +4,17 @@
 window.ZK_SITE = {
   // Home page sections, top to bottom. Reorder, remove or add names here.
   // Each name is a file in assets/js/store/sections/home/ (see README → "Home page sections").
-  homeSections: ['hero', 'trust', 'shopByAge', 'shopByCategory', 'topPicks', 'newArrivals', 'visitStore'],
+  homeSections: ['hero', 'trust', 'shopByAge', 'shopByCategory', 'topPicks', 'newArrivals', 'stats', 'visitStore'],
 
   // Header: placeholder text in the search box
   searchPlaceholder: 'Search toys, gifts, games...',
 
   // Header: round buttons next to the search box (the cart button is always added last).
   // icon: pin | box | user | bag | search | wa   colour: any CSS colour or var(--pink|--gold|--teal)
+  // Order: Menu · logo · search · location · account · cart. "Track your order" is in the Menu panel and the footer;
+  // to show its round button in the header again, add: { href: '/track', label: 'Track your order', icon: 'box', color: '#9B7BE0' }
   headerButtons: [
     { href: '/page/contact', label: 'Visit our store', icon: 'pin', color: 'var(--gold)' },
-    { href: '/track', label: 'Track your order', icon: 'box', color: '#9B7BE0' },
     { href: '/account', label: 'My account', icon: 'user', color: 'var(--pink)' },
   ],
 
@@ -28,19 +29,30 @@ window.ZK_SITE = {
     message: 'Hi Zeekaboo! Please add me to your new toys and offers list.',
   },
 
-  // Footer columns. Links starting with "/" are store pages (/shop, /c/<category>, /page/<page>, /track, /account…).
-  footerShopCount: 6, // how many categories the "Shop" column lists (then "Sale")
-  footerHelpLinks: [
-    { href: '/account', label: 'My account' },
-    { href: '/track', label: 'Track your order' },
+  // Footer. Links starting with "/" are store pages (/shop, /c/<category>, /page/<page>, /track, /account…).
+  // Column 1 (logo, description, address, phone, email, social icons) comes from Admin → Settings.
+  // Column 3 "Shop" lists the categories from the admin panel (up to footerShopCount), then "Sale".
+  footerShopCount: 12,
+  footerSupportLinks: [ // column 2
+    { href: '/page/contact', label: 'Contact us' },
+    { href: '/page/about', label: 'About us' },
     { href: '/page/shipping', label: 'Shipping & delivery' },
     { href: '/page/returns', label: 'Returns & exchange' },
-    { href: '/page/contact', label: 'Contact us' },
+    { href: '/track', label: 'Track your order' },
+  ],
+  footerUsefulLinks: [ // column 4 ("#cart" opens the cart panel)
+    { href: '/account', label: 'My account' },
+    { href: '/account?tab=orders', label: 'My orders' },
+    { href: '#cart', label: 'Shopping cart' },
     { href: '/page/privacy', label: 'Privacy policy' },
     { href: '/page/terms', label: 'Terms & conditions' },
   ],
-  // "Follow us" column: Instagram / Facebook / TikTok come from Admin → Settings; these are added after them
-  footerFollowExtraLinks: [{ href: '/page/about', label: 'About us' }],
+  // Newsletter form at the top of the footer (emails are saved by the server: Admin → Customers → Newsletter subscribers)
+  newsletter: {
+    title: 'Stay in the Loop!',
+    text: 'Get updates about new toys, special offers, exciting deals, and the latest arrivals.',
+    button: 'Subscribe',
+  },
 
   // Floating WhatsApp button (bottom corner)
   floatingWhatsappMessage: 'Hi Zeekaboo! I would like to order.',

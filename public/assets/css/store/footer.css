@@ -4,14 +4,39 @@
 .join h2{color:#fff}.join p{margin:6px 0 0;opacity:.95}
 .join .btn{background:#fff;color:var(--ink)}
 footer{--bandc:var(--aqua);background:var(--aqua);border-bottom:10px solid var(--teal)}
-.fg{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px;padding-block:44px 32px}
-.fg h3{font-family:var(--font-ui);font-size:16px;font-weight:800;margin-bottom:10px;letter-spacing:0}
-.fg ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fg{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:clamp(20px,3vw,40px);padding-block:36px 32px}
+.fg h3{font-family:var(--font-heading);font-size:19px;margin-bottom:14px;letter-spacing:0;color:var(--ink)}
+.fg ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .fg li{color:var(--soft);font-weight:700}
-.fg a,.fg button{color:var(--soft);text-decoration:none;font-weight:700;background:none;border:0;padding:0;text-align:left}
+.fg a,.fg button{color:var(--soft);text-decoration:none;font-weight:700;font-size:15px;line-height:1.4;background:none;border:0;padding:0;text-align:left}
 .fg a:hover,.fg button:hover{color:var(--pink)}
 .flogo{height:60px;display:block;margin-bottom:10px;max-width:100%}
 .flogo svg{max-width:100%;height:100%}
 .tag{font-family:var(--font-display);font-weight:600;letter-spacing:.18em;color:#D99400;font-size:14px}
 .copy{border-top:1px solid #BFE5E2;padding-block:16px;font-size:14px;color:var(--soft)}
 .wa{position:fixed;right:18px;bottom:18px;z-index:25;width:60px;height:60px;border-radius:50%;background:var(--teal);display:grid;place-items:center;box-shadow:0 8px 20px rgba(34,189,181,.4)}
+
+/* Newsletter "Stay in the Loop!" (top of the footer) */
+.news{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,3vw,40px);align-items:center;padding-block:clamp(28px,4vw,40px);border-bottom:1px solid #BFE5E2}
+.news-t h2{font-size:clamp(26px,3vw,34px)}
+.news-t p{margin:8px 0 0;color:var(--soft);font-size:16px;line-height:1.5;max-width:46ch}
+.news-row{display:flex;gap:10px;background:#fff;border:3px solid var(--teal);border-radius:999px;padding:5px;box-shadow:0 4px 0 rgba(34,189,181,.25)}
+.news-row:focus-within{border-color:var(--pink);box-shadow:0 4px 0 rgba(247,69,122,.25)}
+.news-row input{flex:1;min-width:0;height:44px;border:0;background:none;padding:0 16px;font-size:16px;font-weight:600;outline:none}
+.news-row input[aria-invalid=true]{color:#A3123F}
+.news-row .btn{min-height:44px;padding:0 22px}
+.news-msg{margin:10px 6px 0;font-size:14px;font-weight:700;min-height:1.4em}
+.news-msg.ok{color:#0E6E69}.news-msg.err{color:#A3123F}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+/* Brand column: description, contact lines, social icons */
+.fdesc{color:var(--soft);margin:12px 0 0;font-size:15px;line-height:1.55;max-width:38ch}
+.fcontact{margin-top:14px!important;gap:8px!important}
+.fcontact .fi{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4}
+.fcontact .fi svg{flex:none;margin-top:1px;color:var(--teal)}
+.fsoc{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.fg .si{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(42,22,80,.15);transition:transform .15s,background .15s,color .15s}
+.fg .si:hover{transform:translateY(-2px);color:#fff}
+.fg .si-facebook:hover{background:#1877F2}.fg .si-instagram:hover{background:var(--pink)}.fg .si-tiktok:hover{background:var(--ink)}
+.fg .si-youtube:hover{background:#E02424}.fg .si-whatsapp:hover{background:var(--teal)}
+@media(max-width:760px){.news{grid-template-columns:1fr}}
+@media(max-width:420px){.news-row{flex-direction:column;border-radius:20px}.news-row .btn{width:100%}}

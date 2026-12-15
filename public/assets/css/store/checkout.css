@@ -55,3 +55,8 @@
 .row2 .f{align-content:start}
 /* Desktop: the order summary (with the total and Place order button) stays in view while the form is filled in, below the sticky header */
 @media(min-width:761px){.co .sum{position:sticky;top:176px}}
+/* Payment options that are switched on but not set up yet (PayFast keys / bank details missing) */
+.pay label.off{cursor:not-allowed;background:#FAF8FD;border-style:dashed}
+.pay label.off .pi,.pay label.off>span:last-child{opacity:.55}
+.cardnets{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
+.cardnets i{font-style:normal;font-size:10px;font-weight:900;letter-spacing:.04em;border:1.5px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--ink);background:#fff}

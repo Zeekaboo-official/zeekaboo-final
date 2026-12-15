@@ -79,3 +79,15 @@ a.cat{display:block}
 .info dt{font-weight:800}.info dd{margin:0;color:var(--soft)}
 /* Category photo (set in Admin → Categories) shown instead of the cartoon */
 .cat .art .cimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+/* Numbers band (sections/home/stats.js) */
+.stats{--bandc:var(--ink);position:relative;background:var(--ink);color:#fff;padding:clamp(40px,6vw,76px) 0;overflow:hidden}
+.stats::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.07) 0 2px,transparent 3px);background-size:26px 26px;pointer-events:none}
+.stats .wrap{position:relative}
+.stats-h{text-align:center;color:#fff;font-size:clamp(26px,3vw,36px);margin-bottom:clamp(20px,3vw,32px)}
+.stats-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,32px);max-width:980px;margin:0 auto}
+.stat{text-align:center;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.14);border-radius:28px;padding:clamp(24px,4vw,40px) clamp(16px,3vw,32px)}
+.stat-n{font-family:var(--font-display);font-weight:600;font-size:clamp(56px,8vw,96px);line-height:1;letter-spacing:-.02em;color:var(--gold)}
+.stat.s1 .stat-n{color:#5FE0D9}
+.stat h3{color:#fff;font-size:clamp(20px,2.2vw,26px);margin-top:12px}
+.stat p{margin:8px auto 0;color:#D9D0F0;font-size:16px;line-height:1.5;max-width:34ch}
+@media(max-width:600px){.stats-g{grid-template-columns:1fr}}

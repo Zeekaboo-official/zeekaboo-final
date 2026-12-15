@@ -10,4 +10,3 @@
 .paybox h1{font-size:28px}
 .spin{width:44px;height:44px;border-radius:50%;border:5px solid var(--aqua);border-top-color:var(--pink);margin:0 auto;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.fsoc{display:flex;gap:10px;margin-top:14px}

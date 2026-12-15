@@ -1,4 +1,4 @@
-/* Component: header – logo, search box, round buttons (from site-config.js → headerButtons) and the cart button.
+/* Component: header – Menu button (opens components/menu-drawer.js), logo, search box, round buttons (from site-config.js → headerButtons) and the cart button.
    The category menu below it is components/category-menu.js. Style: assets/css/store/header.css */
 (function (Z) {
   'use strict';
@@ -11,6 +11,7 @@
     return `
     <header>
       <div class="wrap hd">
+        <button class="mbtn" id="menuBtn" type="button" aria-label="Open shop menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="mdrawer">${ICON.menu}<span>Menu</span></button>
         <a class="logo-link" href="/" aria-label="${esc(S.storeName)} home">${LOGO}</a>
         <form class="search" role="search" id="searchForm"><label class="sr" for="q">Search toys</label>
           <input id="q" name="q" type="search" placeholder="${esc(SITE.searchPlaceholder)}" autocomplete="off">

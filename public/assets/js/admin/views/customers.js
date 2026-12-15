@@ -4,10 +4,33 @@
   const { $, esc, rs, dt, STATUS, PAY, H, ask, api, toast, fail, pill, main, top, pager, qsHash } = K;
   const CST = { active: 'Active', blocked: 'Blocked' };
 
+  const tabs = (on) => `<div class="tabs" style="display:flex;gap:8px;margin-bottom:12px"><a class="btn ${on === 'accounts' ? '' : 'ghost'}" href="#/customers">Accounts</a><a class="btn ${on === 'subscribers' ? '' : 'ghost'}" href="#/customers?view=subscribers">Newsletter subscribers</a></div>`;
+
+  // Emails from the footer "Stay in the Loop!" form
+  async function subscribers(q) {
+    const page = +(q.get('page') || 1);
+    const d = await api('/subscribers?' + q.toString());
+    main().innerHTML = top('Customers', `<a class="btn ghost" href="/api/admin/subscribers.csv" download>Download CSV</a>`) + tabs('subscribers') + `<div class="card">
+      ${d.ready ? '' : '<div class="msg warn" style="margin-bottom:10px">The newsletter table is not in the database yet. Run database/migrations/003_newsletter.sql once in the Neon SQL Editor (see docs/UPDATE_DEC15_REPORT.md, section 3).</div>'}
+      <form class="filters" id="nf"><input type="hidden" name="view" value="subscribers"><input name="q" placeholder="Email" value="${esc(q.get('q'))}"><button class="btn" type="submit">Search</button>${q.get('q') ? '<a class="btn ghost" href="#/customers?view=subscribers">Clear</a>' : ''}</form>
+      <p class="muted" style="margin:4px 0 10px">${d.total} ${d.total === 1 ? 'subscriber' : 'subscribers'}. To send them news, download the CSV and import it into your email tool, or email them yourself.</p>
+      ${d.items.length ? `<div class="tbl"><table><thead><tr><th>Email</th><th>Form</th><th>Subscribed</th><th></th></tr></thead><tbody>
+        ${d.items.map((x) => `<tr><td><a href="mailto:${esc(x.email)}">${esc(x.email)}</a></td><td class="muted">${esc(x.source)}</td><td class="muted">${dt(x.created_at)}</td><td style="text-align:right"><button class="btn danger sm" type="button" data-unsub="${x.id}" data-email="${esc(x.email)}">Remove</button></td></tr>`).join('')}</tbody></table></div>`
+    : '<p class="muted">No subscribers yet.</p>'}
+      ${pager(d, page, 'customers', q)}</div>`;
+    $('#nf').addEventListener('submit', (e) => { e.preventDefault(); const p = new URLSearchParams(); new FormData(e.target).forEach((v, k) => { if (v) p.set(k, v); }); H.set('#/customers?' + p); });
+    main().onclick = async (e) => {
+      const b = e.target.closest('[data-unsub]'); if (!b) return;
+      if (!await ask(`Remove ${b.dataset.email} from the newsletter list?`, 'Remove')) return;
+      try { await api('/subscribers/' + b.dataset.unsub, { method: 'DELETE' }); toast('Removed'); K.route(); } catch (err) { fail(err); }
+    };
+  }
+
   async function customers() {
     const q = qsHash(); const page = +(q.get('page') || 1);
+    if (q.get('view') === 'subscribers') return subscribers(q);
     const d = await api('/customers?' + q.toString());
-    main().innerHTML = top('Customers') + `<div class="card">
+    main().innerHTML = top('Customers') + tabs('accounts') + `<div class="card">
       <form class="filters" id="cf"><input name="q" placeholder="Name, email or phone" value="${esc(q.get('q'))}">
         <select name="status"><option value="">All accounts</option><option value="active"${q.get('status') === 'active' ? ' selected' : ''}>Active</option><option value="blocked"${q.get('status') === 'blocked' ? ' selected' : ''}>Blocked</option></select>
         <button class="btn" type="submit">Filter</button>${[...q].length ? '<a class="btn ghost" href="#/customers">Clear</a>' : ''}</form>

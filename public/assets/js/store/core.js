@@ -35,6 +35,16 @@
     bank: ['Bank transfer', 'Send the amount to our bank account, JazzCash or Easypaisa, then share the transaction ID.'],
   };
 
+  // Checkout payment choices (the server says which ones are switched on and ready: BOOT.paymentOptions).
+  // Debit card, credit card and PayFast are all paid on PayFast's own secure page; the website never sees card numbers.
+  Z.PAYOPT = {
+    cod: ['Cash on Delivery', 'Pay in cash when your order arrives.'],
+    debit_card: ['Debit card', 'Visa or Mastercard debit card, paid on PayFast’s secure page.'],
+    credit_card: ['Credit card', 'Visa or Mastercard credit card, paid on PayFast’s secure page.'],
+    bank: ['Bank transfer', 'Send the amount to our bank account or wallet, then share the transaction ID.'],
+    payfast: ['PayFast', 'JazzCash, Easypaisa or your bank account, on PayFast’s secure page.'],
+  };
+
   // Floating shapes and blobs used as background decoration on coloured bands
   const STAR = '<path d="M30 4l7.6 15.6 17.2 2.5-12.4 12.1 2.9 17.1L30 43.2l-15.3 8.1 2.9-17.1L5.2 22.1l17.2-2.5z"';
   Z.STAR = STAR;
@@ -52,6 +62,7 @@
     wa: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.8A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5" stroke-linecap="round"/></svg>',
     search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
     user: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
+    menu: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1650" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>',
     star: `<svg width="14" height="14" viewBox="0 0 60 60" aria-hidden="true">${STAR} fill="#fff"/></svg>`,
   };
 

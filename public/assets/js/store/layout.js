@@ -3,7 +3,7 @@
                + category menu (components/category-menu.js)
      #app    : the page content (assets/js/store/pages/…)
      #foot   : WhatsApp band + footer + floating WhatsApp button (components/footer.js),
-               cart drawer (components/cart-drawer.js) and the toast message (below).
+               cart drawer (components/cart-drawer.js), shop menu (components/menu-drawer.js) and the toast message (below).
    To move or remove a component, change chrome() here. */
 (function (Z) {
   'use strict';
@@ -20,9 +20,11 @@
     $('#cartBtn').addEventListener('click', Z.openCart);
 
     // ---------- WhatsApp band + footer + cart drawer + toast ----------
-    $('#foot').innerHTML = `${Z.ui.whatsappBand()}${Z.ui.footer(S, CATS, LOGO)}${Z.ui.cartDrawer()}
+    $('#foot').innerHTML = `${Z.ui.whatsappBand()}${Z.ui.footer(S, CATS, LOGO)}${Z.ui.cartDrawer()}${Z.ui.menuDrawer(S, CATS, LOGO)}
     <div class="toast" id="toast" role="status"></div>`;
     Z.ui.bindCartDrawer();
+    Z.ui.bindMenuDrawer();
+    Z.ui.bindFooter();
     Z.drawCart();
   }
 

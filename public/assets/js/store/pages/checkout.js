@@ -16,7 +16,10 @@
       Z.app.innerHTML = `<div class="wrap notfound"><div class="m" data-mascot>${Z.state.mascot}</div><h1>Your cart is empty</h1><p style="color:var(--soft)">Add some toys first, then come back to check out.</p><a class="btn pink" href="/shop">Shop toys</a></div>`;
       return;
     }
-    const methods = BOOT.paymentMethods;
+    // Payment choices: every option switched on in Admin → Settings. Options that are not set up yet (PayFast keys or
+    // bank details missing) are shown but cannot be picked, so customers know they are coming.
+    const options = BOOT.paymentOptions || BOOT.paymentMethods.map((m) => ({ id: m, method: m, available: true }));
+    const usable = options.filter((o) => o.available);
     let saved = {}; try { saved = JSON.parse(localStorage.getItem('zk-customer') || '{}') || {}; } catch (e) { /* ignore */ }
     // Logged-in customers: fill in their details and offer their saved addresses
     let me = { customer: null, addresses: [] };
@@ -43,14 +46,18 @@
     const fee = (n) => (n ? rs(n) : 'Free');
     const shipText = `Karachi ${fee(D.karachiFee)} · other cities ${fee(D.otherFee)}${D.freeOver ? ` · free on orders over ${rs(D.freeOver)}` : ''}`;
     const v = (k) => esc(saved[k] || '');
+    const CARD = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2A1650" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>';
     const PAYICON = {
+      debit_card: CARD, credit_card: CARD,
       cod: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0E6E69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 10v4M18 10v4"/></svg>',
-      payfast: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2A1650" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>',
+      payfast: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#7254C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg>',
       bank: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C25700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>',
     };
     const PAYINFO = {
       cod: '<p>Pay in cash to the rider when your order arrives. Your order is confirmed straight away; payment shows as <b>Unpaid</b> until it is collected.</p>',
-      payfast: '<p>After you place the order you go to <b>PayFast’s secure payment page</b> (Pakistan’s State Bank-licensed gateway) to pay by <b>Visa, Mastercard, UnionPay or debit card</b>, or with <b>JazzCash, Easypaisa or your bank account</b>.</p><p>We never see or store your card details. Your order is marked <b>Paid</b> only after PayFast confirms the payment.</p>',
+      debit_card: '<p>After you place the order you go to <b>PayFast’s secure payment page</b> (a State Bank of Pakistan-licensed gateway) and enter your <b>debit card</b> there (Visa or Mastercard).</p><p>Your card number and CVV are typed on PayFast’s page only: this website never sees or stores them. Your order is marked <b>Paid</b> only after PayFast confirms the payment.</p>',
+      credit_card: '<p>After you place the order you go to <b>PayFast’s secure payment page</b> (a State Bank of Pakistan-licensed gateway) and enter your <b>credit card</b> there (Visa or Mastercard).</p><p>Your card number and CVV are typed on PayFast’s page only: this website never sees or stores them. Your order is marked <b>Paid</b> only after PayFast confirms the payment.</p>',
+      payfast: '<p>After you place the order you go to <b>PayFast’s secure payment page</b> to pay with <b>JazzCash, Easypaisa or your bank account</b> (cards are accepted there too).</p><p>Your order is marked <b>Paid</b> only after PayFast confirms the payment.</p>',
       bank: `<p>Send the order total to one of these accounts, with your order number as the reference:</p><pre class="bankinfo">${esc(BOOT.bankAccounts || 'Our account details are shown after you place the order.')}</pre><p>After placing the order you can add the transaction ID or a screenshot on your order page. Payment shows as <b>Unpaid</b> until we check it.</p>`,
     };
     Z.app.innerHTML = `<div class="wrap" style="padding-block:clamp(20px,3vw,36px) clamp(36px,5vw,64px)">
@@ -93,7 +100,7 @@
           </section>
           <section class="co-sec" aria-labelledby="h-pay">
             <h2 id="h-pay"><span class="stepn">4</span>Payment method</h2>
-            ${methods.length ? `<div class="pay" role="radiogroup" aria-labelledby="h-pay">${methods.map((m, i) => `<label><input type="radio" name="pay" value="${m}"${i === 0 ? ' checked' : ''}><span class="pi">${PAYICON[m] || ''}</span><span>${METHOD[m][0]}<small>${METHOD[m][1]}</small></span></label>`).join('')}</div>
+            ${usable.length ? `<div class="pay" role="radiogroup" aria-labelledby="h-pay">${options.map((o) => { const t = Z.PAYOPT[o.id] || METHOD[o.method] || [o.id, '']; return `<label${o.available ? '' : ' class="off"'}><input type="radio" name="pay" value="${o.id}" data-method="${o.method}"${o.id === usable[0].id ? ' checked' : ''}${o.available ? '' : ' disabled'}><span class="pi">${PAYICON[o.id] || PAYICON[o.method] || ''}</span><span>${esc(t[0])}${o.method === 'payfast' && o.id !== 'payfast' ? '<span class="cardnets" aria-label="Visa and Mastercard"><i>VISA</i><i>Mastercard</i></span>' : ''}<small>${o.available ? esc(t[1]) : 'Not available yet – coming soon.'}</small></span></label>`; }).join('')}</div>
             <div class="payinfo" id="payInfo" aria-live="polite"></div>`
     : '<div class="msg err">Online ordering is paused right now. Please order on WhatsApp.</div>'}
           </section>
@@ -132,7 +139,7 @@
         <div class="li"><span>Shipping (standard, ${esc($('#cCity').value)})</span><span>${q.deliveryFee ? rs(q.deliveryFee) : 'Free'}</span></div>
         <div class="li tot" style="font-weight:800"><span>Total</span><span>${rs(q.total)}</span></div>
         ${S.delivery.freeOver && q.deliveryFee ? `<div class="note">Add ${rs(S.delivery.freeOver - (q.subtotal - q.discount))} more for free delivery!</div>` : ''}
-        <button class="btn pink" type="submit" id="placeBtn"${!BOOT.paymentMethods.length || stockIssues.length ? ' disabled' : ''}>Place order</button>
+        <button class="btn pink" type="submit" id="placeBtn"${!usable.length || stockIssues.length ? ' disabled' : ''}>Place order</button>
         <p class="secure" id="payNote"></p>
         <div class="formerr" id="formErr"></div>
         <button class="rm" type="button" id="editCart" style="justify-self:center">Edit cart</button>`;
@@ -142,8 +149,8 @@
       payNote();
     }
     function payNote() {
-      const m = ($('input[name=pay]:checked') || {}).value; const el = $('#payNote'); const btn = $('#placeBtn');
-      if ($('#payInfo')) $('#payInfo').innerHTML = PAYINFO[m] || '';
+      const sel = $('input[name=pay]:checked'); const id = sel ? sel.value : ''; const m = sel ? sel.dataset.method : ''; const el = $('#payNote'); const btn = $('#placeBtn');
+      if ($('#payInfo')) $('#payInfo').innerHTML = PAYINFO[id] || PAYINFO[m] || '';
       if (!el) return;
       el.textContent = m === 'payfast' ? 'You will go to PayFast’s secure page to pay. We never see your card details.' : m === 'bank' ? 'After placing the order you will see our account details again on your order page.' : 'Pay in cash when your order arrives.';
       btn.textContent = m === 'payfast' ? `Continue to pay ${rs(quote ? quote.total : 0)}` : 'Place order';
@@ -184,7 +191,8 @@
       try { localStorage.setItem('zk-customer', JSON.stringify({ ...customer, notes: undefined })); } catch (err) { /* ignore */ }
       busy = true; const btn = $('#placeBtn'); btn.disabled = true; btn.textContent = 'Placing your order…'; $('#formErr').innerHTML = '';
       try {
-        const r = await api('/orders', { method: 'POST', body: { customer, items: items(), coupon: couponCode, payment_method: f.pay.value, idempotency_key: orderKey } });
+        const sel = $('input[name=pay]:checked');
+        const r = await api('/orders', { method: 'POST', body: { customer, items: items(), coupon: couponCode, payment_option: sel.value, payment_method: sel.dataset.method, idempotency_key: orderKey } });
         if ($('#cSave') && $('#cSave').checked) {
           await api('/account/addresses', { method: 'POST', body: { label: 'Home', name: `${customer.first_name} ${customer.last_name}`, phone: customer.phone, city: customer.city, address: fullAddress } }).catch(() => {});
         }
