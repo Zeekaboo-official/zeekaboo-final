@@ -3,6 +3,7 @@ const { query } = require('../../db');
 const { str, int } = require('../../utils/helpers');
 const { HttpError } = require('../../utils/errors');
 const newsletter = require('../../services/newsletter');
+const contact = require('../../services/contact');
 
 exports.list = async (req, res) => {
   const params = []; const where = [];
@@ -59,5 +60,20 @@ exports.subscribersCsv = async (req, res) => {
 
 exports.removeSubscriber = async (req, res) => {
   if (!await newsletter.remove(int(req.params.id))) throw new HttpError('Subscriber not found', 404);
+  res.json({ ok: true });
+};
+
+// Contact page messages
+exports.messages = async (req, res) => {
+  res.json(await contact.list({ q: req.query.q, status: req.query.status, page: Math.max(1, int(req.query.page, 1)) }));
+};
+
+exports.messageStatus = async (req, res) => {
+  if (!await contact.setStatus(int(req.params.id), req.body && req.body.status)) throw new HttpError('Message not found', 404);
+  res.json({ ok: true });
+};
+
+exports.removeMessage = async (req, res) => {
+  if (!await contact.remove(int(req.params.id))) throw new HttpError('Message not found', 404);
   res.json({ ok: true });
 };

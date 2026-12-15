@@ -9,7 +9,7 @@ function errorHandler(err, req, res, next) {
     const msg = err.code === 'LIMIT_FILE_SIZE' ? `Photo is too large (max ${config.storage.maxFileMb} MB).` : err.code === 'LIMIT_FILE_COUNT' ? 'Too many files at once.' : 'Upload failed.';
     return res.status(400).json({ error: msg });
   }
-  if (err && err.expose) return isApi ? res.status(err.status || 400).json({ error: err.message }) : res.status(err.status || 400).send(err.message);
+  if (err && err.expose) return isApi ? res.status(err.status || 400).json(err.fields ? { error: err.message, fields: err.fields } : { error: err.message }) : res.status(err.status || 400).send(err.message);
   if (err && err.type === 'entity.too.large') return res.status(413).json({ error: 'Request too large.' });
   if (err && err.status === 404 && !isApi) return res.status(404).end(); // e.g. a deleted photo under /uploads
   if (err && err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid request.' });

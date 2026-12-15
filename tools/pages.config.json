@@ -70,7 +70,9 @@
         "store/sections/home/shop-by-age",
         "store/sections/home/shop-by-category",
         "store/sections/home/top-picks",
+        "store/sections/home/special-offers",
         "store/sections/home/new-arrivals",
+        "store/sections/home/best-sellers",
         "store/sections/home/stats",
         "store/sections/home/visit-store",
         "store/pages/home"

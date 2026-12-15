@@ -6,6 +6,7 @@ const catalog = require('../services/catalog');
 const orders = require('../services/orders');
 const notify = require('../services/notifications');
 const newsletter = require('../services/newsletter');
+const contact = require('../services/contact');
 const { processProof } = require('../services/storage');
 const { str, normalizePhone, safeEqual } = require('../utils/helpers');
 const { HttpError } = require('../utils/errors');
@@ -50,7 +51,12 @@ exports.products = async (req, res) => { res.set('Cache-Control', 'no-cache'); r
 exports.product = async (req, res) => {
   const p = await catalog.getProduct(req.params.slug);
   if (!p) throw new HttpError('Product not found', 404);
+  // "You may also like": toys from the same category first, topped up with top picks so the row has 4 toys
   const related = p.category ? (await catalog.listProducts({ cat: p.category.slug, exclude: p.id, limit: 4 })).items : [];
+  if (related.length < 4) {
+    const more = (await catalog.listProducts({ exclude: p.id, sort: 'featured', stock: 'in', limit: 12 })).items;
+    for (const x of more) { if (related.length >= 4) break; if (!related.some((r) => r.id === x.id)) related.push(x); }
+  }
   res.set('Cache-Control', 'no-cache');
   res.json({ product: p, related });
 };
@@ -114,6 +120,13 @@ exports.subscribe = async (req, res) => {
   if (req.body && req.body.website) return res.json({ ok: true, already: false }); // hidden field filled in = a spam bot; ignore quietly
   const r = await newsletter.subscribe(req.body && req.body.email, 'footer');
   res.status(r.already ? 200 : 201).json({ ok: true, already: r.already });
+};
+
+// Contact page form: saved for the admin panel (and emailed to the shop when SMTP is set up)
+exports.contact = async (req, res) => {
+  if (req.body && req.body.website) return res.status(201).json({ ok: true }); // hidden field filled in = a spam bot
+  await contact.create(req.body || {});
+  res.status(201).json({ ok: true });
 };
 
 exports.bootData = bootData;

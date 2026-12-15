@@ -59,6 +59,9 @@ r.get('/customers', h(customers.list));
 r.get('/subscribers', h(customers.subscribers));
 r.get('/subscribers.csv', h(customers.subscribersCsv));
 r.delete('/subscribers/:id', h(customers.removeSubscriber));
+r.get('/messages', h(customers.messages));
+r.patch('/messages/:id', h(customers.messageStatus));
+r.delete('/messages/:id', h(customers.removeMessage));
 r.get('/customers/:id', h(customers.get));
 r.patch('/customers/:id', h(customers.setStatus));
 

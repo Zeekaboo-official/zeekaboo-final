@@ -41,7 +41,7 @@ const config = {
   seedSampleData: bool(env.SEED_SAMPLE_DATA, true),
 
   // First owner account, created on the first start only if there is no admin yet
-  admin: { email: (env.ADMIN_EMAIL || 'ahsan@impetussys.com').trim().toLowerCase(), password: env.ADMIN_PASSWORD || 'admin@@12345', name: env.ADMIN_NAME || 'Owner' },
+  admin: { email: (env.ADMIN_EMAIL || '').trim().toLowerCase(), password: env.ADMIN_PASSWORD || '', name: env.ADMIN_NAME || 'Owner' },
 
   storage: {
     // "r2": Cloudflare R2 bucket (binding UPLOADS) – default on Cloudflare Workers
