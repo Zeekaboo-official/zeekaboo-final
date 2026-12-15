@@ -14,13 +14,22 @@ function checkPassword(p) {
   return s;
 }
 
-async function register({ name, email, phone, password }) {
+// Checks the sign-up form and hashes the password (used directly, or before an email code is sent)
+async function prepareRegistration({ name, email, phone, password }) {
   const n = str(name, 80); const e = str(email, 160).toLowerCase(); const ph = phone ? normalizePhone(phone) : '';
   if (n.length < 2) throw new HttpError('Please enter your name.');
   if (!isEmail(e)) throw new HttpError('Please enter a valid email address.');
   if (phone && !ph) throw new HttpError('Please enter a valid mobile number (03xx xxxxxxx).');
   const pw = checkPassword(password);
-  const hash = await bcrypt.hash(pw, 12);
+  if ((await query('SELECT 1 FROM customers WHERE email=$1', [e])).rows.length) throw new HttpError('An account with this email already exists. Please log in.', 409);
+  return { name: n, email: e, phone: ph || '', hash: await bcrypt.hash(pw, 12) };
+}
+
+async function register(input) {
+  return createAccount(await prepareRegistration(input));
+}
+
+async function createAccount({ name: n, email: e, phone: ph, hash }) {
   try {
     const r = await query('INSERT INTO customers(email, name, phone, password_hash) VALUES ($1,$2,$3,$4) RETURNING id', [e, n, ph || '', hash]);
     return (await query(`SELECT ${PUBLIC} FROM customers WHERE id=$1`, [r.insertId])).rows[0];
@@ -128,4 +137,13 @@ async function listOrders(customerId) {
     FROM orders WHERE customer_id=$1 ORDER BY created_at DESC LIMIT 200`, [customerId])).rows;
 }
 
-module.exports = { register, login, updateProfile, changePassword, listAddresses, saveAddress, deleteAddress, createResetToken, resetPassword, listOrders, checkPassword, PUBLIC };
+// "Log in with a code": the active account for this email, or null
+async function findActive(email) {
+  const r = await query('SELECT id, email, name, phone, status FROM customers WHERE email=$1', [str(email, 160).toLowerCase()]);
+  const c = r.rows[0];
+  return c && c.status === 'active' ? c : null;
+}
+
+async function touchLogin(id) { await query('UPDATE customers SET last_login_at=NOW() WHERE id=$1', [id]); }
+
+module.exports = { prepareRegistration, createAccount, findActive, touchLogin, register, login, updateProfile, changePassword, listAddresses, saveAddress, deleteAddress, createResetToken, resetPassword, listOrders, checkPassword, PUBLIC };

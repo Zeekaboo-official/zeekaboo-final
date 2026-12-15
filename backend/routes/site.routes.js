@@ -22,16 +22,37 @@ r.get('/track', (req, res) => res.redirect(302, '/pages/order-tracking.html'));
 r.get('/account', (req, res) => res.redirect(302, '/pages/account.html'));
 r.get('/page/:slug', (req, res) => res.redirect(301, TEXT[req.params.slug] ? `/pages/${TEXT[req.params.slug]}.html` : `/pages/page.html${qs(req, { slug: req.params.slug })}`));
 
-// Cloudflare: the home page and the admin login are folders (/ and /admin/) – send their index.html
-// (on the Node.js server express.static below does this)
+// Store pages (home, products, categories, information pages…): sent with their own title, description, canonical
+// link and structured data for search engines (backend/services/seo.js). If the shop data cannot be read, the page
+// is still sent, just without these extras.
+const fs = require('fs');
+const seo = require('../services/seo');
+async function readPage(req, file) {
+  if (platform.isWorkers) {
+    const page = await platform.bindings.ASSETS.fetch(new Request(new URL('/' + file, `https://${req.get('host') || 'localhost'}`)));
+    return page.status === 200 ? page.text() : null;
+  }
+  try { return await fs.promises.readFile(path.join(pub, file), 'utf8'); } catch (e) { return null; }
+}
+const storePage = h(async (req, res, next) => {
+  const file = req.path === '/' || req.path === '/index.html' ? 'index.html' : req.path.slice(1);
+  if (!/^(index|pages\/[a-z0-9-]+)\.html$/.test(file) || file === 'pages/404.html') return next();
+  const html = await readPage(req, file);
+  if (html === null) return next();
+  let meta = null;
+  try { meta = await seo.forPage(file, req.query); } catch (e) { console.error('SEO tags skipped:', e.message); }
+  res.status(meta && meta.status ? meta.status : 200).set('Content-Type', 'text/html; charset=utf-8').set('Cache-Control', 'no-cache');
+  res.send(seo.inject(html, meta));
+});
+r.get(['/', '/index.html', /^\/pages\/[a-z0-9-]+\.html$/], storePage);
+
+// Cloudflare: the admin login is a folder (/admin/) – send its index.html (on the Node.js server express.static does this)
 if (platform.isWorkers) {
-  const sendAsset = (file) => h(async (req, res) => {
-    const page = await platform.bindings.ASSETS.fetch(new Request(new URL(file, `https://${req.get('host') || 'localhost'}`)));
+  r.get('/admin/', h(async (req, res) => {
+    const page = await platform.bindings.ASSETS.fetch(new Request(new URL('/admin/index.html', `https://${req.get('host') || 'localhost'}`)));
     res.status(page.status).set('Content-Type', 'text/html; charset=utf-8').set('Cache-Control', 'no-cache');
     res.send(await page.text());
-  });
-  r.get('/', sendAsset('/index.html'));
-  r.get('/admin/', sendAsset('/admin/index.html'));
+  }));
   r.get('/admin', (req, res) => res.redirect(301, '/admin/'));
 }
 
@@ -58,12 +79,21 @@ r.get(/^\/media\/([\w\-./]+)$/, h(async (req, res) => {
 }));
 
 // Robots and sitemap
-r.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nDisallow: /admin/\nDisallow: /api/\nDisallow: /pay/\nDisallow: /pages/checkout.html\nDisallow: /pages/order.html\nDisallow: /pages/account.html\nSitemap: ${config.baseUrl}/sitemap.xml\n`));
+r.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nDisallow: /admin/\nDisallow: /api/\nDisallow: /pay/\nDisallow: /pages/checkout.html\nDisallow: /pages/order.html\nDisallow: /pages/account.html\nDisallow: /pages/login.html\nDisallow: /pages/register.html\nDisallow: /pages/forgot-password.html\nDisallow: /pages/reset-password.html\nSitemap: ${config.baseUrl}/sitemap.xml\n`));
 r.get('/sitemap.xml', h(async (req, res) => {
-  const [prods, cats] = await Promise.all([query('SELECT slug, updated_at FROM products WHERE active=TRUE'), query('SELECT slug FROM categories WHERE active=TRUE')]);
-  const u = (loc) => `<url><loc>${config.baseUrl}${loc.replace(/&/g, '&amp;')}</loc></url>`;
-  const urls = ['/', '/pages/shop.html', ...Object.values(TEXT).map((f) => `/pages/${f}.html`), ...cats.rows.map((c) => `/pages/category.html?c=${encodeURIComponent(c.slug)}`), ...prods.rows.map((p) => `/pages/product-details.html?p=${encodeURIComponent(p.slug)}`)];
-  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u).join('')}</urlset>`);
+  const [prods, cats, pages] = await Promise.all([
+    query('SELECT slug, updated_at FROM products WHERE active=TRUE ORDER BY id'),
+    query('SELECT slug FROM categories WHERE active=TRUE ORDER BY position, id'),
+    query('SELECT slug, updated_at FROM pages'),
+  ]);
+  const day = (d) => (d ? new Date(d).toISOString().slice(0, 10) : '');
+  const pageDate = Object.fromEntries(pages.rows.map((p) => [p.slug, p.updated_at]));
+  const u = (loc, mod) => `<url><loc>${config.baseUrl}${loc.replace(/&/g, '&amp;')}</loc>${mod ? `<lastmod>${day(mod)}</lastmod>` : ''}</url>`;
+  const urls = [u('/'), u('/pages/shop.html'),
+    ...Object.entries(TEXT).map(([slug, f]) => u(`/pages/${f}.html`, pageDate[slug])),
+    ...cats.rows.map((c) => u(`/pages/category.html?c=${encodeURIComponent(c.slug)}`)),
+    ...prods.rows.map((p) => u(`/pages/product-details.html?p=${encodeURIComponent(p.slug)}`, p.updated_at))];
+  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>`);
 }));
 
 // The website files (HTML, CSS, JS, images, fonts).

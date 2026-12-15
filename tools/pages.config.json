@@ -17,7 +17,8 @@
     "footer",
     "unused-quick-view",
     "responsive",
-    "account"
+    "account",
+    "premium"
   ],
   "adminCss": [
     "admin-theme",
@@ -30,6 +31,7 @@
     "admin-extra"
   ],
   "storeScriptsBefore": [
+    "store/loader",
     "/api/boot.js",
     "site-config",
     "brand",
@@ -74,6 +76,7 @@
         "store/sections/home/new-arrivals",
         "store/sections/home/best-sellers",
         "store/sections/home/stats",
+        "store/sections/home/reviews",
         "store/sections/home/visit-store",
         "store/pages/home"
       ],
@@ -99,6 +102,7 @@
       "file": "pages/product-details.html",
       "page": "product",
       "scripts": [
+        "store/components/image-viewer",
         "store/pages/product"
       ],
       "comment": "Product details: ?p=product-link-name"

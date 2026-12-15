@@ -31,6 +31,8 @@ module.exports = {
   login: limiter(10, 15, 'Too many login attempts. Please try again in 15 minutes.'),
   register: limiter(10, 60, 'Too many sign-ups from this connection. Please try again later.'),
   passwordReset: limiter(5, 60, 'Too many reset requests. Please try again later.'),
+  otpSend: limiter(10, 60, 'Too many codes asked for from this connection. Please try again later.'),
+  otpVerify: limiter(20, 15, 'Too many tries. Please wait 15 minutes and ask for a new code.'),
   orders: limiter(20, 15),
   quote: limiter(300, 15),
   track: limiter(30, 15),

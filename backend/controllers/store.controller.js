@@ -7,6 +7,8 @@ const orders = require('../services/orders');
 const notify = require('../services/notifications');
 const newsletter = require('../services/newsletter');
 const contact = require('../services/contact');
+const reviews = require('../services/reviews');
+const otp = require('../services/otp');
 const { processProof } = require('../services/storage');
 const { str, normalizePhone, safeEqual } = require('../utils/helpers');
 const { HttpError } = require('../utils/errors');
@@ -14,7 +16,7 @@ const { HttpError } = require('../utils/errors');
 // Everything the store pages need to start (same shape the front end used in the demo)
 async function bootData() {
   const s = await getSettings();
-  const [cats, slides, ages, sales] = await Promise.all([catalog.listCategories(), listBanners(), catalog.categoryAges(), catalog.hasSales()]);
+  const [cats, slides, ages, sales, nProducts, revs] = await Promise.all([catalog.listCategories(), listBanners(), catalog.categoryAges(), catalog.hasSales(), catalog.countActive(), reviews.published()]);
   const AGE_ORDER = ['0-2', '3-5', '6-8', '9+'];
   return {
     settings: {
@@ -22,12 +24,20 @@ async function bootData() {
       address: s.address, mapsQuery: s.mapsQuery, hours: s.hours, announcements: s.announcements, social: s.social,
       delivery: s.delivery, cities: s.cities, slides, lowStockAlert: s.lowStockAlert, seo: s.seo,
       // Home page numbers section: only sent when the owner has switched it on in Admin → Settings
+      // custom figures only when the owner switched them on; otherwise the section uses the live counts below
       stats: s.stats && s.stats.enabled ? { title: s.stats.title, items: s.stats.items.filter((x) => x.value) } : null,
+      statsHidden: Boolean(s.stats && s.stats.hidden),
     },
     paymentMethods: orders.paymentMethods(s),
     // Every payment choice switched on in the admin panel, with whether it can be used yet (PayFast keys / bank details present)
     paymentOptions: orders.paymentOptions(s),
     hasSales: sales,
+    // email codes for sign-up / log in (only when email sending is set up)
+    otp: otp.enabled(),
+    // live counts for the home page numbers section (active products and categories)
+    counts: { products: nProducts, categories: cats.length },
+    // customer reviews added by the owner (Admin → Customers → Reviews)
+    reviews: revs,
     // Shown at checkout when "Bank transfer" is chosen (the same details appear on the order page)
     bankAccounts: orders.paymentMethods(s).includes('bank') ? s.bankAccounts : '',
     provinces: orders.PROVINCES,

@@ -108,4 +108,10 @@ async function hasSales() {
   return r.rows.length > 0;
 }
 
-module.exports = { categoryAges, hasSales, listProducts, getProduct, listCategories, shape, withImages, PRODUCT_COLS };
+// Number of products customers can see (home page numbers section)
+async function countActive() {
+  const r = await query('SELECT COUNT(*)::int AS n FROM products WHERE active = TRUE');
+  return r.rows[0].n;
+}
+
+module.exports = { countActive, categoryAges, hasSales, listProducts, getProduct, listCategories, shape, withImages, PRODUCT_COLS };

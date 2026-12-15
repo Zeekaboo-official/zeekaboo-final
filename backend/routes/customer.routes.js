@@ -8,6 +8,11 @@ const { asyncHandler: h } = require('../utils/errors');
 const r = express.Router();
 r.post('/register', limit.register, h(c.register));
 r.post('/login', limit.login, h(c.login));
+// email codes (OTP): sign-up confirmation and "log in with a code"
+r.post('/register/start', limit.otpSend, h(c.registerStart));
+r.post('/register/verify', limit.otpVerify, h(c.registerVerify));
+r.post('/login/code', limit.otpSend, h(c.loginCodeStart));
+r.post('/login/code/verify', limit.otpVerify, h(c.loginCodeVerify));
 r.post('/logout', c.logout);
 r.post('/forgot-password', limit.passwordReset, h(c.forgotPassword));
 r.post('/reset-password', limit.passwordReset, h(c.resetPassword));

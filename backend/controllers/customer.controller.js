@@ -3,6 +3,7 @@ const customers = require('../services/customers');
 const notify = require('../services/notifications');
 const { getSettings } = require('../services/settings');
 const { HttpError } = require('../utils/errors');
+const otp = require('../services/otp');
 
 // New session id at every login (stops session fixation); the admin login in the same browser is kept
 function startSession(req, customerId) {
@@ -18,6 +19,8 @@ function startSession(req, customerId) {
 }
 
 exports.register = async (req, res) => {
+  // with email codes switched on, accounts are created only through the code step below
+  if (otp.enabled()) throw new HttpError('Please confirm your email with the code we send you.', 400);
   const c = await customers.register(req.body || {});
   await startSession(req, c.id);
   notify.welcome(c);
@@ -28,6 +31,48 @@ exports.login = async (req, res) => {
   const c = await customers.login(req.body.email, req.body.password);
   await startSession(req, c.id);
   res.json({ customer: c });
+};
+
+// ----- email codes (OTP) -----
+const cleanEmail = (e) => String(e || '').trim().toLowerCase().slice(0, 160);
+
+// Sign-up step 1: check the form, then email a 6-digit code (also used for "Send a new code")
+exports.registerStart = async (req, res) => {
+  if (!otp.enabled()) throw new HttpError('Email codes are not set up on this shop.', 400);
+  const r = await customers.prepareRegistration(req.body || {});
+  const sent = await otp.send('register', r.email, JSON.stringify({ name: r.name, phone: r.phone, hash: r.hash }));
+  res.json({ ok: true, email: r.email, ...sent });
+};
+
+// Sign-up step 2: the code from the email creates the account and logs the customer in
+exports.registerVerify = async (req, res) => {
+  const email = cleanEmail(req.body && req.body.email);
+  const payload = JSON.parse(await otp.verify('register', email, req.body && req.body.code));
+  const c = await customers.createAccount({ ...payload, email });
+  await startSession(req, c.id);
+  notify.welcome(c);
+  res.status(201).json({ customer: c });
+};
+
+// Log in with a code, step 1. Same answer whether or not the email has an account.
+exports.loginCodeStart = async (req, res) => {
+  if (!otp.enabled()) throw new HttpError('Email codes are not set up on this shop.', 400);
+  const email = cleanEmail(req.body && req.body.email);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError('Please enter a valid email address.');
+  const c = await customers.findActive(email);
+  if (c) await otp.send('login', email);
+  res.json({ ok: true, expiresIn: otp.TTL_MIN * 60, resendIn: 60, message: 'If an account exists for this email, we have sent a 6-digit code. Please check your inbox (and spam folder).' });
+};
+
+// Log in with a code, step 2
+exports.loginCodeVerify = async (req, res) => {
+  const email = cleanEmail(req.body && req.body.email);
+  await otp.verify('login', email, req.body && req.body.code);
+  const c = await customers.findActive(email);
+  if (!c) throw new HttpError('This account cannot log in. Please contact us.', 403);
+  await customers.touchLogin(c.id);
+  await startSession(req, c.id);
+  res.json({ customer: { id: c.id, email: c.email, name: c.name, phone: c.phone } });
 };
 
 exports.logout = (req, res) => { delete req.session.customerId; res.json({ ok: true }); };

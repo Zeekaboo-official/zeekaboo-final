@@ -49,6 +49,7 @@ exports.save = async (req, res) => {
     lowStockAlert: Math.max(0, int(b.lowStockAlert ?? cur.lowStockAlert)),
     stats: b.stats ? {
       enabled: Boolean(b.stats.enabled),
+      hidden: Boolean(b.stats.hidden),
       title: str(b.stats.title, 60),
       items: (Array.isArray(b.stats.items) ? b.stats.items : []).slice(0, 2).map((x) => ({ value: str(x && x.value, 12), label: str(x && x.label, 40), text: str(x && x.text, 120) })),
     } : cur.stats,

@@ -1,25 +1,20 @@
 # Payments – Configuration Guide
 
-The shop has three ways of being paid, shown to customers as **five choices** at checkout (section 4, "Payment method"):
+At checkout (section 4, "Payment method") the customer sees **two main methods**:
 
-| Checkout choice | Paid through | Can be chosen when | How the order gets "Paid" |
+| Checkout choice | What happens | Can be chosen when | How the order gets "Paid" |
 |---|---|---|---|
-| **Cash on Delivery** | – | Switched on | You mark it **Paid** in the order after the rider collects the money |
-| **Debit card** (Visa / Mastercard) | PayFast's secure page | PayFast switched on **and** `PAYFAST_MERCHANT_ID` + `PAYFAST_SECURED_KEY` set | Automatically, **only** after PayFast's signed response passes the check on the server |
-| **Credit card** (Visa / Mastercard) | PayFast's secure page | same as above | same as above |
-| **Bank transfer** | – | Switched on **and** account details entered in Settings | The customer sends the transaction ID and/or a screenshot. You check, then mark it **Paid** |
-| **PayFast** (JazzCash, Easypaisa, bank account) | PayFast's secure page | same as Debit card | same as Debit card |
+| **Online payment** (selected first) – with **PayFast** shown underneath | The customer is sent to PayFast's secure page and pays there by debit / credit card (Visa, Mastercard), JazzCash, Easypaisa or bank account | PayFast switched on **and** `PAYFAST_MERCHANT_ID` + `PAYFAST_SECURED_KEY` set | Automatically, **only** after PayFast's signed response passes the check on the server |
+| **Cash on Delivery** | PayFast part disappears; the order is placed straight away | Switched on | You mark it **Paid** after the rider collects the money |
+| *Bank transfer* (optional third method) | Account details shown | Switched on **and** account details entered in Settings – otherwise not listed | You check the transaction ID / screenshot and mark it **Paid** |
 
-Each method is switched on in **Admin → Settings → Payments**.
-- **Switched off** → the choice is not shown at all.
-- **Switched on but not set up yet** (PayFast keys missing, or no bank details) → the choice is shown greyed out with
-  "Not available yet – coming soon", and the server refuses it. This is why, before this update, the card option
-  "did not show": it was hidden whenever the PayFast keys were missing.
+Each method is switched on in **Admin → Settings → Payments**. If Online payment is switched on but the PayFast keys are
+missing, it is shown greyed out ("Not available yet"), Cash on Delivery is selected instead, and the server refuses
+online-payment orders. The order timeline records "Order placed (Online payment via PayFast)".
 
-Debit card, Credit card and PayFast all open the same PayFast page; the customer's choice is saved in the order's timeline
-(e.g. "Order placed (Debit card via PayFast)"). Card numbers and CVV are typed **only on PayFast's page**: the shop never
-shows a card form and never receives or stores card details. A double click or a refresh cannot create a second order,
-and a PayFast payment is recorded only once even if PayFast sends its notification several times.
+Card numbers and CVV are typed **only on PayFast's page**: the shop never shows a card form and never receives or
+stores card details. A double click or a refresh cannot create a second order, and a PayFast payment is recorded
+only once even if PayFast sends its notification several times.
 
 **What your PayFast merchant account must have:** card acceptance (Visa / Mastercard) enabled. PayFast decides which
 instruments appear on its page for your merchant account; if customers don't see cards there, ask PayFast to enable card

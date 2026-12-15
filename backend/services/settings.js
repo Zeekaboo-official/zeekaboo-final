@@ -20,7 +20,8 @@ const DEFAULTS = {
   lowStockAlert: 3,
   // Home page numbers section (Admin → Settings → "Numbers section"). Off until the owner confirms real figures.
   stats: {
-    enabled: false,
+    enabled: false, // true = show the figures below instead of the automatic ones
+    hidden: false,  // true = no numbers section on the home page
     title: 'Zeekaboo in numbers',
     items: [
       { value: '2,500+', label: 'Happy Orders', text: 'Toys and gifts delivered to families across Pakistan.' },

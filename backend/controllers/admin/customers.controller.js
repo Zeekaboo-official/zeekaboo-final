@@ -4,6 +4,7 @@ const { str, int } = require('../../utils/helpers');
 const { HttpError } = require('../../utils/errors');
 const newsletter = require('../../services/newsletter');
 const contact = require('../../services/contact');
+const reviews = require('../../services/reviews');
 
 exports.list = async (req, res) => {
   const params = []; const where = [];
@@ -75,5 +76,17 @@ exports.messageStatus = async (req, res) => {
 
 exports.removeMessage = async (req, res) => {
   if (!await contact.remove(int(req.params.id))) throw new HttpError('Message not found', 404);
+  res.json({ ok: true });
+};
+
+// Customer reviews shown on the home page
+exports.reviews = async (req, res) => res.json(await reviews.all());
+exports.addReview = async (req, res) => res.status(201).json(await reviews.create(req.body));
+exports.saveReview = async (req, res) => {
+  if (!await reviews.update(int(req.params.id), req.body)) throw new HttpError('Review not found', 404);
+  res.json({ ok: true });
+};
+exports.removeReview = async (req, res) => {
+  if (!await reviews.remove(int(req.params.id))) throw new HttpError('Review not found', 404);
   res.json({ ok: true });
 };

@@ -31,23 +31,25 @@ function paymentMethods(settings) {
   return out;
 }
 
-// What the customer sees at checkout. Debit card, credit card and "PayFast" (wallets / bank account) all go to PayFast's
-// own secure page: the card number is typed there, never on this website. Each option says whether it can be used right
-// now, so the checkout can show it (and explain why it is not available yet) instead of hiding it.
+// What the customer sees at checkout: "Online payment" (paid on PayFast's own secure page – card numbers are typed
+// there, never on this website), "Cash on Delivery", and "Bank transfer" (only listed once it is switched on and the
+// account details are entered). Each option says whether it can be used right now, so the checkout can show it (and
+// explain why it is not available yet) instead of hiding it.
 const PAYMENT_OPTIONS = [
+  { id: 'online', method: 'payfast', label: 'Online payment' },
   { id: 'cod', method: 'cod', label: 'Cash on Delivery' },
-  { id: 'debit_card', method: 'payfast', label: 'Debit card' },
-  { id: 'credit_card', method: 'payfast', label: 'Credit card' },
   { id: 'bank', method: 'bank', label: 'Bank transfer' },
-  { id: 'payfast', method: 'payfast', label: 'PayFast (JazzCash, Easypaisa, bank account)' },
 ];
+// Choices sent by older checkout pages (still accepted)
+const OLD_OPTIONS = { debit_card: 'online', credit_card: 'online', payfast: 'online' };
 function paymentOptions(settings) {
   const ready = paymentMethods(settings);
   const p = settings.payments || {};
-  // Options switched off in Admin → Settings are not shown at all; options switched on but not set up yet are shown as unavailable
-  return PAYMENT_OPTIONS.filter((o) => p[o.method]).map((o) => ({ id: o.id, method: o.method, available: ready.includes(o.method) }));
+  // Switched off in Admin → Settings → not shown. Online payment switched on but no PayFast keys → shown as unavailable.
+  // Bank transfer without account details → not shown (it has nothing to show the customer).
+  return PAYMENT_OPTIONS.filter((o) => p[o.method] && (o.method !== 'bank' || ready.includes('bank')))
+    .map((o) => ({ id: o.id, method: o.method, available: ready.includes(o.method) }));
 }
-const optionLabel = (id) => (PAYMENT_OPTIONS.find((o) => o.id === id) || {}).label || '';
 
 // Provinces and territories of Pakistan (checkout address)
 const PROVINCES = ['Sindh', 'Punjab', 'Khyber Pakhtunkhwa', 'Balochistan', 'Islamabad Capital Territory', 'Gilgit-Baltistan', 'Azad Jammu & Kashmir'];
@@ -145,7 +147,8 @@ async function createOrder(input, { customerId = null } = {}) {
     : str(c.address, 300);
   const notes = str(c.notes, 300);
   // payment_option (debit_card, credit_card, payfast…) is the choice the customer clicked; payment_method is how it is paid
-  const option = PAYMENT_OPTIONS.find((o) => o.id === str(input.payment_option, 20));
+  const optId = str(input.payment_option, 20);
+  const option = PAYMENT_OPTIONS.find((o) => o.id === (OLD_OPTIONS[optId] || optId));
   const method = option ? option.method : str(input.payment_method, 20);
   const key = str(input.idempotency_key, 64).replace(/[^\w-]/g, '') || null;
 
@@ -209,7 +212,7 @@ async function createOrder(input, { customerId = null } = {}) {
       }
       if (coupon) await client.query('UPDATE coupons SET used = used + 1 WHERE id=$1', [coupon.id]);
       await client.query('INSERT INTO payments(order_id, provider, amount, status) VALUES ($1,$2,$3,$4)', [orderId, method, total, 'pending']);
-      await addEvent(client, orderId, `Order placed (${option && ['debit_card', 'credit_card'].includes(option.id) ? optionLabel(option.id) + ' via PayFast' : methodLabel(method)})`);
+      await addEvent(client, orderId, `Order placed (${method === 'payfast' ? 'Online payment via PayFast' : methodLabel(method)})`);
       await addHistory(client, orderId, 'status', '', 'pending', { by: customerId ? 'customer' : 'system', note: customerId ? 'Placed by registered customer' : 'Placed as guest' });
       return orderId;
     });
