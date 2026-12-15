@@ -1,21 +1,29 @@
 # Payments – Configuration Guide
 
-The shop offers three payment methods. Each one is switched on in **Admin → Settings → Payments**. A method only appears at checkout when it is switched on **and** ready.
+The shop has three ways of being paid, shown to customers as **five choices** at checkout (section 4, "Payment method"):
 
-| Method | Ready when | How the order gets "Paid" |
-|---|---|---|
-| **Cash on Delivery** | Switched on | You mark it **Paid** in the order after the rider collects the money |
-| **Bank / wallet transfer** | Switched on **and** account details entered in Settings | The customer sends the transaction ID and/or a screenshot. You check your bank or wallet app, then mark the order **Paid** |
-| **Online – PayFast** (card, JazzCash, Easypaisa, bank account) | Switched on **and** `PAYFAST_MERCHANT_ID` + `PAYFAST_SECURED_KEY` set | Automatically, but **only** after PayFast's signed response passes the check on the server |
+| Checkout choice | Paid through | Can be chosen when | How the order gets "Paid" |
+|---|---|---|---|
+| **Cash on Delivery** | – | Switched on | You mark it **Paid** in the order after the rider collects the money |
+| **Debit card** (Visa / Mastercard) | PayFast's secure page | PayFast switched on **and** `PAYFAST_MERCHANT_ID` + `PAYFAST_SECURED_KEY` set | Automatically, **only** after PayFast's signed response passes the check on the server |
+| **Credit card** (Visa / Mastercard) | PayFast's secure page | same as above | same as above |
+| **Bank transfer** | – | Switched on **and** account details entered in Settings | The customer sends the transaction ID and/or a screenshot. You check, then mark it **Paid** |
+| **PayFast** (JazzCash, Easypaisa, bank account) | PayFast's secure page | same as Debit card | same as Debit card |
 
-COD and bank transfer work without any payment gateway.
+Each method is switched on in **Admin → Settings → Payments**.
+- **Switched off** → the choice is not shown at all.
+- **Switched on but not set up yet** (PayFast keys missing, or no bank details) → the choice is shown greyed out with
+  "Not available yet – coming soon", and the server refuses it. This is why, before this update, the card option
+  "did not show": it was hidden whenever the PayFast keys were missing.
 
-**At checkout** (section 4, "Payment method") customers see these as cards with an icon. Choosing one shows its instructions:
-Cash on Delivery ("pay the rider"), **Debit / credit card or wallet (PayFast)** ("you go to PayFast's secure page… we never
-see your card details"), and Bank transfer (your account details from Admin → Settings). Card payments are taken **only**
-through PayFast's own secure page. The shop never shows a card form and never receives or stores card numbers or CVV.
-A double click or a refresh cannot create a second order (each checkout visit has its own key), and a PayFast payment is
-recorded only once even if PayFast sends its notification several times.
+Debit card, Credit card and PayFast all open the same PayFast page; the customer's choice is saved in the order's timeline
+(e.g. "Order placed (Debit card via PayFast)"). Card numbers and CVV are typed **only on PayFast's page**: the shop never
+shows a card form and never receives or stores card details. A double click or a refresh cannot create a second order,
+and a PayFast payment is recorded only once even if PayFast sends its notification several times.
+
+**What your PayFast merchant account must have:** card acceptance (Visa / Mastercard) enabled. PayFast decides which
+instruments appear on its page for your merchant account; if customers don't see cards there, ask PayFast to enable card
+payments on your Merchant ID. Nothing in the website can switch that on.
 
 ## Rules the code follows
 
@@ -37,7 +45,7 @@ PayFast is run by APPS. It accepts Visa and Mastercard cards, JazzCash, Easypais
 2. Give PayFast these addresses if they ask for them. The app also sends them with every payment:
    - Success / failure return URL: `https://zeekaboo.com/pay/payfast/return`
    - Checkout / IPN (server notification) URL: `https://zeekaboo.com/pay/payfast/ipn`
-3. **On Cloudflare:** Workers & Pages → zeekaboo → Settings → Variables and Secrets → add the secrets
+3. **On Cloudflare:** Workers & Pages → zeekaboo-final → Settings → Variables and Secrets → add the secrets
    `PAYFAST_MERCHANT_ID` and `PAYFAST_SECURED_KEY`. `PAYFAST_MODE` (`sandbox` / `live`), `PAYFAST_MERCHANT_NAME` and `BASE_URL`
    are in `wrangler.jsonc` → `vars`. Then redeploy (docs/CLOUDFLARE_DEPLOYMENT.md, step 8).
    **On a Node.js host (e.g. Hostinger):** add the environment variables, then redeploy or restart:
@@ -48,7 +56,7 @@ PayFast is run by APPS. It accepts Visa and Mastercard cards, JazzCash, Easypais
    PAYFAST_MODE=sandbox        # live once PayFast approves you
    BASE_URL=https://zeekaboo.com
    ```
-4. In **Admin → Settings → Payments**, tick "Card / JazzCash / Easypaisa via PayFast". The Settings page will now say "PayFast is connected (sandbox mode)".
+4. In **Admin → Settings → Payments**, tick "PayFast: Debit card, Credit card, JazzCash, Easypaisa". The Settings page will now say "PayFast is connected (sandbox mode)", and at checkout Debit card, Credit card and PayFast can be chosen.
 5. **Test in sandbox:**
    - Place an order, choose online payment, pay with PayFast's test details, and check that the order page says "Payment received".
    - Place a second order and cancel the payment. Check that it says "Payment was not completed".

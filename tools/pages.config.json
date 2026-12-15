@@ -43,6 +43,7 @@
     "store/components/category-menu",
     "store/components/footer",
     "store/components/cart-drawer",
+    "store/components/menu-drawer",
     "store/layout",
     "store/product-card",
     "store/navigation"
@@ -70,6 +71,7 @@
         "store/sections/home/shop-by-category",
         "store/sections/home/top-picks",
         "store/sections/home/new-arrivals",
+        "store/sections/home/stats",
         "store/sections/home/visit-store",
         "store/pages/home"
       ],
