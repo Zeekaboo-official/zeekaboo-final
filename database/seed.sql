@@ -61,7 +61,7 @@ Orders are confirmed when we accept them. If a product becomes unavailable, we w
 Please supervise young children while they play. Check the age guidance on each product.
 For delivery, returns and privacy, please see our other policy pages.', '2026-12-14 14:27:16.147345+00');
 INSERT INTO public.pages (slug, title, body, updated_at) VALUES ('contact', 'Contact us', 'Visit our store: KDA Market, Gulshan-e-Iqbal, Karachi.
-Order or ask a question on WhatsApp using the green button on every page.
+Order online any time on this website, or ask us a question by phone, email or the form on this page.
 We are happy to help you choose the right toy or gift.', '2026-12-14 14:27:16.147345+00');
 INSERT INTO public.pages (slug, title, body, updated_at) VALUES ('about', 'About Zeekaboo', 'Zeekaboo is Karachi''s own toy shop, online and in store.
 We bring together toys, games and gifts for kids of every age, from first rattles to remote control cars, and deliver them across Pakistan.', '2026-12-14 14:27:16.147345+00');
@@ -69,7 +69,7 @@ We bring together toys, games and gifts for kids of every age, from first rattle
 -- banners
 INSERT INTO public.banners (id, "position", theme, tag, title, highlight, text, button, link, sticker, art, image, active, created_at, updated_at) VALUES (1, 0, 'aqua', '', 'Everything', 'kids love!', 'Toys, games and gifts for kids of every age. Shop online or visit our store in Gulshan-e-Iqbal.', 'Shop all toys', '/shop', 'Free delivery Rs 5,000+', 'mascot', '', true, '2026-12-14 14:27:16.147345+00', '2026-12-14 14:27:16.147345+00');
 INSERT INTO public.banners (id, "position", theme, tag, title, highlight, text, button, link, sticker, art, image, active, created_at, updated_at) VALUES (2, 1, 'pink', 'Sale', 'Toys on', 'sale', 'Lower prices on selected toys. Grab them before they sell out.', 'See sale toys', '/shop?sale=1', 'SALE!', 'sale', '', true, '2026-12-14 14:27:16.147345+00', '2026-12-14 14:27:16.147345+00');
-INSERT INTO public.banners (id, "position", theme, tag, title, highlight, text, button, link, sticker, art, image, active, created_at, updated_at) VALUES (3, 2, 'gold', 'Birthday gifts', 'Gifts they''ll', 'remember', 'Gifts for every age, with gift wrapping. Message us on WhatsApp and we''ll help you pick the perfect gift.', 'Shop soft toys', '/c/soft-toys', 'Gift wrap', 'gift', '', true, '2026-12-14 14:27:16.147345+00', '2026-12-14 14:27:16.147345+00');
+INSERT INTO public.banners (id, "position", theme, tag, title, highlight, text, button, link, sticker, art, image, active, created_at, updated_at) VALUES (3, 2, 'gold', 'Birthday gifts', 'Gifts they''ll', 'remember', 'Gifts for every age, with gift wrapping. Ask us and we''ll help you pick the perfect gift.', 'Shop soft toys', '/c/soft-toys', 'Gift wrap', 'gift', '', true, '2026-12-14 14:27:16.147345+00', '2026-12-14 14:27:16.147345+00');
 INSERT INTO public.banners (id, "position", theme, tag, title, highlight, text, button, link, sticker, art, image, active, created_at, updated_at) VALUES (4, 3, 'lav', 'Gulshan-e-Iqbal, Karachi', 'Visit our', 'store', 'See the toys up close and bring the kids along. KDA Market, Gulshan-e-Iqbal.', 'Store details', '/page/contact', 'KDA Market', 'store', '', true, '2026-12-14 14:27:16.147345+00', '2026-12-14 14:27:16.147345+00');
 SELECT pg_catalog.setval('public.banners_id_seq', 4, true);
 

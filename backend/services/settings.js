@@ -18,6 +18,9 @@ const DEFAULTS = {
   bankAccounts: '',        // shown to customers who choose bank / wallet transfer
   seo: { title: 'Zeekaboo | Toys, games and gifts in Pakistan', description: '' },
   lowStockAlert: 3,
+  // Home page "Play, explore & discover" videos (Admin → Settings → Videos). Each: { title, kind: 'youtube'|'file', src, poster }.
+  // Only the owner's own or authorised videos. Empty = the section is not shown.
+  videos: [],
   // Home page numbers section (Admin → Settings → "Numbers section"). Off until the owner confirms real figures.
   stats: {
     enabled: false, // true = show the figures below instead of the automatic ones

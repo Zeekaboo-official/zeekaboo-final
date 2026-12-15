@@ -36,4 +36,18 @@ function safeEqual(a, b) {
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
-module.exports = { slugify, esc, rs, token, sha256, orderNumber, normalizePhone, int, str, isEmail, safeEqual };
+// Orders are placed only through the website checkout. Older shop texts (seed text, or text typed before this change)
+// may still tell customers to order on WhatsApp; those sentences are left out when the texts are shown.
+//   all = true  → every sentence that mentions WhatsApp is left out (home page slides and top-bar messages)
+//   all = false → only sentences about ordering / buying on WhatsApp or the old green WhatsApp button (info pages);
+//                 support sentences such as "send us a photo on WhatsApp" stay.
+const WA = /whats\s*app/i;
+const ORDERING = /\b(order|orders|ordering|buy|purchase|green button)\b/i;
+function withoutWhatsappOrdering(text, all = false) {
+  if (!text || !WA.test(text)) return text;
+  return String(text).split('\n').map((para) => para.split(/(?<=[.!?])\s+/)
+    .filter((sentence) => !(WA.test(sentence) && (all || ORDERING.test(sentence)))).join(' ')).join('\n')
+    .replace(/\n{3,}/g, '\n\n').trim();
+}
+
+module.exports = { withoutWhatsappOrdering, slugify, esc, rs, token, sha256, orderNumber, normalizePhone, int, str, isEmail, safeEqual };

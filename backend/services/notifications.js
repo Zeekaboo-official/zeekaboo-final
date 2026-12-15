@@ -32,7 +32,7 @@ function orderPlaced(order, items) {
       mailer.send(config.smtp.adminTo || s.email, `New order ${order.number} · ${rs(order.total)}`,
         mailer.layout('New order received', `<p>Order <b>${esc(order.number)}</b></p>${itemsTable(order, items)}${mailer.button(adminOrderLink(order), 'Open in admin panel')}`, s.storeName)),
       mailer.send(order.email, `Your ${s.storeName} order ${order.number}`,
-        mailer.layout(`Thank you, ${order.customer_name.split(' ')[0]}!`, `<p>We received your order <b>${esc(order.number)}</b>. We will call or WhatsApp you to confirm it.</p>${bank}${itemsTable(order, items)}${mailer.button(orderLink(order), 'View your order')}`, s.storeName)),
+        mailer.layout(`Thank you, ${order.customer_name.split(' ')[0]}!`, `<p>We received your order <b>${esc(order.number)}</b>. We will call you to confirm it.</p>${bank}${itemsTable(order, items)}${mailer.button(orderLink(order), 'View your order')}`, s.storeName)),
       whatsapp.sendTemplate(order.phone, config.whatsapp.templateOrder, [order.customer_name.split(' ')[0], order.number, rs(order.total)]),
     ]);
   })());
@@ -45,7 +45,7 @@ function statusChanged(order, status) {
     const cancelled = status === 'cancelled';
     const heading = cancelled ? 'Your order was cancelled' : `Your order is ${label.toLowerCase()}`;
     const body = cancelled
-      ? `<p>Order <b>${esc(order.number)}</b> has been cancelled. If you already paid, we will contact you about the refund. Questions? Just reply or message us on WhatsApp.</p>`
+      ? `<p>Order <b>${esc(order.number)}</b> has been cancelled. If you already paid, we will contact you about the refund. Questions? Just reply to this email.</p>`
       : `<p>Order <b>${esc(order.number)}</b>: <b>${esc(label)}</b>.</p>`;
     await Promise.all([
       mailer.send(order.email, `Order ${order.number}: ${label}`, mailer.layout(heading, body + mailer.button(orderLink(order), 'View your order'), s.storeName)),

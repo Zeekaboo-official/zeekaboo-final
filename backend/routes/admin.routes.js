@@ -27,8 +27,16 @@ r.post('/password', limit.login, h(auth.password));
 r.put('/profile', h(auth.profile));
 r.get('/dashboard', h(dashboard.dashboard));
 
+// Any change saved in the admin panel: forget the cached shop start-up data and SEO tags, so the shop shows it at once
+r.use((req, res, next) => {
+  if (req.method !== 'GET') res.on('finish', () => { if (res.statusCode < 400) { require('../controllers/store.controller').clearBootCache(); require('../services/seo').clearCache(); } });
+  next();
+});
+
 r.get('/products', h(products.list));
 r.post('/products', h(products.create));
+r.post('/products/import', h(products.importRows));
+r.post('/products/images-by-sku', limit.bulkUploads, upload.images(8).array('images', 8), h(products.imagesBySku));
 r.get('/products/:id', h(products.get));
 r.put('/products/:id', h(products.update));
 r.patch('/products/:id', h(products.patch));

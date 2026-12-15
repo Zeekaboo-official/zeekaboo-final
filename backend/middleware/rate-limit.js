@@ -37,7 +37,8 @@ module.exports = {
   quote: limiter(300, 15),
   track: limiter(30, 15),
   newsletter: limiter(10, 60, 'Too many sign-ups from this connection. Please try again later.'),
-  contact: limiter(5, 60, 'You have sent several messages already. Please wait a while, or call or WhatsApp us.'),
+  contact: limiter(5, 60, 'You have sent several messages already. Please wait a while, or call us.'),
   uploads: limiter(30, 15),
+  bulkUploads: limiter(400, 15, 'Too many photo uploads at once. Please wait a few minutes and continue – photos already uploaded are saved.'),
   api: limiter(1500, 15),
 };

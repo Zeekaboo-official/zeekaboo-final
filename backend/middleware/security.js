@@ -12,7 +12,11 @@ const headers = helmet({
       'script-src': ["'self'"],
       'style-src': ["'self'", "'unsafe-inline'"], // the existing design uses style="" attributes
       'font-src': ["'self'", 'data:'],
-      'img-src': ["'self'", 'data:', 'blob:'],
+      // https: pictures = video posters added in Admin → Settings → Videos (and YouTube thumbnails)
+      'img-src': ["'self'", 'data:', 'blob:', 'https:'],
+      // home page videos: YouTube player (privacy mode) and .mp4 links
+      'frame-src': ['https://www.youtube-nocookie.com'],
+      'media-src': ["'self'", 'https:'],
       'connect-src': ["'self'"],
       'form-action': ["'self'", ...PAYFAST_HOSTS, ...(config.payfast.baseUrlOverride ? [config.payfast.baseUrlOverride] : [])],
       'frame-ancestors': ["'none'"],

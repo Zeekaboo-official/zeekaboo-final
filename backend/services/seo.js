@@ -108,4 +108,17 @@ function inject(html, m) {
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(m.description)}">\n${tags}`);
 }
 
-module.exports = { forPage, inject };
+// Tags are kept for 60 seconds per page address (cleared when anything is saved in the admin panel)
+const cache = new Map();
+async function cachedForPage(file, q) {
+  const key = file + '?' + new URLSearchParams(q).toString();
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < 60000) return hit.m;
+  const m = await forPage(file, q);
+  if (cache.size > 2000) cache.clear();
+  cache.set(key, { m, at: Date.now() });
+  return m;
+}
+function clearCache() { cache.clear(); }
+
+module.exports = { forPage: cachedForPage, inject, clearCache };

@@ -16,6 +16,21 @@ exports.get = async (req, res) => {
   });
 };
 
+// Videos: one per line "Title | link | poster picture link (optional)". Link = a YouTube link (watch, youtu.be, shorts)
+// or an https:// link to an .mp4 / .webm file.
+function parseVideos(v) {
+  const lines = Array.isArray(v) ? v : String(v || '').split('\n');
+  return lines.map((l) => (typeof l === 'string' ? l.split('|').map((x) => x.trim()) : [l.title, l.src, l.poster])).filter((p) => p[1] || p[0]).slice(0, 12).map((p, i) => {
+    const title = str(p[0], 80); const link = str(p[1], 300); const poster = str(p[2], 300);
+    if (!link) throw new HttpError(`Video ${i + 1}: add the video link after the title (Title | link).`);
+    const yt = link.match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    if (poster && !/^(https:\/\/[^\s"'<>]+|\/uploads\/[^\s"'<>]+)$/.test(poster)) throw new HttpError(`Video ${i + 1}: the poster picture link must start with https://`);
+    if (yt) return { title, kind: 'youtube', src: yt[1], poster };
+    if (/^(https:\/\/[^\s"'<>]+|\/uploads\/[^\s"'<>]+)\.(mp4|webm)(\?[^\s"'<>]*)?$/i.test(link)) return { title, kind: 'file', src: link, poster };
+    throw new HttpError(`Video ${i + 1}: use a YouTube link or an https:// link to an .mp4 or .webm file.`);
+  });
+}
+
 const textList = (v, max) => (Array.isArray(v) ? v : String(v || '').split('\n')).map((x) => str(x, max)).filter(Boolean);
 const url = (v) => { const u = str(v, 200); if (!u) return ''; if (!/^https:\/\/[^\s"'<>]+$/.test(u)) throw new HttpError('Social links must start with https://'); return u; };
 
@@ -47,6 +62,7 @@ exports.save = async (req, res) => {
     bankAccounts: str(b.bankAccounts ?? cur.bankAccounts, 2000),
     seo: { title: str(b.seo?.title ?? cur.seo.title, 70), description: str(b.seo?.description ?? cur.seo.description, 170) },
     lowStockAlert: Math.max(0, int(b.lowStockAlert ?? cur.lowStockAlert)),
+    videos: b.videos !== undefined ? parseVideos(b.videos) : cur.videos,
     stats: b.stats ? {
       enabled: Boolean(b.stats.enabled),
       hidden: Boolean(b.stats.hidden),

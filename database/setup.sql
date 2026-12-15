@@ -424,6 +424,20 @@ CREATE TABLE IF NOT EXISTS otp_codes (
 );
 CREATE INDEX IF NOT EXISTS otp_codes_lookup_idx ON otp_codes (purpose, email, created_at);
 
+-- ---------- database/migrations/007_review_details.sql ----------
+-- More details for customer reviews (home page review slider): a short title, the toy the review is about,
+-- the order number (a review is shown as "Verified purchase" only when that order really exists in the shop and was
+-- not cancelled) and the date the customer wrote it.
+-- Only adds new columns to the reviews table (005). Existing reviews and all other data are not touched.
+-- Safe to run more than once.
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS title VARCHAR(100) NOT NULL DEFAULT '';
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS product_id INTEGER NULL REFERENCES products(id) ON DELETE SET NULL;
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS order_number VARCHAR(40) NOT NULL DEFAULT '';
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS review_date DATE NULL;
+
+-- ---------- database/migrations/008_no_whatsapp_ordering_texts.sql ----------
+-- (new installs already get the new texts from database/seed.sql; nothing to change here)
+
 CREATE TABLE IF NOT EXISTS schema_migrations (name VARCHAR(190) PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP);
 INSERT INTO schema_migrations(name) VALUES ('001_schema.sql') ON CONFLICT DO NOTHING;
 INSERT INTO schema_migrations(name) VALUES ('002_checkout_address.sql') ON CONFLICT DO NOTHING;
@@ -431,3 +445,5 @@ INSERT INTO schema_migrations(name) VALUES ('003_newsletter.sql') ON CONFLICT DO
 INSERT INTO schema_migrations(name) VALUES ('004_contact_messages.sql') ON CONFLICT DO NOTHING;
 INSERT INTO schema_migrations(name) VALUES ('005_reviews.sql') ON CONFLICT DO NOTHING;
 INSERT INTO schema_migrations(name) VALUES ('006_otp_codes.sql') ON CONFLICT DO NOTHING;
+INSERT INTO schema_migrations(name) VALUES ('007_review_details.sql') ON CONFLICT DO NOTHING;
+INSERT INTO schema_migrations(name) VALUES ('008_no_whatsapp_ordering_texts.sql') ON CONFLICT DO NOTHING;
