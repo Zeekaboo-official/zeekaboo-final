@@ -2,7 +2,7 @@
 # (This file is read by Cloudflare and is not served to visitors. The same security headers are added by the
 #  backend – helmet in backend/middleware/security.js – for everything the Worker answers.)
 /*
-  Content-Security-Policy: default-src 'self';base-uri 'self';font-src 'self' data:;form-action 'self' https://ipg1.apps.net.pk https://ipguat.apps.net.pk;frame-ancestors 'none';img-src 'self' data: blob:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';upgrade-insecure-requests;connect-src 'self'
+  Content-Security-Policy: default-src 'self';base-uri 'self';font-src 'self' data:;form-action 'self' https://ipg1.apps.net.pk https://ipguat.apps.net.pk;frame-ancestors 'none';img-src 'self' data: blob: https:;frame-src https://www.youtube-nocookie.com;media-src 'self' https:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';upgrade-insecure-requests;connect-src 'self'
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
   Origin-Agent-Cluster: ?1
