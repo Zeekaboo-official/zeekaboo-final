@@ -27,7 +27,7 @@
     Z.app.innerHTML = `<div class="wrap"><nav class="crumbs pcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span>${p.category ? `<a href="/c/${esc(p.category.slug)}">${esc(p.category.name)}</a><span aria-hidden="true">›</span>` : '<a href="/shop">All toys</a><span aria-hidden="true">›</span>'}<span aria-current="page">${esc(p.name)}</span></nav>
       <div class="pdp">
       <div class="gal">
-        ${imgs.length ? `<button type="button" class="gal-main has-img" id="galMain" aria-label="Open photo viewer: ${esc(p.name)}">${p.badge ? `<span class="badge" style="background:${Z.badgeColor(p.badge)}">${esc(p.badge)}</span>` : ''}<img src="${esc(imgs[0].large)}" alt="${esc(p.name)}" width="1200" height="1200"><span class="zoomhint" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg>Click to zoom</span></button>`
+        ${imgs.length ? `<div class="gal-box"><button type="button" class="gal-main has-img" id="galMain" aria-label="Open photo viewer: ${esc(p.name)}">${p.badge ? `<span class="badge" style="background:${Z.badgeColor(p.badge)}">${esc(p.badge)}</span>` : ''}<img src="${esc(imgs[0].large)}" alt="${esc(p.name)}" width="1200" height="1200"><span class="zoomhint" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg>Click to zoom</span></button>${imgs.length > 1 ? `<button type="button" class="gal-arr prev" id="gPrev" aria-label="Previous photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="gal-arr next" id="gNext" aria-label="Next photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><span class="gal-count" id="gCount">1 / ${imgs.length}</span>` : ''}</div>`
     : `<div class="gal-main" id="galMain">${p.badge ? `<span class="badge" style="background:${Z.badgeColor(p.badge)}">${esc(p.badge)}</span>` : ''}${art(p.art, p.color)}</div>`}
         ${imgs.length > 1 ? `<div class="thumbs" id="thumbs">${imgs.map((im, i) => `<button type="button" data-i="${i}" aria-label="Photo ${i + 1} of ${imgs.length}" aria-current="${i === 0}"><img src="${esc(im.small)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
       </div>
@@ -55,7 +55,23 @@
     ${d.related && d.related.length ? `<section class="band cband" style="--bandc:#F3EEFC"><div class="wrap"><div class="sechead"><div><h2>You may also like</h2><p>More toys from ${p.category ? esc(p.category.name) : 'our shop'}.</p></div>${p.category ? `<a class="btn ghost" href="/c/${esc(p.category.slug)}">See all ${esc(p.category.name)}</a>` : ''}</div><div class="grid" style="margin-top:22px">${d.related.map(Z.card).join('')}</div></div></section>` : ''}`;
     // Photo thumbnails + full-screen viewer (components/image-viewer.js)
     let shown = 0;
-    const showImg = (i) => { shown = i; $('#galMain img').src = imgs[i].large; $$('#thumbs button').forEach((x, k) => x.setAttribute('aria-current', String(k === i))); };
+    const showImg = (i) => {
+      shown = (i + imgs.length) % imgs.length; $('#galMain img').src = imgs[shown].large;
+      $$('#thumbs button').forEach((x, k) => x.setAttribute('aria-current', String(k === shown)));
+      const c = $('#gCount'); if (c) c.textContent = `${shown + 1} / ${imgs.length}`;
+      const t = $$('#thumbs button')[shown]; if (t) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+    if (imgs.length > 1) {
+      $('#gPrev').addEventListener('click', () => showImg(shown - 1));
+      $('#gNext').addEventListener('click', () => showImg(shown + 1));
+      // swipe left / right on the big photo (phones)
+      let sx = null; let swiped = false;
+      $('#galMain').addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; swiped = false; }, { passive: true });
+      $('#galMain').addEventListener('touchend', (e) => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) { swiped = true; showImg(shown + (dx < 0 ? 1 : -1)); } }, { passive: true });
+      $('#galMain').addEventListener('click', (e) => { if (swiped) { swiped = false; e.stopImmediatePropagation(); } }, true);
+      // preload the other photos after the page is shown, so switching is instant
+      setTimeout(() => imgs.slice(1, 5).forEach((im) => { const x = new Image(); x.src = im.large; }), 1200);
+    }
     if (imgs.length > 1) $('#thumbs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showImg(+b.dataset.i); });
     if (imgs.length) $('#galMain').addEventListener('click', () => Z.ui.openViewer(imgs.map((im, i) => ({ src: im.large, thumb: im.small, alt: `${p.name} – photo ${i + 1}` })), shown, showImg));
     // Quantity, Add to cart, Buy now

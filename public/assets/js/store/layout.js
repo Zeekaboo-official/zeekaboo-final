@@ -23,6 +23,8 @@
     $('#foot').innerHTML = `${Z.ui.footer(S, CATS, LOGO)}${Z.ui.cartDrawer()}${Z.ui.menuDrawer(S, CATS, LOGO)}
     <div class="toast" id="toast" role="status"></div>`;
     Z.ui.bindCartDrawer();
+    if (Z.loader) Z.loader.hide(); // header and footer are drawn: the page is usable, remove the loading screen
+    if (Z.getPending() && !/^\/order\//.test(Z.R.path())) Z.checkPending(); // an online payment that was not confirmed yet
     Z.ui.bindMenuDrawer();
     Z.ui.bindFooter();
     Z.drawCart();

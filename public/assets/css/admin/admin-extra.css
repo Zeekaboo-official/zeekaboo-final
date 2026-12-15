@@ -11,3 +11,5 @@
 .chg-plus{color:#0E6E69;font-weight:800}.chg-minus{color:var(--red);font-weight:800}
 .catimg{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .catimg img{width:96px;height:96px;object-fit:cover;border-radius:16px;border:2px solid var(--line);background:#fff}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:6px}.bar span{display:block;height:100%;background:var(--pink-deep,#D62D60);transition:width .3s}
+code{background:#F3F0F8;border-radius:5px;padding:1px 5px;font-size:.92em;word-break:break-word}

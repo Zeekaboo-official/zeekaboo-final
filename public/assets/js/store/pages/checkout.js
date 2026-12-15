@@ -34,6 +34,10 @@
     const acctBox = me.customer
       ? `<div class="co-acct">Logged in as <b>${esc(me.customer.name)}</b> · <a href="/account">My account</a>${addrs.length > 1 ? `<label class="sr" for="cSaved">Saved address</label><select id="cSaved">${addrs.map((a) => `<option value="${a.id}"${a.is_default ? ' selected' : ''}>${esc(a.label)} – ${esc(a.address)}, ${esc(a.city)}</option>`).join('')}</select>` : ''}</div>`
       : '<div class="co-acct">Have an account? <a href="/login?next=%2Fcheckout">Log in</a> for faster checkout – or just continue as a guest.</div>';
+    // An earlier online payment for this same cart was not finished: offer to pay for that order instead of placing a
+    // second, duplicate order (the customer can still place a new one, e.g. to pay cash on delivery instead)
+    const pend = Z.getPending();
+    const pendBox = pend && pend.sig === Z.cartSig() ? `<div class="msg warn co-pend" role="status">You already placed order <b>${esc(pend.number)}</b> for these toys, but the online payment was not finished. <a class="btn pink sm" href="${esc(pend.next)}" rel="external">Pay for order ${esc(pend.number)}</a><span>Or place a new order below – for example to pay cash on delivery.</span></div>` : '';
     // One key per checkout visit: if the same order is sent twice, the server returns the first one
     const orderKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2);
     const cities = S.cities && S.cities.length ? S.cities : ['Karachi'];
@@ -65,6 +69,7 @@
       <div class="crumbs"><a href="/">Home</a> / Checkout</div><h1 style="font-size:clamp(32px,4vw,46px);margin-bottom:18px">Checkout</h1>
       <form class="co panel" id="coForm" novalidate>
         <div>
+          ${pendBox}
           ${acctBox}
           <section class="co-sec" aria-labelledby="h-contact">
             <h2 id="h-contact"><span class="stepn">1</span>Contact information</h2>
@@ -74,7 +79,7 @@
             </div>
             <div class="row2">
               <div class="f"><label for="cEmail">Email address</label><input id="cEmail" name="email" type="email" autocomplete="email" required maxlength="120" value="${v('email')}"><span class="err">Please enter a valid email address</span><span class="hint">Your order confirmation is sent here.</span></div>
-              <div class="f"><label for="cPhone">Mobile number</label><input id="cPhone" name="phone" type="tel" inputmode="tel" placeholder="03xx xxxxxxx" autocomplete="tel" required value="${v('phone')}"><span class="err">Please enter a valid Pakistani mobile number (03xx xxxxxxx)</span><span class="hint">We call or WhatsApp you on this number about delivery.</span></div>
+              <div class="f"><label for="cPhone">Mobile number</label><input id="cPhone" name="phone" type="tel" inputmode="tel" placeholder="03xx xxxxxxx" autocomplete="tel" required value="${v('phone')}"><span class="err">Please enter a valid Pakistani mobile number (03xx xxxxxxx)</span><span class="hint">We call you on this number about your delivery.</span></div>
             </div>
           </section>
           <section class="co-sec" aria-labelledby="h-ship">
@@ -198,9 +203,15 @@
         if ($('#cSave') && $('#cSave').checked) {
           await api('/account/addresses', { method: 'POST', body: { label: 'Home', name: `${customer.first_name} ${customer.last_name}`, phone: customer.phone, city: customer.city, address: fullAddress } }).catch(() => {});
         }
-        Z.clearCart();
-        if (r.next.startsWith('/pay/')) Z.R.external(r.next);
-        else Z.go(r.next + '&new=1', { replace: true });
+        if (r.next.startsWith('/pay/')) {
+          // Online payment: keep the cart until PayFast confirms the payment (see cart.js → pending)
+          Z.setPending({ number: r.number || decodeURIComponent(r.next.split('/')[3].split('?')[0]), next: r.next, sig: Z.cartSig() });
+          Z.R.external(r.next);
+        } else {
+          // Cash on delivery / bank transfer: the order is placed, so the cart is emptied now
+          Z.clearCart(); Z.setPending(null);
+          Z.go(r.next + '&new=1', { replace: true });
+        }
       } catch (err) {
         Z.loader.hide();
         busy = false; btn.disabled = false; payNote();

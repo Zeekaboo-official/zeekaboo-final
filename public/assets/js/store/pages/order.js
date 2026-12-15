@@ -12,16 +12,18 @@
     const { order: o, bankAccounts } = await api(`/orders/${encodeURIComponent(number)}?t=${encodeURIComponent(t)}`);
     const isNew = params.get('new') === '1'; const pay = params.get('pay');
     const paid = o.payment_status === 'paid';
+    // the cart is emptied only when the order is really done (online payment confirmed, or cash on delivery / bank)
+    if (paid || o.payment_method !== 'payfast') Z.orderDone(o.number);
+    const cartKept = !paid && o.payment_method === 'payfast' && Z.getPending() && Z.getPending().number === o.number && Z.cartCount() > 0;
     let banner;
-    if (o.status === 'cancelled') banner = ['bad', 'This order was cancelled', 'Message us on WhatsApp if you have any questions.'];
-    else if (pay === 'fail' && !paid) banner = ['bad', 'Payment was not completed', 'Your order is saved. You can try paying again, or choose to pay another way by messaging us.'];
+    if (o.status === 'cancelled') banner = ['bad', 'This order was cancelled', 'Please contact us if you have any questions.'];
+    else if (pay === 'fail' && !paid) banner = ['bad', 'Payment was not completed', `Nothing was charged. Your order is saved${cartKept ? ' and your toys are still in your cart' : ''} – you can try paying again below.`];
     else if (pay === 'ok' && paid) banner = ['ok', `Thank you, ${o.customer_name.split(' ')[0]}! Payment received`, `Order ${o.number} is confirmed. We will message you when it ships.`];
     else if (pay === 'ok') banner = ['warn', 'We are confirming your payment', 'This can take a minute. Refresh this page shortly.'];
-    else if (isNew) banner = ['ok', `Thank you, ${o.customer_name.split(' ')[0]}!`, o.payment_method === 'bank' ? `Order ${o.number} is saved. Please send the payment using the details below.` : `Order ${o.number} is placed. We will call or WhatsApp you to confirm.`];
+    else if (isNew) banner = ['ok', `Thank you, ${o.customer_name.split(' ')[0]}!`, o.payment_method === 'bank' ? `Order ${o.number} is saved. Please send the payment using the details below.` : `Order ${o.number} is placed. We will call you to confirm.`];
     const stepIdx = STEPS.findIndex((s) => s[0] === o.status);
     const retry = o.payment_method === 'payfast' && !paid && o.status !== 'cancelled' && BOOT.paymentMethods.includes('payfast');
     const payStatus = { unpaid: o.payment_method === 'cod' ? 'Pay on delivery' : 'Not paid yet', awaiting_verification: 'We are checking your payment', paid: 'Paid', failed: 'Payment failed', refunded: 'Refunded' }[o.payment_status] || o.payment_status;
-    const waMsg = `Hi Zeekaboo! About my order ${o.number}`;
     Z.app.innerHTML = `<div class="wrap" style="padding-top:clamp(20px,3vw,36px)">
       ${banner ? `<div class="banner ${banner[0]}" role="status"><div class="m" data-mascot>${mascot}</div><div><h1>${esc(banner[1])}</h1><p>${esc(banner[2])}</p></div></div>` : `<div class="phead" style="padding-top:0"><h1>Order ${esc(o.number)}</h1></div>`}
       <div class="ord"><div style="display:grid;gap:20px">
@@ -33,8 +35,8 @@
           ${o.notes ? `<dt>Note</dt><dd>${esc(o.notes)}</dd>` : ''}</dl>
           <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px">
             ${retry ? `<a class="btn pink" href="/pay/payfast/${encodeURIComponent(o.number)}?t=${encodeURIComponent(t)}">Pay ${rs(o.total)} now</a>` : ''}
-            <a class="btn ghost" target="_blank" rel="noopener" href="${esc(Z.waLink(waMsg))}">Questions? WhatsApp us</a>
-            <a class="btn ghost" href="/shop">Keep shopping</a></div>
+            <a class="btn ghost" href="/page/contact">Questions? Contact us</a>
+            ${retry ? '' : '<a class="btn ghost" href="/shop">Continue shopping</a>'}</div>
           <p style="font-size:14px;color:var(--soft);margin:14px 0 0">Save this page's link to check your order any time, or use <a href="/track">Track order</a> with your order number and mobile number.</p>
         </div>
         ${o.payment_method === 'bank' && o.status !== 'cancelled' && !paid ? `<div class="panel" id="bankPanel"><h2>Pay by bank or wallet transfer</h2>

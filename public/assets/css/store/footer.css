@@ -1,8 +1,4 @@
-/* WhatsApp join band, footer and the floating WhatsApp button */
-.join{--bandc:var(--pink);background:var(--pink);color:#fff}
-.join .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-block:clamp(28px,4vw,44px)}
-.join h2{color:#fff}.join p{margin:6px 0 0;opacity:.95}
-.join .btn{background:#fff;color:var(--ink)}
+/* Footer (colours for the current look: premium.css → "footer") */
 footer{--bandc:var(--aqua);background:var(--aqua);border-bottom:10px solid var(--teal)}
 .fg{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:clamp(20px,3vw,40px);padding-block:36px 32px}
 .fg h3{font-family:var(--font-heading);font-size:19px;margin-bottom:14px;letter-spacing:0;color:var(--ink)}
@@ -14,7 +10,6 @@ footer{--bandc:var(--aqua);background:var(--aqua);border-bottom:10px solid var(-
 .flogo svg{max-width:100%;height:100%}
 .tag{font-family:var(--font-display);font-weight:600;letter-spacing:.18em;color:var(--gold-deep);font-size:14px}
 .copy{border-top:1px solid #BFE5E2;padding-block:16px;font-size:14px;color:var(--soft)}
-.wa{position:fixed;right:18px;bottom:18px;z-index:25;width:60px;height:60px;border-radius:50%;background:var(--teal);display:grid;place-items:center;box-shadow:0 8px 20px rgba(34,189,181,.4)}
 
 /* Newsletter "Stay in the Loop!" (top of the footer) */
 .news{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,3vw,40px);align-items:center;padding-block:clamp(28px,4vw,40px);border-bottom:1px solid #BFE5E2}
@@ -37,14 +32,9 @@ footer{--bandc:var(--aqua);background:var(--aqua);border-bottom:10px solid var(-
 .fg .si{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(42,22,80,.15);transition:transform .15s,background .15s,color .15s}
 .fg .si:hover{transform:translateY(-2px);color:#fff}
 .fg .si-facebook:hover{background:#1877F2}.fg .si-instagram:hover{background:var(--pink)}.fg .si-tiktok:hover{background:var(--ink)}
-.fg .si-youtube:hover{background:#E02424}.fg .si-whatsapp:hover{background:var(--teal)}
+.fg .si-youtube:hover{background:#E02424}
 @media(max-width:760px){.news{grid-template-columns:1fr}}
 @media(max-width:420px){.news-row{flex-direction:column;border-radius:20px}.news-row .btn{width:100%}}
-/* WhatsApp updates link under the newsletter form */
-.news-wa{display:inline-flex;align-items:center;gap:10px;margin:4px 6px 0;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600}
-.news-wa svg{flex:none;width:22px;height:22px}
-.news-wa b{color:var(--ink);text-decoration:underline;text-decoration-color:var(--teal);text-decoration-thickness:2px;text-underline-offset:4px}
-.news-wa:hover b{color:var(--pink-deep)}
 /* Bottom line: copyright + ways to pay */
 .copy{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .paylist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}

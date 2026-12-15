@@ -37,7 +37,7 @@
         <h2 class="mh">Offers</h2>
         <ul class="mlinks">${link('/shop?type=new&sort=new', 'New arrivals')}${link('/shop?type=sale', 'On sale')}${link('/shop?type=featured', 'Top picks')}</ul>
         <h2 class="mh">Help</h2>
-        <ul class="mlinks">${link('/track', 'Track your order')}${link('/page/contact', 'Visit our store')}${link('/account', 'My account')}${S.whatsapp ? link(Z.waLink('Hi Zeekaboo! I have a question.'), 'Questions? WhatsApp us', true) : ''}</ul>
+        <ul class="mlinks">${link('/track', 'Track your order')}${link('/page/contact', 'Visit our store')}${link('/account', 'My account')}${link('/page/contact', 'Contact us')}</ul>
       </div>
     </aside>`;
   };

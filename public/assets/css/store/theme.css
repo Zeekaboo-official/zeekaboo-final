@@ -26,8 +26,8 @@
 
   /* Fonts (files in assets/fonts/, loaded by assets/fonts/fonts.css) */
   --font-body:Nunito,system-ui,sans-serif;     /* all normal text */
-  --font-heading:Fredoka,Nunito,sans-serif;    /* h1, h2, h3 */
-  --font-display:Fredoka,sans-serif;           /* big numbers, logo-style text (age cards, slide sticker, footer tag) */
+  --font-heading:Quicksand,Nunito,sans-serif;    /* h1, h2, h3 */
+  --font-display:Quicksand,Nunito,sans-serif;           /* big numbers, logo-style text (age cards, slide sticker, footer tag) */
   --font-ui:Nunito,sans-serif;                 /* small labels (product badges, footer copyright) */
 
   /* Page width and side padding of every section (.wrap) */

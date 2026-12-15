@@ -32,6 +32,7 @@
     const routeData = Z.state.firstRender ? Z.BOOT.route || {} : {};
     markNav();
     if (!Z.state.firstRender) { window.scrollTo(0, 0); app.innerHTML = '<div class="loading">Loading…</div>'; }
+    else if (!app.innerHTML.trim()) app.innerHTML = '<div class="loading">Loading…</div>'; // small in-page indicator while products load
     let m;
     try {
       if (routeData.notFound) notFound();

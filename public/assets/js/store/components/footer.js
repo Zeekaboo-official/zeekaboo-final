@@ -1,6 +1,6 @@
-/* Component: footer area – newsletter form (with the WhatsApp updates link), footer columns, social icons, copyright line and the
-   floating WhatsApp button.
-   Links and texts: site-config.js (whatsappBand, newsletter, footerSupportLinks, footerUsefulLinks…).
+/* Component: footer area – newsletter form, footer columns, social icons, copyright line and the large ZEEKABOO
+   wordmark. (WhatsApp is no longer on the shop pages, except as a contact detail on the Contact page.)
+   Links and texts: site-config.js (newsletter, footerSupportLinks, footerUsefulLinks…).
    Address, hours, phone, email and social links (Facebook, Instagram, TikTok, YouTube): Admin → Settings.
    Style: assets/css/store/footer.css */
 (function (Z) {
@@ -20,7 +20,6 @@
   Z.ui.socialIcons = function socialIcons(S) {
     const soc = S.social || {};
     const list = ['facebook', 'instagram', 'tiktok', 'youtube'].filter((k) => soc[k]).map((k) => [k, soc[k]]);
-    if (S.whatsapp) list.push(['whatsapp', waLink('Hi Zeekaboo!')]);
     return list.length ? `<div class="fsoc">${list.map(([k, u]) => `<a class="si si-${k}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${SOC[k][0]}" title="${SOC[k][0]}">${SOC[k][1]}</a>`).join('')}</div>` : '';
   };
 
@@ -32,14 +31,6 @@
     if (ready.has('payfast')) list.push('Visa', 'Mastercard', 'JazzCash', 'Easypaisa');
     if (ready.has('bank')) list.push('Bank transfer');
     return list.length ? `<ul class="paylist" aria-label="Ways to pay">${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
-  };
-
-  // Pink "Be first to see new toys" band – no longer placed on pages (it repeated the newsletter row); its texts
-  // (site-config.js → whatsappBand) are now used for the WhatsApp link under the newsletter form.
-  Z.ui.whatsappBand = function whatsappBand() {
-    const w = window.ZK_SITE.whatsappBand;
-    return `<section class="join cband"><div class="wrap"><div><h2>${esc(w.title)}</h2><p>${esc(w.text)}</p></div>
-      <a class="btn" href="${esc(waLink(w.message))}" target="_blank" rel="noopener">${esc(w.button)}</a></div></section>`;
   };
 
   Z.ui.footer = function footer(S, CATS, LOGO) {
@@ -61,7 +52,6 @@
             <button class="btn pink" type="submit" id="newsBtn">${esc(n.button)}</button></div>
           <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <p class="news-msg" id="newsMsg" role="status" aria-live="polite"></p>
-          ${S.whatsapp ? `<a class="news-wa" href="${esc(waLink(SITE.whatsappBand.message))}" target="_blank" rel="noopener">${ICON.wa.replace('stroke="#fff"', 'stroke="#0E7F79"')}<span>${esc(SITE.whatsappBand.text)} <b>${esc(SITE.whatsappBand.button)}</b></span></a>` : ''}
         </form>
       </div>
       <div class="wrap fg">
@@ -74,8 +64,8 @@
         <div><h3>Useful links</h3><ul>${SITE.footerUsefulLinks.map(li).join('')}</ul></div>
       </div>
       <div class="wrap copy"><span>© ${new Date().getFullYear()} ${esc(S.storeName)} · ${esc(Z.R.host())}. All rights reserved.</span>${Z.ui.payIcons()}</div>
-    </footer>
-    <a class="wa" href="${esc(waLink(SITE.floatingWhatsappMessage))}" target="_blank" rel="noopener" aria-label="Questions? Chat with us on WhatsApp" title="Questions? Chat with us on WhatsApp">${ICON.wa}</a>`;
+      <div class="wordmark" aria-hidden="true"><svg viewBox="0 0 1000 158" preserveAspectRatio="xMidYMax meet" focusable="false"><text x="500" y="150" text-anchor="middle" textLength="992" lengthAdjust="spacingAndGlyphs">ZEEKABOO</text></svg></div>
+    </footer>`;
   };
 
   // Newsletter form: checks the email, sends it to the server (POST /api/newsletter) and shows the result.

@@ -4,7 +4,17 @@
 window.ZK_SITE = {
   // Home page sections, top to bottom. Reorder, remove or add names here.
   // Each name is a file in assets/js/store/sections/home/ (see README → "Home page sections").
-  homeSections: ['hero', 'trust', 'shopByAge', 'shopByCategory', 'topPicks', 'specialOffers', 'newArrivals', 'bestSellers', 'stats', 'reviews', 'visitStore'],
+  homeSections: ['hero', 'trust', 'shopByCategory', 'topPicks', 'promoDelivery', 'specialOffers', 'newArrivals', 'categoryRows',
+    'promoPair', 'bestSellers', 'shopByAge', 'stats', 'reviews', 'videos', 'visitStore'],
+
+  // Designed slides at the start of the home page slider, in this order (remove a name to hide that slide).
+  // 'coming' = Coming soon / new toys on the way · 'delivery' = Free delivery across Pakistan (only when Admin → Settings →
+  // Delivery offers free delivery) · 'toys' = categories · 'offers' = Up to X% off (only when products have a real lower price)
+  heroSlides: ['coming', 'delivery', 'toys', 'offers'],
+
+  // Category rows on the home page (category web names from Admin → Categories). A row is shown only when the
+  // category has at least 4 toys that are not already shown higher up on the page.
+  homeCategoryRows: ['learning-stem', 'dolls-pretend-play', 'cars-rc', 'outdoor-ride-ons', 'games-puzzles', 'soft-toys'],
 
   // Header: placeholder text in the search box
   searchPlaceholder: 'Search toys, gifts, games...',
@@ -21,13 +31,6 @@ window.ZK_SITE = {
   // Category menu under the header: the first link (before the categories from the admin panel)
   allToysLink: { name: 'All toys', color: 'ink', art: 'gift' },
 
-  // WhatsApp updates link under the newsletter form in the footer ("text" + bold "button")
-  whatsappBand: {
-    title: 'Be first to see new toys',
-    text: 'Prefer WhatsApp? Get new toys and offers there too.',
-    button: 'Join on WhatsApp',
-    message: 'Hi Zeekaboo! Please add me to your new toys and offers list.',
-  },
 
   // Footer. Links starting with "/" are store pages (/shop, /c/<category>, /page/<page>, /track, /account…).
   // Column 1 (logo, description, address, phone, email, social icons) comes from Admin → Settings.
@@ -54,6 +57,4 @@ window.ZK_SITE = {
     button: 'Subscribe',
   },
 
-  // Floating WhatsApp button (bottom corner) – for questions; orders are placed through the website checkout
-  floatingWhatsappMessage: 'Hi Zeekaboo! I have a question.',
 };

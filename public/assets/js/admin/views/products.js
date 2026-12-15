@@ -9,7 +9,7 @@
   async function products() {
     const q = qsHash(); const page = +(q.get('page') || 1);
     const [d, cats] = await Promise.all([api('/products?' + q.toString()), loadCats()]);
-    main().innerHTML = top('Products', '<a class="btn pink" href="#/products/new">+ Add product</a>') + `<div class="card">
+    main().innerHTML = top('Products', '<a class="btn ghost" href="#/products/import">Import many (CSV + photos)</a><a class="btn pink" href="#/products/new">+ Add product</a>') + `<div class="card">
       <form class="filters" id="pf"><input name="q" placeholder="Search name or SKU" value="${esc(q.get('q'))}">
         <select name="cat"><option value="">All categories</option>${opts(cats.map((c) => [c.id, c.name]), q.get('cat'))}</select>
         <select name="status"><option value="">Shown & hidden</option>${opts([['active', 'Shown in store'], ['hidden', 'Hidden']], q.get('status'))}</select>
@@ -116,5 +116,103 @@
     });
   }
 
-  Object.assign(K.views, { products, productForm });
+  // ---------- Import many products (CSV) and their photos (named by SKU) ----------
+  // CSV columns (first row = names; only sku, name, price and stock are needed for new products):
+  //   sku, name, category, price, was_price, stock, ages, description, badge, top_pick, show
+  const COLS = ['sku', 'name', 'category', 'price', 'was_price', 'stock', 'ages', 'description', 'badge', 'top_pick', 'show'];
+  // Reads CSV text (commas or semicolons, "quoted, values" and line breaks inside quotes) into rows of cells
+  function parseCSV(text) {
+    text = text.replace(/^﻿/, '');
+    const first = text.split(/\r?\n/)[0] || '';
+    const sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : (first.includes('\t') && !first.includes(',') ? '\t' : ',');
+    const rows = []; let row = []; let cell = ''; let q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; continue; }
+      if (ch === '"') q = true;
+      else if (ch === sep) { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter((r) => r.some((c) => c.trim() !== ''));
+  }
+  const keyOf = (h) => { const k = String(h).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); return ({ product: 'name', product_name: 'name', title: 'name', was: 'was_price', compare_at: 'was_price', old_price: 'was_price', quantity: 'stock', qty: 'stock', age: 'ages', featured: 'top_pick', active: 'show', visible: 'show' })[k] || k; };
+  // split into batches of at most 100 rows and ~200 KB, so each request stays small
+  function batches(rows) {
+    const out = []; let cur = []; let size = 0;
+    for (const r of rows) { const n = JSON.stringify(r).length; if (cur.length && (cur.length >= 100 || size + n > 200000)) { out.push(cur); cur = []; size = 0; } cur.push(r); size += n; }
+    if (cur.length) out.push(cur);
+    return out;
+  }
+
+  async function productImport() {
+    const cats = await loadCats();
+    main().innerHTML = top('Import products', '<a class="btn ghost" href="#/products">← Products</a>') + `<div class="grid2">
+      <div class="card"><h2 style="margin-bottom:6px">1. Product list (CSV)</h2>
+        <p class="hint" style="margin:0 0 10px">Make your list in Excel or Google Sheets and save it as <b>CSV</b>. The first row holds the column names:<br>
+        <code>${COLS.join(', ')}</code><br>
+        New products need at least <b>sku, name, price</b> and <b>stock</b>. A row with an SKU that already exists <b>updates</b> that product (empty cells keep the current value). Nothing is ever deleted.<br>
+        <b>category</b>: ${cats.map((c) => esc(c.name)).join(' · ') || 'add categories first'} · <b>ages</b>: 0-2, 3-5, 6-8, 9+ (several with commas) · <b>badge</b>: New, Sale, Best seller, Gift idea or empty · <b>top_pick</b> / <b>show</b>: yes or no · <b>was_price</b>: only if the toy really had a higher price before.</p>
+        <p style="margin:0 0 12px"><button class="btn ghost sm" type="button" id="tplBtn">Download an empty template</button></p>
+        <div class="f"><label for="csvFile">CSV file</label><input id="csvFile" type="file" accept=".csv,text/csv,.txt"></div>
+        <div id="csvOut"></div></div>
+      <div class="card"><h2 style="margin-bottom:6px">2. Photos (named by SKU)</h2>
+        <p class="hint" style="margin:0 0 10px">Import the product list first. Then name each photo after the product's SKU: <code>ZK-101.jpg</code> is the main photo, <code>ZK-101-2.jpg</code>, <code>ZK-101-3.jpg</code> … the next ones (3–5 photos per product look best; up to 12). JPG, PNG or WebP, square photos on a plain background work best. You can select hundreds of photos at once – they are uploaded a few at a time.</p>
+        <div class="f"><label for="imgFiles">Photos</label><input id="imgFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>
+        <div id="imgOut"></div></div></div>`;
+
+    $('#tplBtn').addEventListener('click', () => {
+      const blob = new Blob(['﻿' + COLS.join(',') + '\n'], { type: 'text/csv' });
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'zeekaboo-products-template.csv' });
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+
+    let rows = [];
+    const table = (res) => `<div class="tbl" style="max-height:320px;overflow:auto;margin-top:10px"><table><thead><tr><th>Row</th><th>SKU</th><th>Result</th></tr></thead><tbody>${res.map((r) => `<tr><td>${r.line}</td><td>${esc(r.sku || '')}</td><td>${r.action === 'error' ? `<span class="pill cancelled">Problem</span> ${esc(r.message)}` : `<span class="pill ${r.action.startsWith('create') ? 'delivered' : 'confirmed'}">${{ create: 'Will be added', update: 'Will be updated', created: 'Added', updated: 'Updated' }[r.action]}</span> ${esc(r.name || '')}`}</td></tr>`).join('')}</tbody></table></div>`;
+    async function send(dryRun) {
+      const out = $('#csvOut'); const all = []; const parts = batches(rows);
+      for (const [i, b] of parts.entries()) {
+        out.innerHTML = `<p class="muted">${dryRun ? 'Checking' : 'Saving'}… ${i * 100} of ${rows.length}</p>`;
+        try { all.push(...(await api('/products/import', { method: 'POST', body: { rows: b, dryRun } })).results); } catch (err) { out.innerHTML = `<div class="msg err">${esc(err.message)}</div>` + table(all); return; }
+      }
+      const bad = all.filter((r) => r.action === 'error').length; const good = all.length - bad;
+      if (dryRun) {
+        out.innerHTML = `<div class="msg ${bad ? 'warn' : 'ok'}" style="margin-top:10px">${good} ${good === 1 ? 'row is' : 'rows are'} ready${bad ? `, ${bad} with problems (fix them in your file and choose it again, or import only the good rows)` : ''}.</div>
+          ${good ? `<button class="btn pink" type="button" id="doImport" style="margin-top:10px">Import ${good} ${good === 1 ? 'product' : 'products'}</button>` : ''}` + table(all);
+        const d = $('#doImport'); if (d) d.addEventListener('click', () => { const okLines = new Set(all.filter((r) => r.action !== 'error').map((r) => r.line)); rows = rows.filter((r) => okLines.has(r._line)); send(false); });
+      } else {
+        out.innerHTML = `<div class="msg ok" style="margin-top:10px">Done: ${all.filter((r) => r.action === 'created').length} added, ${all.filter((r) => r.action === 'updated').length} updated${bad ? `, ${bad} skipped` : ''}. Now upload the photos on the right.</div>` + table(all);
+        toast('Products imported');
+      }
+    }
+    $('#csvFile').addEventListener('change', async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      if (f.size > 5 * 1024 * 1024) { $('#csvOut').innerHTML = '<div class="msg err">The file is larger than 5 MB.</div>'; return; }
+      const grid = parseCSV(await f.text());
+      if (grid.length < 2) { $('#csvOut').innerHTML = '<div class="msg err">The file needs a first row with column names and at least one product row.</div>'; return; }
+      const heads = grid[0].map(keyOf);
+      if (!heads.includes('sku')) { $('#csvOut').innerHTML = `<div class="msg err">No "sku" column found. The first row must hold the column names: ${COLS.join(', ')}.</div>`; return; }
+      rows = grid.slice(1).map((r, i) => { const o = { _line: i + 2 }; heads.forEach((h, j) => { if (COLS.includes(h)) o[h] = (r[j] || '').trim(); }); return o; });
+      if (rows.length > 5000) { $('#csvOut').innerHTML = '<div class="msg err">Up to 5,000 products per file, please split the file.</div>'; return; }
+      send(true);
+    });
+
+    $('#imgFiles').addEventListener('change', async (e) => {
+      const files = [...e.target.files]; if (!files.length) return;
+      const out = $('#imgOut'); const res = []; const input = e.target; input.disabled = true;
+      // main photos (no -2, -3 … number) first, so each product's first photo is its main one
+      files.sort((a, b) => (/[-_ ]\d{1,2}\.[a-z0-9]+$/i.test(a.name) ? 1 : 0) - (/[-_ ]\d{1,2}\.[a-z0-9]+$/i.test(b.name) ? 1 : 0) || a.name.localeCompare(b.name, undefined, { numeric: true }));
+      for (let i = 0; i < files.length; i += 4) {
+        out.innerHTML = `<p class="muted">Uploading… ${i} of ${files.length} photos</p><div class="bar"><span style="width:${Math.round(i / files.length * 100)}%"></span></div>`;
+        const fd = new FormData(); files.slice(i, i + 4).forEach((f) => fd.append('images', f));
+        try { res.push(...(await api('/products/images-by-sku', { method: 'POST', body: fd })).results); } catch (err) { files.slice(i, i + 4).forEach((f) => res.push({ file: f.name, ok: false, message: err.message })); if (/too many/i.test(err.message)) break; }
+      }
+      const bad = res.filter((r) => !r.ok);
+      out.innerHTML = `<div class="msg ${bad.length ? 'warn' : 'ok'}" style="margin-top:10px">${res.length - bad.length} of ${files.length} photos added to products.${bad.length ? ' Not added:' : ''}</div>${bad.length ? `<ul class="muted" style="max-height:240px;overflow:auto">${bad.map((r) => `<li>${esc(r.file)} – ${esc(r.message)}</li>`).join('')}</ul>` : ''}`;
+      input.disabled = false; input.value = '';
+    });
+  }
+
+  Object.assign(K.views, { products, productForm, productImport, parseCSV });
 })(window.ZKA);

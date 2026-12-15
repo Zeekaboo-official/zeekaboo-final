@@ -13,6 +13,10 @@
       <div class="row"><div class="f"><label>Customer name *</label><input name="name" maxlength="80" required value="${esc(r.name || '')}" placeholder="e.g. Sana A."></div>
         <div class="f"><label>City (optional)</label><input name="place" maxlength="80" value="${esc(r.place || '')}" placeholder="Karachi"></div>
         <div class="f" style="max-width:150px"><label>Stars (optional)</label><select name="rating"><option value="">No rating</option>${[5, 4, 3, 2, 1].map((n) => `<option value="${n}"${r.rating === n ? ' selected' : ''}>${n} star${n > 1 ? 's' : ''}</option>`).join('')}</select></div></div>
+      ${d.details === false ? '' : `<div class="row"><div class="f"><label>Title (optional)</label><input name="title" maxlength="100" value="${esc(r.title || '')}" placeholder="e.g. My son loves it"></div>
+        <div class="f" style="max-width:170px"><label>Date written</label><input name="review_date" type="date" value="${esc(r.review_day || '')}"></div></div>
+      <div class="row"><div class="f"><label>Product (SKU or web name, optional)</label><input name="product" maxlength="120" value="${esc(r.product_sku || r.product_slug || '')}" placeholder="ZK-101">${r.product_name ? `<span class="hint">${esc(r.product_name)}</span>` : ''}</div>
+        <div class="f"><label>Order number (optional)</label><input name="order_number" maxlength="40" value="${esc(r.order_number || '')}" placeholder="ZK-…"><span class="hint">${r.id ? (r.verified ? '✓ Order found – shown as "Verified purchase"' : 'No matching order – not marked as verified') : 'Shown as "Verified purchase" only if this order exists in your shop'}</span></div></div>`}
       <div class="f"><label>Review *</label><textarea name="text" maxlength="600" rows="3" required>${esc(r.text || '')}</textarea></div>
       <div class="row"><div class="f"><label>Where it came from (only you see this)</label><input name="source" maxlength="80" value="${esc(r.source || '')}" placeholder="WhatsApp message, Google review…"></div>
         <div class="f" style="max-width:110px"><label>Order</label><input name="position" type="number" value="${r.position || 0}"></div></div>
@@ -20,12 +24,14 @@
         <button class="btn" type="submit">${r.id ? 'Save' : 'Add review'}</button>${r.id ? `<button class="btn danger" type="button" data-rdel="${r.id}">Delete</button>` : ''}</div></form>`;
     main().innerHTML = top('Customers') + tabs('reviews') + `<div class="card">
       ${d.ready ? '' : '<div class="msg warn" style="margin-bottom:10px">The reviews table is not in the database yet. Run database/migrations/005_reviews.sql once in the Neon SQL Editor (see docs/UPDATE_DEC15_PART3_REPORT.md).</div>'}
+      ${d.ready && d.details === false ? '<div class="msg warn" style="margin-bottom:10px">To add a title, product, date and "Verified purchase" to reviews, run database/migrations/007_review_details.sql once in the Neon SQL Editor (see docs/UPDATE_DEC15_PART4_REPORT.md).</div>' : ''}
       <div class="msg warn" style="margin-bottom:12px">Only add reviews that customers really sent you, with their permission to show their name. The home page section stays hidden until at least one review is shown.</div>
       <h2 style="margin:0 0 8px">Add a review</h2>${form()}
       <h2 style="margin:18px 0 8px">Reviews (${d.items.length})</h2>${d.items.map(form).join('') || '<p class="muted">No reviews yet.</p>'}</div>`;
     main().onsubmit = async (e) => {
       const f = e.target.closest('.rvf'); if (!f) return; e.preventDefault();
       const body = { name: f.name.value, place: f.place.value, rating: f.rating.value, text: f.text.value, source: f.source.value, position: f.position.value, published: f.published.checked };
+      if (f.title) Object.assign(body, { title: f.title.value, review_date: f.review_date.value, product: f.product.value, order_number: f.order_number.value });
       try { if (f.dataset.id) await api('/reviews/' + f.dataset.id, { method: 'PUT', body }); else await api('/reviews', { method: 'POST', body }); toast('Saved'); K.route(); } catch (err) { fail(err); }
     };
     main().onclick = async (e) => {

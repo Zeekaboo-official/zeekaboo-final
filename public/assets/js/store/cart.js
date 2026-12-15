@@ -49,7 +49,7 @@
       <div class="row tot"><span>Subtotal</span><span>${rs(sub)}</span></div>
       <p style="margin:0;font-size:14px;color:var(--soft)">Delivery and discounts are worked out at checkout.</p>
       <a class="btn pink" href="/checkout">Checkout</a>
-      <a class="btn ghost" href="/shop">Continue shopping</a>` : '';
+      <button class="linkbtn cont" type="button" data-close>Continue shopping</button>` : '';
   }
   let lastFocus = null;
   function openCart() { lastFocus = document.activeElement; drawCart(); $('#drawer').classList.add('on'); $('#drawer').removeAttribute('inert'); $('#drawer').setAttribute('aria-hidden', 'false'); $('#scrim').classList.add('on'); $('#drawer .x').focus(); }
@@ -59,5 +59,25 @@
   // Keep carts in step between browser tabs
   window.addEventListener('storage', (e) => { if (e.key === CART_KEY) { try { Z.state.cart = JSON.parse(e.newValue) || { items: {}, info: {} }; } catch (err) { /* ignore */ } drawCart(); } });
 
-  Object.assign(Z, { saveCart, remember, cartLines, cartCount, cartSubtotal, addToCart, setQty, clearCart, drawCart, openCart, closeCart, bump });
+  // ---- Card / online payments: the cart is kept until the payment is really confirmed ----
+  // When an order is paid online the customer is sent to PayFast. The cart is NOT emptied then: if the payment fails or
+  // is cancelled, the toys are still in the cart. The order is remembered here ("pending") and the cart is emptied only
+  // once the shop's server says the order is paid (order page, or the check below on the next page view).
+  const PENDING_KEY = 'zk-pending';
+  const getPending = () => { try { const p = JSON.parse(localStorage.getItem(PENDING_KEY)); return p && Date.now() - p.at < 3 * 86400000 ? p : null; } catch (e) { return null; } };
+  const setPending = (p) => { try { if (p) localStorage.setItem(PENDING_KEY, JSON.stringify({ ...p, at: Date.now() })); else localStorage.removeItem(PENDING_KEY); } catch (e) { /* private mode */ } };
+  const cartSig = () => JSON.stringify(Object.entries(Z.state.cart.items).sort());
+  // order finished (paid online, or placed with cash on delivery / bank transfer): empty the cart once
+  function orderDone(number) { const p = getPending(); if (p && p.number === number) { if (p.sig === cartSig()) clearCart(); setPending(null); drawCart(); } }
+  async function checkPending() {
+    const p = getPending(); if (!p) { try { localStorage.removeItem(PENDING_KEY); } catch (e) { /* ignore */ } return; }
+    try {
+      const t = new URL(p.next, location.origin).searchParams.get('t') || '';
+      const r = await Z.api(`/orders/${encodeURIComponent(p.number)}?t=${encodeURIComponent(t)}`);
+      if (r.order.payment_status === 'paid') orderDone(p.number);
+      else if (r.order.status === 'cancelled') setPending(null);
+    } catch (e) { /* offline: try again on the next page */ }
+  }
+
+  Object.assign(Z, { saveCart, remember, cartLines, cartCount, cartSubtotal, addToCart, setQty, clearCart, drawCart, openCart, closeCart, bump, getPending, setPending, cartSig, orderDone, checkPending });
 })(window.ZKS);

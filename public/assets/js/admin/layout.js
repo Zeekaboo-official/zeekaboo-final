@@ -42,7 +42,7 @@
     window.scrollTo(0, 0);
     try {
       if (sec === 'orders') await (id ? K.views.orderDetail(id) : K.views.orders());
-      else if (sec === 'products') await (id ? K.views.productForm(id === 'new' ? null : id) : K.views.products());
+      else if (sec === 'products') await (id === 'import' ? K.views.productImport() : id ? K.views.productForm(id === 'new' ? null : id) : K.views.products());
       else if (sec === 'categories') await K.views.categories(id);
       else if (sec === 'coupons') await K.views.coupons(id);
       else if (sec === 'pages') await K.views.pages(id ? decodeURIComponent(id) : null);
