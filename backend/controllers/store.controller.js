@@ -74,7 +74,7 @@ exports.clearBootCache = () => { bootCache = null; bootAt = 0; homeCache = null;
 let homeCache = null; let homeAt = 0; let homeBusy = null;
 async function homeData() {
   const AGES = ['0-2', '3-5', '6-8', '9+'];
-  const [featured, offers, fresh, best, cats, newOnes, trending, recent, ...byAge] = await Promise.all([
+  const [featured, offers, fresh, best, cats, newOnes, trending, recent, all, ...byAge] = await Promise.all([
     catalog.listProducts({ type: 'featured', sort: 'featured', limit: 8 }),
     catalog.listProducts({ type: 'sale', stock: 'in', sort: 'featured', limit: 12 }),
     catalog.listProducts({ sort: 'new', limit: 24 }),
@@ -83,13 +83,14 @@ async function homeData() {
     catalog.listProducts({ type: 'new', limit: 1 }),
     catalog.listProducts({ type: 'trending', sort: 'trending', limit: 8 }),
     catalog.listProducts({ sort: 'new', limit: 8 }),
+    catalog.listProducts({ sort: 'featured', limit: 8 }),
     ...AGES.map((a) => catalog.listProducts({ age: a, sort: 'featured', limit: 8 })),
   ]);
   const byCat = await Promise.all(cats.filter((c) => Number(c.product_count) >= 1).map((c) => catalog.listProducts({ cat: c.slug, sort: 'featured', limit: 8 }).then((r) => [c.slug, r.items])));
   const off = offers.items.map((p) => Math.round((1 - p.price / p.compare_at) * 100));
   return {
     featured: featured.items, offers: offers.items, fresh: fresh.items, best: best.items,
-    trending: trending.items, recent: recent.items,
+    trending: trending.items, recent: recent.items, all: all.items, allCount: all.total,
     ages: Object.fromEntries(AGES.map((a, i) => [a, byAge[i].items])),
     categories: Object.fromEntries(byCat),
     promo: { saleCount: offers.total, maxOff: off.length ? Math.max(...off) : 0, newCount: newOnes.total },
