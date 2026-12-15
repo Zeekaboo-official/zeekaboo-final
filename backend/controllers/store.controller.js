@@ -5,6 +5,7 @@ const { listBanners } = require('../services/banners');
 const catalog = require('../services/catalog');
 const orders = require('../services/orders');
 const notify = require('../services/notifications');
+const newsletter = require('../services/newsletter');
 const { processProof } = require('../services/storage');
 const { str, normalizePhone, safeEqual } = require('../utils/helpers');
 const { HttpError } = require('../utils/errors');
@@ -12,18 +13,25 @@ const { HttpError } = require('../utils/errors');
 // Everything the store pages need to start (same shape the front end used in the demo)
 async function bootData() {
   const s = await getSettings();
-  const [cats, slides] = await Promise.all([catalog.listCategories(), listBanners()]);
+  const [cats, slides, ages, sales] = await Promise.all([catalog.listCategories(), listBanners(), catalog.categoryAges(), catalog.hasSales()]);
+  const AGE_ORDER = ['0-2', '3-5', '6-8', '9+'];
   return {
     settings: {
       storeName: s.storeName, tagline: s.tagline, whatsapp: s.whatsapp, phone: s.phone, email: s.email,
       address: s.address, mapsQuery: s.mapsQuery, hours: s.hours, announcements: s.announcements, social: s.social,
       delivery: s.delivery, cities: s.cities, slides, lowStockAlert: s.lowStockAlert, seo: s.seo,
+      // Home page numbers section: only sent when the owner has switched it on in Admin → Settings
+      stats: s.stats && s.stats.enabled ? { title: s.stats.title, items: s.stats.items.filter((x) => x.value) } : null,
     },
     paymentMethods: orders.paymentMethods(s),
+    // Every payment choice switched on in the admin panel, with whether it can be used yet (PayFast keys / bank details present)
+    paymentOptions: orders.paymentOptions(s),
+    hasSales: sales,
     // Shown at checkout when "Bank transfer" is chosen (the same details appear on the order page)
     bankAccounts: orders.paymentMethods(s).includes('bank') ? s.bankAccounts : '',
     provinces: orders.PROVINCES,
-    categories: cats.map((c) => ({ slug: c.slug, name: c.name, description: c.description, art: c.art, color: c.color, extra: c.extra_art, image: c.image, count: c.product_count })),
+    categories: cats.map((c) => ({ slug: c.slug, name: c.name, description: c.description, art: c.art, color: c.color, extra: c.extra_art, image: c.image, count: c.product_count,
+      ages: AGE_ORDER.filter((a) => (ages.get(c.id) || new Set()).has(a)) })),
   };
 }
 
@@ -99,6 +107,13 @@ exports.track = async (req, res) => {
   const o = (await query('SELECT number, access_token FROM orders WHERE number=$1 AND phone=$2', [number, phone])).rows[0];
   if (!o) throw new HttpError('We could not find an order with these details.', 404);
   res.json({ number: o.number, token: o.access_token });
+};
+
+// Footer newsletter form. Saving the same email twice is not an error: the customer is told they are already on the list.
+exports.subscribe = async (req, res) => {
+  if (req.body && req.body.website) return res.json({ ok: true, already: false }); // hidden field filled in = a spam bot; ignore quietly
+  const r = await newsletter.subscribe(req.body && req.body.email, 'footer');
+  res.status(r.already ? 200 : 201).json({ ok: true, already: r.already });
 };
 
 exports.bootData = bootData;

@@ -34,6 +34,7 @@ module.exports = {
   orders: limiter(20, 15),
   quote: limiter(300, 15),
   track: limiter(30, 15),
+  newsletter: limiter(10, 60, 'Too many sign-ups from this connection. Please try again later.'),
   uploads: limiter(30, 15),
   api: limiter(1500, 15),
 };

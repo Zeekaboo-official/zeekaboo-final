@@ -31,6 +31,24 @@ function paymentMethods(settings) {
   return out;
 }
 
+// What the customer sees at checkout. Debit card, credit card and "PayFast" (wallets / bank account) all go to PayFast's
+// own secure page: the card number is typed there, never on this website. Each option says whether it can be used right
+// now, so the checkout can show it (and explain why it is not available yet) instead of hiding it.
+const PAYMENT_OPTIONS = [
+  { id: 'cod', method: 'cod', label: 'Cash on Delivery' },
+  { id: 'debit_card', method: 'payfast', label: 'Debit card' },
+  { id: 'credit_card', method: 'payfast', label: 'Credit card' },
+  { id: 'bank', method: 'bank', label: 'Bank transfer' },
+  { id: 'payfast', method: 'payfast', label: 'PayFast (JazzCash, Easypaisa, bank account)' },
+];
+function paymentOptions(settings) {
+  const ready = paymentMethods(settings);
+  const p = settings.payments || {};
+  // Options switched off in Admin → Settings are not shown at all; options switched on but not set up yet are shown as unavailable
+  return PAYMENT_OPTIONS.filter((o) => p[o.method]).map((o) => ({ id: o.id, method: o.method, available: ready.includes(o.method) }));
+}
+const optionLabel = (id) => (PAYMENT_OPTIONS.find((o) => o.id === id) || {}).label || '';
+
 // Provinces and territories of Pakistan (checkout address)
 const PROVINCES = ['Sindh', 'Punjab', 'Khyber Pakhtunkhwa', 'Balochistan', 'Islamabad Capital Territory', 'Gilgit-Baltistan', 'Azad Jammu & Kashmir'];
 
@@ -126,7 +144,9 @@ async function createOrder(input, { customerId = null } = {}) {
     ? str([house, street, area].filter(Boolean).join(', ') + `, ${province}${postal ? ' ' + postal : ''}`, 400)
     : str(c.address, 300);
   const notes = str(c.notes, 300);
-  const method = str(input.payment_method, 20);
+  // payment_option (debit_card, credit_card, payfast…) is the choice the customer clicked; payment_method is how it is paid
+  const option = PAYMENT_OPTIONS.find((o) => o.id === str(input.payment_option, 20));
+  const method = option ? option.method : str(input.payment_method, 20);
   const key = str(input.idempotency_key, 64).replace(/[^\w-]/g, '') || null;
 
   if (structured) {
@@ -189,7 +209,7 @@ async function createOrder(input, { customerId = null } = {}) {
       }
       if (coupon) await client.query('UPDATE coupons SET used = used + 1 WHERE id=$1', [coupon.id]);
       await client.query('INSERT INTO payments(order_id, provider, amount, status) VALUES ($1,$2,$3,$4)', [orderId, method, total, 'pending']);
-      await addEvent(client, orderId, `Order placed (${methodLabel(method)})`);
+      await addEvent(client, orderId, `Order placed (${option && ['debit_card', 'credit_card'].includes(option.id) ? optionLabel(option.id) + ' via PayFast' : methodLabel(method)})`);
       await addHistory(client, orderId, 'status', '', 'pending', { by: customerId ? 'customer' : 'system', note: customerId ? 'Placed by registered customer' : 'Placed as guest' });
       return orderId;
     });
@@ -352,7 +372,7 @@ async function getOrderPublic(number, accessToken) {
 
 module.exports = {
   PROVINCES,
-  STATUSES, PAYMENT_STATUSES, STATUS_LABEL, PAYMENT_LABEL, methodLabel, paymentMethods, deliveryFee, evaluateCoupon,
+  STATUSES, PAYMENT_STATUSES, STATUS_LABEL, PAYMENT_LABEL, methodLabel, paymentMethods, paymentOptions, PAYMENT_OPTIONS, deliveryFee, evaluateCoupon,
   quote, createOrder, updateOrder, restoreStock, takeStockAgain, markPaidByGateway, markFailedByGateway, addTransferProof,
   cancelStaleOnlineOrders, getOrderPublic, publicOrder, addEvent, addHistory, orderWithItems,
 };

@@ -34,7 +34,7 @@ exports.save = async (req, res) => {
     phone: str(b.phone ?? cur.phone, 30), email,
     address: str(b.address ?? cur.address, 200), mapsQuery: str(b.mapsQuery ?? cur.mapsQuery, 200), hours: str(b.hours ?? cur.hours, 120),
     announcements: b.announcements !== undefined ? textList(b.announcements, 120).slice(0, 10) : cur.announcements,
-    social: { instagram: url(b.social?.instagram ?? cur.social.instagram), facebook: url(b.social?.facebook ?? cur.social.facebook), tiktok: url(b.social?.tiktok ?? cur.social.tiktok) },
+    social: { instagram: url(b.social?.instagram ?? cur.social.instagram), facebook: url(b.social?.facebook ?? cur.social.facebook), tiktok: url(b.social?.tiktok ?? cur.social.tiktok), youtube: url(b.social?.youtube ?? cur.social.youtube) },
     delivery: {
       karachiFee: Math.max(0, int(b.delivery?.karachiFee ?? cur.delivery.karachiFee)),
       otherFee: Math.max(0, int(b.delivery?.otherFee ?? cur.delivery.otherFee)),
@@ -47,7 +47,13 @@ exports.save = async (req, res) => {
     bankAccounts: str(b.bankAccounts ?? cur.bankAccounts, 2000),
     seo: { title: str(b.seo?.title ?? cur.seo.title, 70), description: str(b.seo?.description ?? cur.seo.description, 170) },
     lowStockAlert: Math.max(0, int(b.lowStockAlert ?? cur.lowStockAlert)),
+    stats: b.stats ? {
+      enabled: Boolean(b.stats.enabled),
+      title: str(b.stats.title, 60),
+      items: (Array.isArray(b.stats.items) ? b.stats.items : []).slice(0, 2).map((x) => ({ value: str(x && x.value, 12), label: str(x && x.label, 40), text: str(x && x.text, 120) })),
+    } : cur.stats,
   };
+  if (next.stats.enabled && !next.stats.items.some((x) => x.value)) throw new HttpError('Enter at least one number for the numbers section, or switch it off.');
   const saved = await saveSettings(next);
   const slides = Array.isArray(b.slides) ? await banners.replaceBanners(b.slides) : await banners.listBanners({ all: true });
   res.json({ settings: { ...saved, slides } });

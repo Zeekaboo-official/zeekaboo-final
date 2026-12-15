@@ -2,6 +2,7 @@
 const { query } = require('../../db');
 const { str, int } = require('../../utils/helpers');
 const { HttpError } = require('../../utils/errors');
+const newsletter = require('../../services/newsletter');
 
 exports.list = async (req, res) => {
   const params = []; const where = [];
@@ -40,4 +41,23 @@ exports.setStatus = async (req, res) => {
   const r = await query('UPDATE customers SET status=$2, updated_at=NOW() WHERE id=$1', [int(req.params.id), status]);
   if (!r.rowCount) throw new HttpError('Customer not found', 404);
   res.json({ ok: true, status });
+};
+
+// Newsletter subscribers (footer "Stay in the Loop!" form)
+exports.subscribers = async (req, res) => {
+  res.json(await newsletter.list({ q: req.query.q, page: Math.max(1, int(req.query.page, 1)) }));
+};
+
+exports.subscribersCsv = async (req, res) => {
+  const rows = await newsletter.all();
+  const cell = (v) => { const t = String(v ?? ''); return /^[=+\-@]/.test(t) ? `"'${t.replace(/"/g, '""')}"` : `"${t.replace(/"/g, '""')}"`; };
+  const csv = ['email,source,subscribed_at', ...rows.map((r) => [r.email, r.source, new Date(r.created_at).toISOString()].map(cell).join(','))].join('\r\n');
+  res.set('Content-Type', 'text/csv; charset=utf-8');
+  res.set('Content-Disposition', 'attachment; filename="zeekaboo-newsletter-subscribers.csv"');
+  res.send('\ufeff' + csv);
+};
+
+exports.removeSubscriber = async (req, res) => {
+  if (!await newsletter.remove(int(req.params.id))) throw new HttpError('Subscriber not found', 404);
+  res.json({ ok: true });
 };

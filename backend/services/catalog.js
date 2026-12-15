@@ -24,16 +24,41 @@ function shape(p) {
   };
 }
 
-const SORTS = { featured: 'p.featured DESC, p.id DESC', new: 'p.created_at DESC, p.id DESC', low: 'p.price ASC, p.id DESC', high: 'p.price DESC, p.id DESC', name: 'p.name ASC' };
+// Units sold of a product (orders that were not cancelled) – used for "Best selling" sort and the "Best sellers" filter
+const SOLD = `(SELECT COALESCE(SUM(oi.qty), 0) FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE oi.product_id = p.id AND o.status <> 'cancelled')`;
+// "New arrivals": marked New in the admin panel, or added in the last 30 days
+const IS_NEW = `(LOWER(p.badge) = 'new' OR p.created_at > NOW() - INTERVAL '30 days')`;
+const SORTS = {
+  featured: 'p.featured DESC, p.id DESC', new: 'p.created_at DESC, p.id DESC', low: 'p.price ASC, p.id DESC', high: 'p.price DESC, p.id DESC',
+  name: 'p.name ASC', best: `${SOLD} DESC, p.featured DESC, p.id DESC`,
+};
+const list = (v, max, n = 20) => String(v || '').split(',').map((x) => str(x, max)).filter(Boolean).slice(0, n);
 
+// Filters (all optional, combine with AND; values inside one filter combine with OR):
+//   cat=slug[,slug]  age=0-2[,3-5]  min= max= (Rs)  stock=in|out  type=new,featured,sale,best  q=search
+//   sale=1 and featured=1 still work (older links)
 async function listProducts(q = {}) {
   const where = ['p.active = TRUE'];
   const params = [];
   const add = (sql, v) => { params.push(v); where.push(sql.replace('?', `$${params.length}`)); };
-  if (q.cat) add('c.slug = ?', str(q.cat, 80));
-  if (q.age) add('p.ages LIKE ?', `%"${str(q.age, 10).replace(/[%_\\"]/g, '')}"%`);
-  if (q.sale === '1' || q.sale === true) where.push('p.compare_at IS NOT NULL AND p.compare_at > p.price');
-  if (q.featured === '1') where.push('p.featured = TRUE');
+  const cats = list(q.cat, 80);
+  if (cats.length) add('c.slug = ANY(?)', cats);
+  const ages = list(q.age, 10).map((a) => a.replace(/[%_\\"]/g, ''));
+  if (ages.length) {
+    const parts = ages.map((a) => { params.push(`%"${a}"%`); return `p.ages LIKE $${params.length}`; });
+    where.push(`(${parts.join(' OR ')})`);
+  }
+  const min = int(q.min, 0); const max = int(q.max, 0);
+  if (min > 0) add('p.price >= ?', min);
+  if (max > 0) add('p.price <= ?', max);
+  if (q.stock === 'in') where.push('p.stock > 0');
+  if (q.stock === 'out') where.push('p.stock <= 0');
+  const types = new Set(list(q.type, 10));
+  if (q.sale === '1' || q.sale === true) types.add('sale');
+  if (q.featured === '1') types.add('featured');
+  const TYPE_SQL = { new: IS_NEW, featured: 'p.featured = TRUE', sale: '(p.compare_at IS NOT NULL AND p.compare_at > p.price)', best: `${SOLD} > 0` };
+  const typeSql = [...types].map((t) => TYPE_SQL[t]).filter(Boolean);
+  if (typeSql.length) where.push(`(${typeSql.join(' OR ')})`);
   if (q.ids) {
     const ids = String(q.ids).split(',').map((x) => int(x)).filter((x) => x > 0).slice(0, 60);
     if (ids.length) add('p.id = ANY(?)', ids); else where.push('1 = 0');
@@ -66,4 +91,21 @@ async function listCategories({ all = false } = {}) {
   return r.rows.map((c) => ({ ...c, extra_art: json(c.extra_art, []) }));
 }
 
-module.exports = { listProducts, getProduct, listCategories, shape, withImages, PRODUCT_COLS };
+// Age groups that have at least one active product, per category (shown under each category in the header menu)
+async function categoryAges() {
+  const r = await query('SELECT category_id, ages FROM products WHERE active = TRUE AND category_id IS NOT NULL');
+  const by = new Map();
+  for (const row of r.rows) {
+    if (!by.has(row.category_id)) by.set(row.category_id, new Set());
+    json(row.ages, []).forEach((a) => by.get(row.category_id).add(a));
+  }
+  return by;
+}
+
+// True once at least one product has been sold (not cancelled) – "Best selling" is only offered when there is real sales data
+async function hasSales() {
+  const r = await query("SELECT 1 FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE o.status <> 'cancelled' AND oi.product_id IS NOT NULL LIMIT 1");
+  return r.rows.length > 0;
+}
+
+module.exports = { categoryAges, hasSales, listProducts, getProduct, listCategories, shape, withImages, PRODUCT_COLS };

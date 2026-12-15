@@ -16,4 +16,5 @@ r.post('/orders', limit.orders, h(c.placeOrder));
 r.get('/orders/:number', h(c.order));
 r.post('/orders/:number/proof', limit.uploads, upload.images(1).single('image'), h(c.transferProof));
 r.get('/track', limit.track, h(c.track));
+r.post('/newsletter', limit.newsletter, h(c.subscribe));
 module.exports = r;

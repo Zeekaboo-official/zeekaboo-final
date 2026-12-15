@@ -11,13 +11,22 @@ const DEFAULTS = {
   mapsQuery: 'KDA Market Gulshan-e-Iqbal Karachi',
   hours: '',
   announcements: [],
-  social: { instagram: '', facebook: '', tiktok: '' },
+  social: { instagram: '', facebook: '', tiktok: '', youtube: '' }, // full https:// links; empty = icon not shown
   delivery: { karachiFee: 200, otherFee: 300, freeOver: 5000, karachiDays: '1–2 days', otherDays: '3–5 working days' },
   cities: ['Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Multan', 'Hyderabad', 'Peshawar', 'Quetta', 'Sialkot', 'Gujranwala', 'Other'],
   payments: { cod: true, bank: true, payfast: true },
   bankAccounts: '',        // shown to customers who choose bank / wallet transfer
   seo: { title: 'Zeekaboo | Toys, games and gifts in Pakistan', description: '' },
   lowStockAlert: 3,
+  // Home page numbers section (Admin → Settings → "Numbers section"). Off until the owner confirms real figures.
+  stats: {
+    enabled: false,
+    title: 'Zeekaboo in numbers',
+    items: [
+      { value: '2,500+', label: 'Happy Orders', text: 'Toys and gifts delivered to families across Pakistan.' },
+      { value: '500+', label: 'Toys & Products', text: 'From baby toys to games, puzzles and ride-ons.' },
+    ],
+  },
 };
 
 let cache = null;

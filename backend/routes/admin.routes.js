@@ -56,6 +56,9 @@ r.get('/orders/:id/proof/:proofId', h(orders.proof));
 r.put('/orders/:id', h(orders.update));
 
 r.get('/customers', h(customers.list));
+r.get('/subscribers', h(customers.subscribers));
+r.get('/subscribers.csv', h(customers.subscribersCsv));
+r.delete('/subscribers/:id', h(customers.removeSubscriber));
 r.get('/customers/:id', h(customers.get));
 r.patch('/customers/:id', h(customers.setStatus));
 
