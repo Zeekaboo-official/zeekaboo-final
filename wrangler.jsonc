@@ -6,6 +6,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "zeekaboo-final",
   "main": "worker/index.js",
+  // Before every deployment (also Workers Builds after a GitHub push) the page files are written again by
+  // tools/pages.js, so each CSS / JS link carries the version tag of the current file (see public/_headers).
+  "build": { "command": "node tools/pages.js" },
   "compatibility_date": "2025-10-01",
   // nodejs_compat: Node.js APIs used by Express, pg, bcryptjs, nodemailer… (also fills process.env from vars and secrets)
   "compatibility_flags": ["nodejs_compat"],

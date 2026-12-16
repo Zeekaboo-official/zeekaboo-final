@@ -68,7 +68,8 @@ async function homeData() {
     catalog.hasSales().then((y) => (y ? catalog.listProducts({ type: 'best', sort: 'best', limit: 8 }) : { items: [] })),
     catalog.listCategories(),
     catalog.listProducts({ type: 'new', limit: 1 }),
-    catalog.listProducts({ type: 'trending', sort: 'trending', limit: 8 }),
+    // 16 Dec: the "Trending now" home section was removed, so its database query is skipped (an empty list is still returned).
+    Promise.resolve({ items: [] }),
     catalog.listProducts({ sort: 'new', limit: 8 }),
     catalog.listProducts({ sort: 'featured', limit: 8 }),
     ...AGES.map((a) => catalog.listProducts({ age: a, sort: 'featured', limit: 8 })),
