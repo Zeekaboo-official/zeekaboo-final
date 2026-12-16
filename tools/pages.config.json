@@ -31,10 +31,10 @@
     "admin-extra"
   ],
   "storeScriptsBefore": [
+    "brand",
     "store/loader",
     "/api/boot.js",
     "site-config",
-    "brand",
     "art",
     "addresses",
     "links",

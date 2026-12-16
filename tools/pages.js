@@ -7,6 +7,12 @@
 // Every store page is a small HTML "shell": the header, footer and page content are drawn by the JavaScript files
 // it loads. So a page file only lists its stylesheets and scripts – which is what this tool writes.
 const fs = require('fs');
+const crypto = require('crypto');
+// Version tag for CSS / JS files: "?v=" + the first 10 characters of the file's fingerprint. When a file changes, its
+// address changes, so browsers can keep CSS and JS for a long time (public/_headers) and still get every update at once.
+const ver = (rel) => {
+  try { return '?v=' + crypto.createHash('sha1').update(fs.readFileSync(path.join(__dirname, '..', 'public', 'assets', rel))).digest('hex').slice(0, 10); } catch (e) { return ''; }
+};
 const path = require('path');
 
 const root = path.join(__dirname, '..');
@@ -23,11 +29,13 @@ function head(r, title, css, desc, noindex) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">${noindex ? '\n<meta name="robots" content="noindex">' : ''}
 <link rel="icon" type="image/svg+xml" href="${r}assets/icons/favicon.svg">
-<link rel="stylesheet" href="${r}assets/fonts/fonts.css">
-${css.map((c) => `<link rel="stylesheet" href="${r}assets/css/${c}.css">`).join('\n')}
+<link rel="preload" href="${r}assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${r}assets/fonts/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${r}assets/fonts/fonts.css${ver('fonts/fonts.css')}">
+${css.map((c) => `<link rel="stylesheet" href="${r}assets/css/${c}.css${ver(`css/${c}.css`)}">`).join('\n')}
 </head>`;
 }
-const scripts = (r, list) => list.map((f) => `<script src="${f.startsWith('/') ? f : `${r}assets/js/${f}.js`}"></script>`).join('\n');
+const scripts = (r, list) => list.map((f) => `<script src="${f.startsWith('/') ? f : `${r}assets/js/${f}.js${ver(`js/${f}.js`)}`}"></script>`).join('\n');
 
 function storePage(p) {
   const r = p.root !== undefined ? p.root : (p.file.startsWith('pages/') ? '../' : '');
