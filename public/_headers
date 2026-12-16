@@ -15,6 +15,17 @@
   X-Permitted-Cross-Domain-Policies: none
   X-XSS-Protection: 0
 
-# CSS, JavaScript, images, icons and fonts: browsers may keep them for 1 hour (HTML pages are always re-checked)
-/assets/*
-  Cache-Control: public, max-age=3600
+# Caching (HTML pages are always re-checked, so they pick up every deployment at once):
+# • CSS and JavaScript: the pages load them with a version tag (?v=…, written by tools/pages.js from the file's
+#   content), so a changed file gets a new address – browsers may keep them for a year.
+# • fonts: 30 days · images and icons: 1 day, then re-checked in the background
+/assets/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/fonts/*
+  Cache-Control: public, max-age=2592000
+/assets/images/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/assets/icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
