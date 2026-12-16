@@ -629,3 +629,38 @@ footer .paylist li{background:rgba(255,255,255,.08);border-color:rgba(255,255,25
   .card .add{font-size:13.5px;min-height:40px;padding:0 8px;width:100%}
 }
 @media(max-width:340px){.card .add{font-size:12.5px}.card h3{font-size:13.5px}}
+
+/* ================= 17 Dec (part 8) ================= */
+/* Category menu: a loop with arrows on every screen size (category-menu.js). The row always starts on a whole
+   category (scroll-snap); only the right edge fades, to show there is more. */
+.catscroll.loop .cbtn{display:grid}
+.catscroll.loop .cats{scroll-snap-type:x mandatory;scroll-padding-left:2px;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 30px),transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 30px),transparent 100%)}
+.catscroll.loop .cats a{scroll-snap-align:start;scroll-snap-stop:normal}
+.catscroll.loop .cbtn:disabled{opacity:1}
+
+/* Shop by age: compact cards – a small coloured tile (age or a toy photo) beside the name, years and "Shop now" */
+.shop-age .ages2{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+.shop-age .age2{flex-direction:row;align-items:center;gap:14px;padding:14px 16px 14px 14px;border-radius:18px;min-width:0}
+.shop-age .a2-pic{flex:none;width:76px;height:76px;aspect-ratio:auto;border-radius:16px}
+.shop-age .a2-pic img{object-fit:cover}
+.shop-age .a2-n{font-size:26px;letter-spacing:-.01em;white-space:nowrap}
+.shop-age .a2-txt{padding:0;gap:1px;min-width:0}
+.shop-age .a2-txt b{font-size:17px;line-height:1.25}
+.shop-age .a2-txt small{font-size:13px}
+.shop-age .a2-go{margin-top:6px;font-size:13.5px}
+@media(max-width:1100px) and (min-width:901px){.shop-age .a2-pic{width:64px;height:64px}.shop-age .a2-n{font-size:22px}.shop-age .age2{gap:12px;padding:12px}}
+@media(max-width:900px){.shop-age .ages2{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:560px){
+  .shop-age .age2{flex-direction:column;align-items:center;text-align:center;gap:10px;padding:16px 10px 14px}
+  .shop-age .a2-pic{width:68px;height:68px}
+  .shop-age .a2-n{font-size:24px}
+  .shop-age .a2-txt{align-items:center}
+  .shop-age .a2-go{margin-top:4px}
+}
+@media(max-width:340px){.shop-age .a2-txt b{font-size:16px}.shop-age .a2-txt small{font-size:12.5px}}
+
+/* Reviews: sample reviews are clearly marked (reviews.js) */
+.rev.is-sample{position:relative}
+.rev-sample{position:absolute;z-index:2;top:12px;left:12px;background:var(--ink);color:#fff;font-size:12px;font-weight:800;letter-spacing:.02em;padding:5px 10px;border-radius:999px;line-height:1.2}
+.rev-note{max-width:720px}
+.rev-note b{color:var(--ink)}

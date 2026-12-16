@@ -19,6 +19,24 @@ window.ZK_SITE = {
   // dark style as the designed slides (deep teal).
   heroAdminSlides: 1,
 
+  // Home page reviews: while no real review is published yet, show 10 clearly marked SAMPLE reviews to preview the
+  // section (each card says "Sample review"). Real published reviews always replace them. false = never show samples.
+  sampleReviews: true,
+
+  // Home page "Watch & discover" videos used while no video is added in Admin → Settings → Videos: short animated
+  // toy clips made for Zeekaboo (assets/videos/). Your own videos from Admin → Settings → Videos replace them.
+  // [] = no default videos (the section is hidden until you add videos).
+  defaultVideos: [
+    { title: 'Building blocks: stack it up', src: '/assets/videos/blocks.mp4', poster: '/assets/videos/blocks.jpg' },
+    { title: 'Toy cars: ready, set, go', src: '/assets/videos/car.mp4', poster: '/assets/videos/car.jpg' },
+    { title: 'Learning: ABC and 123', src: '/assets/videos/abc.mp4', poster: '/assets/videos/abc.jpg' },
+    { title: 'Soft toys: hello, teddy', src: '/assets/videos/teddy.mp4', poster: '/assets/videos/teddy.jpg' },
+    { title: 'Puzzles: piece by piece', src: '/assets/videos/puzzle.mp4', poster: '/assets/videos/puzzle.jpg' },
+    { title: 'Arts & crafts: draw a rainbow', src: '/assets/videos/crayons.mp4', poster: '/assets/videos/crayons.jpg' },
+    { title: 'Toy train: all aboard', src: '/assets/videos/train.mp4', poster: '/assets/videos/train.jpg' },
+    { title: 'Dolls & pretend play: tea party', src: '/assets/videos/teaparty.mp4', poster: '/assets/videos/teaparty.jpg' },
+  ],
+
   // Category rows on the home page (category web names from Admin → Categories). A row is shown when the category
   // has toys; toys not already shown higher up on the page come first.
   homeCategoryRows: ['learning-stem', 'dolls-pretend-play', 'cars-rc', 'outdoor-ride-ons', 'games-puzzles'],

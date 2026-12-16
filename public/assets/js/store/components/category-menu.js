@@ -12,102 +12,149 @@
     return nav.map((c) => `<a href="${c.slug ? '/c/' + c.slug : '/shop'}" data-nav="${c.slug || 'all'}" style="--tint:${TINT[c.color] || TINT.pink};--solid:${SOLID[c.color] || C[c.color] || C.pink};--on:${onC(c.color)}"><span class="ni">${art(c.art, c.color === 'ink' ? 'pink' : c.color)}</span>${esc(c.name)}</a>`).join('');
   };
 
-  // Arrows + automatic scrolling for the category menu
+  // Arrows + automatic scrolling for the category menu.
+  // 17 Dec: the menu is a LOOP on every screen size (phone to widescreen), so the arrows are always shown and always
+  // work – also on desktop, where all categories used to fit and the arrows were hidden.
+  //   • the categories are repeated after (and once before) the real ones; the copies are hidden from screen readers
+  //     and keyboard (aria-hidden, tabindex -1), the real links stay in the middle
+  //   • the row always stops at the start of a category (CSS scroll-snap), so no category is left cut off on the left
+  //   • automatic scrolling: one category every 2.6 s; stops while the mouse is on the menu, and for 5 s after the
+  //     visitor uses an arrow, swipes, scrolls or uses the keyboard; off for visitors who asked for less motion
+  //   • mouse wheel over the menu moves it one category per notch; trackpad and touch scroll it directly
   Z.ui.bindCategoryMenu = function bindCategoryMenu() {
     const box = document.getElementById('catScroll');
     const nav = document.getElementById('catNav');
     const prev = document.getElementById('catPrev');
     const next = document.getElementById('catNext');
     if (!box || !nav || !prev || !next) return;
+    if (nav.dataset.loop) return; // already set up
+    nav.dataset.loop = '1';
 
-    const SPEED = 28;          // automatic scrolling speed, pixels per second
-    const RESUME_AFTER = 4000; // pause after the visitor uses the arrows, swipes or scrolls the menu (ms)
-    const END_PAUSE = 1500;    // short rest at each end before turning round (ms)
-    const max = () => nav.scrollWidth - nav.clientWidth;
+    const EVERY = 2600;        // automatic scrolling: one category every … ms
+    const RESUME_AFTER = 5000; // pause after the visitor uses the menu (ms)
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const originals = [...nav.querySelectorAll('a')];
+    if (!originals.length) return;
+    originals.forEach((a) => a.classList.add('real'));
+    box.classList.remove('fits');
+    box.classList.add('loop');
+    prev.disabled = false; next.disabled = false;
 
-    // Arrows are shown only when the categories don't all fit; they are dimmed at either end
-    function update() {
-      const m = max();
-      // while the arrows are shown they take space: the categories "fit" if they would fit without the arrows
-      const arrows = box.classList.contains('fits') ? 0 : prev.offsetWidth + next.offsetWidth + 2 * (parseFloat(getComputedStyle(box).columnGap) || 0);
-      box.classList.toggle('fits', m - arrows <= 1);
-      prev.disabled = nav.scrollLeft <= 1;
-      next.disabled = nav.scrollLeft >= m - 1;
-    }
-
-    // Keep the menu where the visitor left it. Every category opens a new page, and a new page used to draw the menu
-    // scrolled back to the start – so after each click the visitor had to scroll to the next categories again.
-    // The position is saved while scrolling / clicking and put back when the next page draws the menu.
-    const KEY = 'zk-catnav';
-    let saved = null;
-    try { saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { /* storage blocked */ }
-    // jump without the smooth-scroll animation (otherwise the automatic scrolling below starts from the old place)
+    let period = 0; // width of one full set of categories (including the gap after it)
+    const clone = (a) => { const c = a.cloneNode(true); c.classList.remove('real'); c.classList.add('clone'); c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; return c; };
     const jump = (x) => { nav.style.scrollBehavior = 'auto'; nav.scrollLeft = x; nav.style.scrollBehavior = ''; };
-    if (saved && typeof saved.x === 'number') jump(saved.x);
-    // make sure the category of the current page is visible (called again by navigation.js once it has marked the
-    // current category)
-    function showCurrent() {
-      const curA = nav.querySelector('a[aria-current=page]'); if (!curA) return false;
-      const l = curA.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft; const r = l + curA.offsetWidth;
-      if (l < nav.scrollLeft) jump(l - 8); else if (r > nav.scrollLeft + nav.clientWidth) jump(r - nav.clientWidth + 8);
-      return true;
+
+    // (re)build the copies so that there is always more than one screen of categories on both sides
+    function build() {
+      const keep = period ? nav.scrollLeft - period : null;
+      nav.querySelectorAll('a.clone').forEach((c) => c.remove());
+      originals.slice().reverse().forEach((a) => nav.insertBefore(clone(a), nav.firstChild)); // one set before
+      const first = originals[0];
+      period = first.getBoundingClientRect().left - nav.querySelector('a.clone').getBoundingClientRect().left;
+      if (period < 1) return;
+      const after = 1 + Math.ceil(nav.clientWidth / period);
+      for (let k = 0; k < after; k++) originals.forEach((a) => nav.appendChild(clone(a)));
+      jump(period + (keep !== null ? ((keep % period) + period) % period : 0));
     }
-    const curA = showCurrent();
-    const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ x: nav.scrollLeft, dir })); } catch (e) { /* ignore */ } };
-
-    let pausedUntil = 0; let hovering = false; let dir = saved && saved.dir === -1 ? -1 : 1; let pos = nav.scrollLeft; let last = 0; let selfScroll = false;
-    const pause = (ms = RESUME_AFTER) => { pausedUntil = Math.max(pausedUntil, performance.now() + ms); };
-    if (saved || curA) pause(); // just arrived on a category: hold still for a moment
-    Z.ui.showCurrentCategory = () => { if (showCurrent()) { pos = nav.scrollLeft; pause(); } };
-    nav.addEventListener('click', (e) => { if (e.target.closest('a')) save(); });
-    window.addEventListener('pagehide', save);
-    let saveT = 0;
-
-    // Arrows move to the start of a category, so a category is never left half cut off at the edge:
-    // → the first category that does not fully fit on the right moves to the left edge,
-    // ← the categories before the left edge come back into view
-    const links = () => [...nav.querySelectorAll('a')];
+    // keep the position inside the real set (the copies look the same, so the jump is invisible)
+    function normalize() {
+      if (!period) return;
+      if (nav.scrollLeft < period - 1) jump(nav.scrollLeft + period);
+      else if (nav.scrollLeft >= 2 * period - 1) jump(nav.scrollLeft - period);
+    }
+    const all = () => [...nav.querySelectorAll('a')];
     const leftOf = (a) => a.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
-    const PAD = 6;
-    function goTo(x) { pause(); nav.scrollTo({ left: Math.max(0, Math.min(max(), x)), behavior: 'smooth' }); }
+    const padL = () => parseFloat(getComputedStyle(nav).scrollPaddingLeft) || 0;
+    // the category whose start is at (or just after) the left edge
+    const startIndex = () => { const x = nav.scrollLeft + padL(); const L = all(); let i = L.findIndex((a) => leftOf(a) >= x - 2); return i < 0 ? 0 : i; };
+    let moving = false;
+    function goToIndex(i) {
+      const L = all(); const a = L[Math.max(0, Math.min(L.length - 1, i))]; if (!a) return;
+      moving = true; nav.scrollTo({ left: leftOf(a) - padL(), behavior: still ? 'auto' : 'smooth' });
+      clearTimeout(goToIndex.t); goToIndex.t = setTimeout(() => { moving = false; normalize(); }, 700);
+    }
+
+    let pausedUntil = 0; let hovering = false; let inside = false;
+    const pause = (ms = RESUME_AFTER) => { pausedUntil = Math.max(pausedUntil, Date.now() + ms); };
+
+    // Arrows: → moves a screen forward, so the first category that was cut off on the right starts the row;
+    //         ← moves the same amount back. They never switch off: the menu goes round.
+    // ← right after → goes back exactly to where → started (remembered per position in the set of categories)
+    const n = originals.length; let lastNext = null;
     next.addEventListener('click', () => {
-      dir = 1;
-      const edge = nav.scrollLeft + nav.clientWidth;
-      const a = links().find((x) => leftOf(x) + x.offsetWidth > edge - 1);
-      goTo(a ? leftOf(a) - PAD : max());
+      pause(); normalize();
+      const edge = nav.scrollLeft + nav.clientWidth; const L = all();
+      let i = L.findIndex((a) => leftOf(a) + a.offsetWidth > edge - 1);
+      const s = startIndex(); if (i <= s) i = s + 1;
+      lastNext = { from: s % n, to: i % n, by: i - s };
+      goToIndex(i);
     });
     prev.addEventListener('click', () => {
-      dir = -1;
-      const start = nav.scrollLeft;
-      const before = links().filter((x) => leftOf(x) < start - 1);
-      if (!before.length) return goTo(0);
-      // go back by about one screen width, landing on the start of a category
-      const target = before.find((x) => leftOf(x) >= start - nav.clientWidth + PAD) || before[before.length - 1];
-      goTo(leftOf(target) - PAD);
+      pause(); normalize();
+      const s = startIndex();
+      if (lastNext && s % n === lastNext.to) { const by = lastNext.by; lastNext = null; return goToIndex(s - by); }
+      lastNext = null;
+      const L = all(); const x = nav.scrollLeft + padL();
+      let i = s; while (i > 0 && x - leftOf(L[i - 1]) <= nav.clientWidth - padL() - 2) i--;
+      if (i >= s) i = s - 1;
+      goToIndex(i);
     });
-    nav.addEventListener('scroll', () => { if (!selfScroll) { pos = nav.scrollLeft; pause(); } selfScroll = false; update(); clearTimeout(saveT); saveT = setTimeout(save, 150); }, { passive: true });
-    // keep the automatic scrolling in step after an arrow / swipe has finished moving the menu
-    nav.addEventListener('scrollend', () => { pos = nav.scrollLeft; });
-    ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach((ev) => box.addEventListener(ev, () => pause(), { passive: true }));
-    // a mouse resting on the menu holds it still (touch screens use the pause above instead)
+
+    // Mouse wheel: one category per notch (trackpads that scroll sideways keep their own smooth scrolling)
+    let wheelAcc = 0; let wheelT = 0;
+    nav.addEventListener('wheel', (e) => {
+      pause();
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // sideways trackpad gesture: let the browser scroll
+      e.preventDefault();
+      wheelAcc += e.deltaY;
+      const now = Date.now();
+      if (Math.abs(wheelAcc) >= 30 && now - wheelT > 220) { wheelT = now; normalize(); goToIndex(startIndex() + (wheelAcc > 0 ? 1 : -1)); wheelAcc = 0; }
+    }, { passive: false });
+
+    // Keep the menu where the visitor left it when the next page opens (every category opens a new page)
+    const KEY = 'zk-catnav2';
+    const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ x: period ? (nav.scrollLeft - period) : 0 })); } catch (e) { /* storage blocked */ } };
+    nav.addEventListener('click', (e) => { if (e.target.closest('a')) save(); });
+    window.addEventListener('pagehide', save);
+
+    let scrollT = 0;
+    nav.addEventListener('scroll', () => {
+      clearTimeout(scrollT);
+      scrollT = setTimeout(() => { if (!moving) normalize(); save(); }, 160); // after a swipe / scroll has stopped
+    }, { passive: true });
+    ['pointerdown', 'touchstart', 'keydown'].forEach((ev) => box.addEventListener(ev, () => pause(), { passive: true }));
     box.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovering = true; });
     box.addEventListener('pointerleave', () => { hovering = false; });
-    window.addEventListener('resize', update);
-    update();
+    // only keyboard focus holds the menu (a clicked arrow keeps the focus, and must not stop the automatic scrolling)
+    box.addEventListener('focusin', (e) => { inside = e.target.matches(':focus-visible'); if (inside) pause(); });
+    box.addEventListener('focusout', () => { inside = false; });
+    let rT = 0; let lastW = window.innerWidth;
+    window.addEventListener('resize', () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rT); rT = setTimeout(build, 150); });
 
-    function step(t) {
-      const dt = last ? Math.min(t - last, 100) : 0; last = t;
-      const m = max();
-      if (m > 1 && !hovering && !document.hidden && t >= pausedUntil) {
-        pos += dir * SPEED * dt / 1000;
-        if (pos >= m) { pos = m; dir = -1; pause(END_PAUSE); }
-        if (pos <= 0) { pos = 0; dir = 1; pause(END_PAUSE); }
-        // whole pixels, compared with a tolerance: phones report fractional scroll positions
-        const px = Math.round(pos);
-        if (Math.abs(px - nav.scrollLeft) >= 1) { selfScroll = true; nav.scrollLeft = px; }
-      }
-      requestAnimationFrame(step);
+    build();
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { /* ignore */ }
+    if (saved && typeof saved.x === 'number' && period) { jump(period + ((saved.x % period) + period) % period); pause(); }
+
+    // the category of the current page: make sure the real link is in view (called by navigation.js too)
+    function showCurrent() {
+      const a = nav.querySelector('a.real[aria-current=page]'); if (!a || !period) return false;
+      // already in view (the real link or one of its copies – e.g. the one that was just clicked): leave the menu still
+      const inView = (x) => { const l = leftOf(x); return l >= nav.scrollLeft + padL() - 2 && l + x.offsetWidth <= nav.scrollLeft + nav.clientWidth + 2; };
+      if ([...nav.querySelectorAll('a[aria-current=page]')].some(inView)) return true;
+      const l = leftOf(a); const r = l + a.offsetWidth;
+      if (l < nav.scrollLeft + padL() || r > nav.scrollLeft + nav.clientWidth) jump(l - padL());
+      return true;
     }
-    requestAnimationFrame(step);
+    if (showCurrent()) pause();
+    Z.ui.showCurrentCategory = () => { if (showCurrent()) pause(); };
+
+    if (!still) {
+      const timer = setInterval(() => {
+        if (!document.body.contains(nav)) return clearInterval(timer);
+        if (hovering || inside || moving || document.hidden || Date.now() < pausedUntil || !period) return;
+        normalize(); goToIndex(startIndex() + 1);
+      }, EVERY);
+    }
   };
 })(window.ZKS);

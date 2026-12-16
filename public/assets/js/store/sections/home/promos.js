@@ -1,5 +1,6 @@
 /* Home page promo banners – each with its own layout, all using real shop data only:
    promoDelivery – wide berry strip: free delivery and delivery times (Admin → Settings → Delivery), two equal blocks.
+                   (17 Dec: the big heading no longer repeats the free-delivery amount – it is shown once, in the first block.)
    promoPair     – New arrivals (real count of new toys), Special offers (only when toys really have a lower price)
                    and Coming soon (newsletter sign-up) cards side by side.
    Style: assets/css/store/premium.css (.promo-strip, .promo-pair) */
@@ -21,7 +22,7 @@
     void pays;
     if (!items.length) return '';
     return `<section class="promo-strip ps-n${items.length}" aria-label="Delivery"><div class="wrap">
-      <div class="ps-head"><span class="ps-k">Zeekaboo delivers</span><h2>${allFree ? 'Free delivery on every order' : over ? 'Free delivery on orders over ' + esc(rs(over)) : 'Delivery across Pakistan'}</h2><a class="btn gold" href="/shop">Shop now</a></div>
+      <div class="ps-head"><span class="ps-k">Zeekaboo delivers</span><h2>Toys delivered to your door</h2><a class="btn gold" href="/shop">Shop now</a></div>
       <ul class="ps-list">${items.map(([ic, t, s]) => `<li><span class="ps-ic">${ic}</span><div><b>${esc(t)}</b>${s ? `<span>${esc(s)}</span>` : ''}</div></li>`).join('')}</ul></div></section>`;
   };
 
