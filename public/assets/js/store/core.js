@@ -67,12 +67,29 @@
   };
 
   // Talks to the server API (/api/…). The X-Requested-With header is required by the server for every change (CSRF protection).
+  // Talks to the shop's server (/api/…). Reading data (GET) is tried once more after a short pause when the network
+  // drops or the server has a temporary problem (500, 502, 503, 504), so a single hiccup does not show an error page.
+  // Sending data (orders, forms…) is never repeated automatically, so nothing is sent twice.
+  // An error carries .status, .ref (error reference shown to the customer and found in the server log) and .fields.
+  const RETRY = [500, 502, 503, 504];
   Z.api = async function api(path, opts = {}) {
     const json = opts.body && !(opts.body instanceof FormData);
-    const res = await fetch('/api' + path, { ...opts, credentials: 'same-origin', headers: { 'X-Requested-With': 'zeekaboo', ...(json ? { 'Content-Type': 'application/json' } : {}) }, body: json ? JSON.stringify(opts.body) : opts.body });
+    const isGet = !opts.method || opts.method === 'GET';
+    const send = () => fetch('/api' + path, { ...opts, credentials: 'same-origin', headers: { 'X-Requested-With': 'zeekaboo', ...(json ? { 'Content-Type': 'application/json' } : {}) }, body: json ? JSON.stringify(opts.body) : opts.body });
+    let res;
+    try { res = await send(); } catch (e) {
+      if (!isGet) { const err = new Error('No connection to the shop. Please check your internet and try again.'); err.status = 0; throw err; }
+      await new Promise((r) => setTimeout(r, 800));
+      try { res = await send(); } catch (e2) { const err = new Error('No connection to the shop. Please check your internet and try again.'); err.status = 0; throw err; }
+    }
+    if (isGet && RETRY.includes(res.status)) { await new Promise((r) => setTimeout(r, 800)); try { res = await send(); } catch (e) { /* keep the first answer */ } }
     let data = {};
-    try { data = await res.json(); } catch (e) { /* empty */ }
-    if (!res.ok) { const err = new Error(data.error || 'Something went wrong. Please try again.'); err.status = res.status; if (data.fields) err.fields = data.fields; throw err; }
+    try { data = await res.json(); } catch (e) { /* not JSON (e.g. an error page from the network) */ }
+    if (!res.ok) {
+      const err = new Error(data.error || (res.status >= 500 ? 'Sorry, something went wrong on our side. Please try again in a moment.' : 'Something went wrong. Please try again.'));
+      err.status = res.status; if (data.fields) err.fields = data.fields; if (data.ref) err.ref = data.ref;
+      throw err;
+    }
     return data;
   };
 

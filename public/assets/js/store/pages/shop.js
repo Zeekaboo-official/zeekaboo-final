@@ -139,7 +139,11 @@
         $('#grid').innerHTML = d.items.length ? d.items.map(card).join('') : empty();
         const t = `${d.total} ${d.total === 1 ? 'toy' : 'toys'}`;
         $('#res').textContent = t; $('#fDone').textContent = d.total ? `Show ${t}` : 'Show toys';
-      } catch (e) { $('#grid').innerHTML = `<div class="empty"><p>${esc(e.message)}</p></div>`; }
+      } catch (e) {
+        // the toys could not be loaded: short message, "Try again" and the error reference (also in the server log)
+        $('#grid').innerHTML = `<div class="empty" role="alert"><p>The toys could not be loaded. ${esc(e.message)}</p>${e.ref ? `<p class="muted" style="font-size:13px">Error reference: ${esc(e.ref)}</p>` : ''}<button class="btn pink" type="button" id="retryGrid">Try again</button></div>`;
+        $('#retryGrid').addEventListener('click', () => location.reload());
+      }
       $('#grid').removeAttribute('aria-busy');
       if (!cat) { const t = titleNow(); $('#shopTitle').textContent = t; if ($('#crumbNow')) $('#crumbNow').textContent = t; }
       chips(); moreBtn();

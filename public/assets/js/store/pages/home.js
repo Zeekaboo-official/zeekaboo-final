@@ -17,7 +17,14 @@
     // The product rows avoid repeating a toy: Top picks → Best sellers → New arrivals → Trending → Special offers →
     // Recently added each show toys not already shown above. Browsing rows (category rows and "Popular by age" tabs)
     // show the category's / age group's own toys, preferring ones not shown above.
-    const home = await api('/home');
+    // If the toy lists cannot be loaded (server or database problem), the home page is still shown – slider, age
+    // cards, reviews, store details – with a short note instead of the toy rows, rather than a full error page.
+    let home; let homeErr = null;
+    try { home = await api('/home'); } catch (e) {
+      console.error('Home page toys could not be loaded:', e);
+      homeErr = e;
+      home = { featured: [], offers: [], fresh: [], best: [], trending: [], recent: [], all: [], allCount: 0, ages: {}, categories: {}, promo: {} };
+    }
     const shown = new Set();
     // toys not shown yet; with more than 4, a multiple of 4 so the grid has no half-empty line
     const take = (list, max = 8) => {
@@ -45,7 +52,11 @@
     const ages = Object.entries(home.ages || {}).map(([age, list]) => ({ age, items: browse(list) })).filter((a) => a.items.length);
     const d = { S, CATS, BOOT, slides, featured, offers, fresh, best, trending, recent, ages, catRows, allToys, home, card };
     const names = window.ZK_SITE.homeSections.filter((n) => Z.homeSections[n]);
-    Z.app.innerHTML = '\n    ' + names.map((n) => Z.homeSections[n](d)).join('\n    ');
+    const note = homeErr ? `<section class="band home-note" role="status"><div class="wrap"><div class="msg warn" style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between">
+      <span>Our toy lists could not be loaded just now. Please try again in a moment${homeErr.ref ? ` (error reference: ${Z.esc(homeErr.ref)})` : ''}.</span>
+      <span style="display:flex;gap:10px"><button class="btn pink sm" type="button" id="homeRetry">Try again</button><a class="btn ghost sm" href="/shop">See all toys</a></span></div></div></section>` : '';
+    Z.app.innerHTML = '\n    ' + names.map((n, i) => (i === 1 ? note : '') + Z.homeSections[n](d)).join('\n    ');
+    if (homeErr) document.getElementById('homeRetry').addEventListener('click', () => location.reload());
     names.forEach((n) => { if (Z.homeSections[n].after) Z.homeSections[n].after(d); });
   }
 

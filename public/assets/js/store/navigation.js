@@ -49,7 +49,14 @@
       else notFound();
     } catch (e) {
       if (e.status === 404) notFound();
-      else app.innerHTML = `<div class="wrap notfound"><h1>Something went wrong</h1><p>${esc(e.message)}</p><a class="btn pink" href="/">Back to home</a></div>`;
+      else {
+        // friendly message, a "Try again" button and the error reference (the same reference is in the server log)
+        console.error('Page could not be loaded:', e);
+        app.innerHTML = `<div class="wrap notfound" role="alert"><h1>This page could not be loaded</h1><p>${esc(e.message)}</p>
+          <div class="ctas" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn pink" type="button" id="retryPage">Try again</button><a class="btn ghost" href="/">Back to home</a></div>
+          ${e.ref ? `<p class="muted" style="margin-top:16px;font-size:13px">Error reference: ${esc(e.ref)}</p>` : ''}</div>`;
+        const b = document.getElementById('retryPage'); if (b) b.addEventListener('click', () => location.reload());
+      }
     }
     if (!Z.state.firstRender) app.focus({ preventScroll: true });
     Z.state.firstRender = false;
