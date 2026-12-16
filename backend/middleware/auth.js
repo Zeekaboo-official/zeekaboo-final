@@ -22,7 +22,12 @@ const requireOwner = (req, res, next) => {
 const loadCustomer = asyncHandler(async (req, res, next) => {
   const id = req.session && req.session.customerId;
   if (id) {
-    const r = await query('SELECT id, email, name, phone, status FROM customers WHERE id=$1', [id]);
+    let r;
+    // database not reachable for a moment: carry on without the customer (shop pages still work); nothing is deleted
+    try { r = await query('SELECT id, email, name, phone, status FROM customers WHERE id=$1', [id]); } catch (e) {
+      console.error('[auth] could not load the logged-in customer:', e && e.message);
+      return next();
+    }
     const c = r.rows[0];
     if (c && c.status === 'active') req.customer = c; else delete req.session.customerId;
   }

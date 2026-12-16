@@ -20,8 +20,18 @@ if (config.trustProxy) app.set('trust proxy', 1);
 app.use(security.headers);
 if (!platform.isWorkers) app.use(compression()); // Cloudflare compresses responses itself
 
+// Health check: https://zeekaboo.com/healthz → {"ok":true,"database":"ok","dbMs":…} when the Worker and the database
+// both answer; 503 {"ok":false,"database":"error"} when the database cannot be reached (details in the Worker log).
 app.get('/healthz', async (req, res) => {
-  try { await query('SELECT 1'); res.json({ ok: true }); } catch (e) { res.status(503).json({ ok: false }); }
+  res.set('Cache-Control', 'no-store');
+  const t = Date.now();
+  try {
+    await query('SELECT 1');
+    res.json({ ok: true, database: 'ok', dbMs: Date.now() - t, runtime: platform.runtime, time: new Date().toISOString() });
+  } catch (e) {
+    console.error('[healthz] database check failed:', e && (e.stack || e.message));
+    res.status(503).json({ ok: false, database: 'error', runtime: platform.runtime, time: new Date().toISOString() });
+  }
 });
 
 app.use(express.json({ limit: '300kb' }));

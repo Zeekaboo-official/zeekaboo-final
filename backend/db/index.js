@@ -16,7 +16,8 @@ const platform = require('../platform');
 function makePool(connectionString) {
   if (connectionString) {
     // Cloudflare Hyperdrive: it keeps the real connections to PostgreSQL pooled and encrypted, close to the database
-    return new Pool({ connectionString, max: 5, idleTimeoutMillis: 5000, connectionTimeoutMillis: 15000 });
+    // query_timeout: a query that gets no answer in 20 s fails with an error instead of leaving the page waiting
+    return new Pool({ connectionString, max: 5, idleTimeoutMillis: 5000, connectionTimeoutMillis: 15000, query_timeout: 20000 });
   }
   return new Pool({
     host: db.host,

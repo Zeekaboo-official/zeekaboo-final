@@ -14,10 +14,13 @@ class SessionStore extends session.Store {
     return e;
   }
 
+  // If the database cannot be reached for a moment, reading or extending a login session must not turn every page
+  // into an error: the visitor is treated as logged out for that one request (the session itself is kept), and the
+  // problem goes to the log. Saving a session (logging in) still reports its error.
   get(sid, cb) {
     query('SELECT sess FROM sessions WHERE sid=$1 AND expire > NOW()', [sid])
-      .then((r) => cb(null, r.rows[0] ? JSON.parse(r.rows[0].sess) : null))
-      .catch(cb);
+      .then((r) => { let s = null; try { s = r.rows[0] ? JSON.parse(r.rows[0].sess) : null; } catch (e) { s = null; } cb(null, s); })
+      .catch((e) => { console.error('[session] could not read the login session (visitor treated as logged out for this request):', e && e.message); cb(null, null); });
   }
 
   set(sid, sess, cb) {
@@ -28,7 +31,7 @@ class SessionStore extends session.Store {
 
   touch(sid, sess, cb) {
     query('UPDATE sessions SET expire=$2 WHERE sid=$1', [sid, this.expiry(sess)])
-      .then(() => cb && cb(null)).catch((e) => cb && cb(e));
+      .then(() => cb && cb(null)).catch((e) => { console.error('[session] could not extend the login session:', e && e.message); if (cb) cb(null); });
   }
 
   destroy(sid, cb) {

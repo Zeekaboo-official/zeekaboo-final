@@ -26,6 +26,8 @@ are the same as before.
 | `README.md` (this file) | Architecture, folder map, **where to edit each part of the site**, backend, PostgreSQL, settings |
 | **`docs/LIVE_DEPLOYMENT.md`** | **A-to-Z guide for going live on zeekaboo.com: old vs new deployment, backups, Neon, GitHub upload, secrets, moving the domain, SSL, payments, testing, rollback, future updates** |
 | **`docs/UPDATE_DEC15_PART3_REPORT.md`** | **15 Dec 2026 update, part 3: premium look, photo viewer, checkout payment, logo loader, reviews, SEO, email OTP – files, database steps, tests** |
+| **`docs/INCIDENT_2026-12-16_REPORT.md`** | **16 Dec 2026: why the home page showed "Something went wrong" (log analysis, root cause, fix, how the API works, env vars, tests)** |
+| **`docs/OPERATIONS_GUIDE.md`** | **How to check the site and API, read logs, check settings, deploy, verify, roll back, back up and monitor** |
 | **`docs/UPDATE_DEC15_PART6_REPORT.md`** | **15 Dec 2026 update, part 6: pink bar fixed, category menu arrows / auto-scroll on every screen size, home page sections rearranged (Shop by age, All toys), automatic reviews slider – files, steps, tests** |
 | **`docs/UPDATE_DEC15_PART5_REPORT.md`** | **15 Dec 2026 update, part 5: hero slider fixed for every slide, clean SEO addresses (/product/…, /category/…), footer (white logo, no COD label), more home sections, review form, logo loader, admin login guide – files, steps, tests** |
 | **`docs/UPDATE_DEC15_PART4_REPORT.md`** | **15 Dec 2026 update, part 4: faster loading, WhatsApp ordering removed, brand colours, designed slides and banners, product import (CSV + photos by SKU), reviews, videos, footer wordmark, checkout cart fix – files, database steps, tests** |

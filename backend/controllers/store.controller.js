@@ -50,28 +50,15 @@ async function bootData() {
   };
 }
 
-// The start-up data is the same for every visitor, so it is kept in memory for a short time instead of being read from
-// the database on every page view (this is what made each page wait). Fresh for 20 s; after that the saved copy is
-// still sent at once while a new one is read in the background (at most 5 minutes old). Changes made in the admin
-// panel clear it straight away (backend/controllers/admin/*: catalogChanged()).
-let bootCache = null; let bootAt = 0; let bootBusy = null;
-const FRESH = 20000; const STALE = 300000;
-function refreshBoot() {
-  if (!bootBusy) bootBusy = bootData().then((d) => { bootCache = d; bootAt = Date.now(); return d; }).finally(() => { bootBusy = null; });
-  return bootBusy;
-}
-async function cachedBoot() {
-  const age = Date.now() - bootAt;
-  if (bootCache && age < FRESH) return bootCache;
-  if (bootCache && age < STALE) { require('../platform').background(refreshBoot().catch((e) => console.error('Boot refresh failed:', e.message))); return bootCache; }
-  return refreshBoot();
-}
-exports.clearBootCache = () => { bootCache = null; bootAt = 0; homeCache = null; homeAt = 0; };
+// Shop data kept in the Worker's memory (see backend/utils/memory-cache.js for how and why)
+const memoryCache = require('../utils/memory-cache');
+const bootCache = memoryCache('start-up data', () => bootData());
+const cachedBoot = () => bootCache.get();
+exports.clearBootCache = () => { bootCache.clear(); homeCache.clear(); };
 
 // Everything the home page shows, in one request (was 4 separate requests), cached like the start-up data.
 //   featured / offers / fresh / best: product rows; categories: up to 8 toys per category for the category rows;
 //   promo: real figures for the banners (number of toys on offer, biggest real discount, newest toys).
-let homeCache = null; let homeAt = 0; let homeBusy = null;
 async function homeData() {
   const AGES = ['0-2', '3-5', '6-8', '9+'];
   const [featured, offers, fresh, best, cats, newOnes, trending, recent, all, ...byAge] = await Promise.all([
@@ -96,12 +83,11 @@ async function homeData() {
     promo: { saleCount: offers.total, maxOff: off.length ? Math.max(...off) : 0, newCount: newOnes.total },
   };
 }
+const homeCache = memoryCache('home page data', () => homeData());
 exports.home = async (req, res) => {
-  const age = Date.now() - homeAt;
-  if (!homeCache || age > STALE) { if (!homeBusy) homeBusy = homeData().then((d) => { homeCache = d; homeAt = Date.now(); }).finally(() => { homeBusy = null; }); await homeBusy; }
-  else if (age > FRESH && !homeBusy) { homeBusy = homeData().then((d) => { homeCache = d; homeAt = Date.now(); }).finally(() => { homeBusy = null; }); require('../platform').background(homeBusy.catch((e) => console.error('Home refresh failed:', e.message))); }
+  const data = await homeCache.get();
   res.set('Cache-Control', 'no-cache');
-  res.json(homeCache);
+  res.json(data);
 };
 
 exports.boot = async (req, res) => { res.set('Cache-Control', 'no-cache'); res.json(await cachedBoot()); };
