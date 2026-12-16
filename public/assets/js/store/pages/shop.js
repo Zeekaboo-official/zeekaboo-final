@@ -102,7 +102,7 @@
             <label class="sortl"><span>Sort by</span><select id="fSort">${sorts.map(([v, l]) => `<option value="${v}"${v === st.sort ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
           </div>
           <div class="achips" id="chips"></div>
-          <div class="grid" id="grid"><div class="loading">Loading…</div></div>
+          <div class="grid" id="grid">${'<div class="card sk" aria-hidden="true"><div class="pic"></div><div class="body"><span></span><span></span></div></div>'.repeat(8)}</div>
           <div class="more" id="more"></div>
         </div>
       </div>

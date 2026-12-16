@@ -31,13 +31,14 @@
   function slideHTML(s, i, n, photo) {
     const H = i === 0 ? 'h1' : 'h2';
     const img = s.image || photo;
-    const theme = THEMES.includes(s.theme) ? s.theme : THEMES[i % 4];
+    // same dark look as the two designed slides before it (deep teal background, white text, gold highlight)
+    const theme = 'aqua'; void THEMES;
     const scene = img
       ? `<div class="hs-photo"><img src="${esc(img)}" alt="${esc(s.image ? s.title + ' ' + (s.highlight || '') : 'Toy from the Zeekaboo shop')}"${i ? ' loading="lazy"' : ''}></div>`
       : (SLIDE_ART[s.art] || `<div class="hs-mascot" data-mascot>${Z.state.mascot}</div>`);
-    const note = s.sticker ? `<p class="hero-note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>${esc(s.sticker.replace(/\s+/g, ' '))}</p>` : '';
+    const note = s.sticker && s.tag ? `<p class="hero-note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>${esc(s.sticker.replace(/\s+/g, ' '))}</p>` : '';
     return `<div class="slide hs hs-a hs-a-${theme}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}">
-      <div class="wrap"><div class="hs-text">${s.tag ? `<span class="pill">${esc(s.tag)}</span>` : ''}
+      <div class="wrap"><div class="hs-text">${s.tag || s.sticker ? `<span class="pill">${esc(s.tag || s.sticker)}</span>` : ''}
         <${H}>${esc(s.title)} <span class="hl">${esc(s.highlight)}</span></${H}>
         ${s.text ? `<p>${esc(s.text)}</p>` : ''}
         <div class="ctas">${s.button ? `<a class="btn ${theme === 'aqua' ? 'gold' : 'pink'}" href="${esc(s.link || '/shop')}">${esc(s.button)}</a>` : ''}${s.art === 'store' ? `<a class="btn line" href="${esc(Z.mapsLink)}" target="_blank" rel="noopener">Get directions</a>` : ''}</div>${note}</div>
@@ -175,7 +176,8 @@
     // an admin slide that only advertises the sale is left out while the designed "Special offers" slide (with the
     // real discount) is shown, so the same offer is not shown twice
     const hasOffers = designed.some((x) => x.cls === 'hs-offers');
-    const own = slides.filter((x) => !(hasOffers && /[?&](sale=1|type=sale)\b/.test(x.link || '')));
+    const max = window.ZK_SITE.heroAdminSlides === undefined ? 1 : window.ZK_SITE.heroAdminSlides;
+    const own = slides.filter((x) => !(hasOffers && /[?&](sale=1|type=sale)\b/.test(x.link || ''))).slice(0, max);
     const n = designed.length + own.length;
     // product photos available for admin slides without their own photo (one per slide, in order)
     const photos = ((d.featured && d.featured.items) || []).concat((d.fresh && d.fresh.items) || []).map((p) => p.images && p.images[0] && p.images[0].large).filter(Boolean);

@@ -6,13 +6,18 @@ window.ZK_SITE = {
   // Each name is a file in assets/js/store/sections/home/ (see README → "Home page sections").
   // (removed from the home page on 15 Dec, part 6: shopByCategory, topPicks, categoryRows, specialOffers, popularByAge –
   //  their code is kept, so a name can be added back here if ever wanted)
-  homeSections: ['hero', 'trust', 'shopByAge', 'bestSellers', 'newArrivals', 'trending', 'allToys', 'promoDelivery',
+  homeSections: ['hero', 'trust', 'shopByAge', 'bestSellers', 'newArrivals', 'allToys', 'promoDelivery',
     'promoPair', 'reviews', 'videos', 'recentlyAdded', 'brandPromo', 'stats', 'visitStore'],
 
-  // Designed slides at the start of the home page slider, in this order (remove a name to hide that slide).
+  // Designed slides at the start of the home page slider, in this order (remove a name to hide that slide; 'toys' and
+  // 'offers' also exist but are switched off).
   // 'coming' = Coming soon / new toys on the way · 'delivery' = Free delivery across Pakistan (only when Admin → Settings →
   // Delivery offers free delivery) · 'toys' = categories · 'offers' = Up to X% off (only when products have a real lower price)
-  heroSlides: ['coming', 'delivery', 'toys', 'offers'],
+  heroSlides: ['coming', 'delivery'],
+  // How many slides from Admin → Settings → Home page slides follow them (the first ones in the admin order).
+  // 1 = only the first admin slide ("Everything kids love!") → 3 slides in total. Admin slides are drawn in the same
+  // dark style as the designed slides (deep teal).
+  heroAdminSlides: 1,
 
   // Category rows on the home page (category web names from Admin → Categories). A row is shown when the category
   // has toys; toys not already shown higher up on the page come first.
@@ -26,7 +31,6 @@ window.ZK_SITE = {
   // Order: Menu · logo · search · location · account · cart. "Track your order" is in the Menu panel and the footer;
   // to show its round button in the header again, add: { href: '/track', label: 'Track your order', icon: 'box', color: '#9B7BE0' }
   headerButtons: [
-    { href: '/page/contact', label: 'Visit our store', icon: 'pin', color: 'var(--gold)' },
     { href: '/account', label: 'My account', icon: 'user', color: 'var(--pink)' },
   ],
 

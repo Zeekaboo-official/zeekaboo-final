@@ -1,5 +1,5 @@
 /* Home page promo banners – each with its own layout, all using real shop data only:
-   promoDelivery – wide berry strip: free delivery (Admin → Settings → Delivery), delivery times, payment methods.
+   promoDelivery – wide berry strip: free delivery and delivery times (Admin → Settings → Delivery), two equal blocks.
    promoPair     – New arrivals (real count of new toys), Special offers (only when toys really have a lower price)
                    and Coming soon (newsletter sign-up) cards side by side.
    Style: assets/css/store/premium.css (.promo-strip, .promo-pair) */
@@ -17,12 +17,12 @@
     const items = [];
     if (allFree || over) items.push([I('<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>'), allFree ? 'Free delivery' : 'Free delivery over ' + rs(over), 'All over Pakistan']);
     if (dl.karachiDays) items.push([I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'), 'Karachi in ' + dl.karachiDays, dl.otherDays ? 'Other cities in ' + dl.otherDays : '']);
-    if (pays.includes('cod')) items.push([I('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>'), 'Cash on delivery', 'Pay when it arrives']);
-    if (pays.includes('online')) items.push([I('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>'), 'Secure online payment', 'Cards and wallets via PayFast']);
+    // (only the two delivery facts are shown here; payment options are on the checkout page) – void pays
+    void pays;
     if (!items.length) return '';
-    return `<section class="promo-strip" aria-label="Delivery and payment"><div class="wrap">
+    return `<section class="promo-strip ps-n${items.length}" aria-label="Delivery"><div class="wrap">
       <div class="ps-head"><span class="ps-k">Zeekaboo delivers</span><h2>${allFree ? 'Free delivery on every order' : over ? 'Free delivery on orders over ' + esc(rs(over)) : 'Delivery across Pakistan'}</h2><a class="btn gold" href="/shop">Shop now</a></div>
-      <ul class="ps-list">${items.map(([ic, t, s]) => `<li>${ic}<div><b>${esc(t)}</b>${s ? `<span>${esc(s)}</span>` : ''}</div></li>`).join('')}</ul></div></section>`;
+      <ul class="ps-list">${items.map(([ic, t, s]) => `<li><span class="ps-ic">${ic}</span><div><b>${esc(t)}</b>${s ? `<span>${esc(s)}</span>` : ''}</div></li>`).join('')}</ul></div></section>`;
   };
 
   Z.homeSections.promoPair = function (d) {

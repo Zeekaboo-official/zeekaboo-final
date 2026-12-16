@@ -51,6 +51,6 @@
     body.insertAdjacentHTML('afterbegin', '<main style="padding:40px;text-align:center;font-family:sans-serif"><h1>Sorry, the shop could not load.</h1><p>Please refresh the page in a moment.</p></main>');
     throw new Error('Store data (/api/boot.js) did not load');
   }
-  body.insertAdjacentHTML('afterbegin', '<a class="skip" href="#app">Skip to content</a><div id="logo-src" hidden>' + window.ZK_LOGO_SVG + '</div><div id="chrome"></div><main id="app" tabindex="-1"><div class="loading">Loading…</div></main><div id="foot"></div>');
+  body.insertAdjacentHTML('afterbegin', '<a class="skip" href="#app">Skip to content</a><div id="logo-src" hidden>' + window.ZK_LOGO_SVG + '</div><div id="chrome"></div><main id="app" tabindex="-1"></main><div id="foot"></div>');
   const b = document.createElement('script'); b.type = 'application/json'; b.id = 'boot'; b.textContent = JSON.stringify(window.ZK_BOOT); body.appendChild(b);
 })();

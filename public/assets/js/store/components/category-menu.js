@@ -28,7 +28,9 @@
     // Arrows are shown only when the categories don't all fit; they are dimmed at either end
     function update() {
       const m = max();
-      box.classList.toggle('fits', m <= 1);
+      // while the arrows are shown they take space: the categories "fit" if they would fit without the arrows
+      const arrows = box.classList.contains('fits') ? 0 : prev.offsetWidth + next.offsetWidth + 2 * (parseFloat(getComputedStyle(box).columnGap) || 0);
+      box.classList.toggle('fits', m - arrows <= 1);
       prev.disabled = nav.scrollLeft <= 1;
       next.disabled = nav.scrollLeft >= m - 1;
     }

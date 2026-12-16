@@ -561,3 +561,71 @@ footer .paylist li{background:rgba(255,255,255,.08);border-color:rgba(255,255,25
 .rev-nopic{display:grid;place-items:center;background:linear-gradient(135deg,var(--t-pink),var(--t-lav));color:var(--pink-deep)}
 .rev-track{scroll-snap-type:x mandatory}
 @media(min-width:1200px){.catscroll .cats{gap:8px}.cats a{padding:8px 13px;font-size:14.5px}}
+
+/* ---------- loader logo (inline brand SVG) and toy-grid placeholders ---------- */
+#zk-loader .lg{display:block;width:min(240px,62vw);aspect-ratio:953/250;height:auto}
+#zk-loader .lg svg,#zk-loader .lg img{display:block;width:100%;height:100%}
+.card.sk{pointer-events:none;border-color:transparent}
+.card.sk .pic{background:linear-gradient(90deg,var(--surface) 0%,#EFEBF5 50%,var(--surface) 100%);background-size:200% 100%;animation:zk-sk 1.2s linear infinite}
+.card.sk .body span{display:block;height:14px;border-radius:7px;background:var(--surface);margin:10px 0}
+.card.sk .body span+span{width:55%}
+@keyframes zk-sk{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.card.sk .pic{animation:none}}
+/* the "Everything kids love!" slide: character on a soft glow, like the drawings on the first two slides */
+.slide.hs-a .hs-mascot{position:relative;width:min(340px,80%);aspect-ratio:1;display:grid;place-items:center}
+.slide.hs-a .hs-mascot::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.08);box-shadow:0 0 0 34px rgba(255,255,255,.05)}
+.slide.hs-a .hs-mascot svg{position:relative;width:62%;height:auto}
+@media(max-width:820px){.slide.hs-a .hs-mascot{width:180px}}
+
+/* ---------- "Zeekaboo in numbers" (sections/home/stats.js): four equal cards ---------- */
+.stats{padding:clamp(40px,5vw,64px) 0}
+.stats-h{margin-bottom:clamp(20px,3vw,30px)}
+.stats-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,20px);max-width:none;align-items:stretch}
+.stat,.stat.s1,.stat.s2,.stat.s3,.stat.s4{display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(20px,2.4vw,28px) clamp(12px,1.6vw,20px);border-radius:22px}
+.stat-ic{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;margin-bottom:12px}
+.stat.s0 .stat-ic{background:var(--t-pink);color:var(--pink-deep)}.stat.s1 .stat-ic{background:var(--t-teal);color:var(--teal-deep)}
+.stat.s2 .stat-ic{background:var(--t-gold);color:var(--berry)}.stat.s3 .stat-ic{background:var(--t-lav);color:#5B3FA8}
+.stat-n,.stat.s1 .stat-n{font-size:clamp(26px,2.6vw,38px);line-height:1.1;overflow-wrap:normal;word-break:keep-all;white-space:nowrap}
+.stat h3{font-size:clamp(15px,1.3vw,17px);margin:8px 0 0;line-height:1.3}
+.stat p{font-size:14px;line-height:1.5;margin:6px 0 0}
+@media(max-width:900px){.stats-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.stat-n,.stat.s1 .stat-n{font-size:clamp(19px,6vw,24px)}.stat,.stat.s1,.stat.s2,.stat.s3,.stat.s4{padding:18px 10px}.stat-ic{width:40px;height:40px;margin-bottom:8px}}
+@media(max-width:330px){.stats-g{grid-template-columns:1fr}}
+
+/* ---------- "Zeekaboo delivers" strip: heading on the left, the two delivery blocks side by side, equal size ---------- */
+.promo-strip .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:clamp(18px,3vw,40px);align-items:center;padding-block:clamp(28px,4vw,44px)}
+.ps-head{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.ps-k{width:auto}
+.ps-head h2{flex:none;font-size:clamp(24px,2.8vw,36px);line-height:1.15}
+.ps-head .btn{margin-top:6px}
+.promo-strip .ps-list{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:14px;align-items:stretch}
+.promo-strip.ps-n1 .ps-list{grid-template-columns:1fr}
+.promo-strip .ps-list li{align-items:flex-start;gap:14px;padding:18px 18px;min-height:100%;box-sizing:border-box}
+.promo-strip .ps-list .ps-ic{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.12)}
+.promo-strip .ps-ic svg{width:26px;height:26px;margin:0;position:static;align-self:center;justify-self:center}
+.promo-strip .ps-list b{font-size:clamp(15px,1.4vw,17px);line-height:1.3;margin-bottom:4px}
+.promo-strip .ps-list span{font-size:14px;line-height:1.45}
+@media(max-width:900px){.promo-strip .wrap{grid-template-columns:1fr}}
+@media(max-width:520px){.promo-strip .ps-list{grid-template-columns:1fr}}
+
+/* ---------- category menu: same width and left edge as the header on every screen ---------- */
+.catscroll{max-width:var(--page-width);margin:0 auto;padding:0 var(--page-side);box-sizing:border-box}
+.catscroll:not(.fits) .cats{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+@media(max-width:720px){.catscroll{gap:6px}.cbtn{width:34px;height:34px}.cats a{font-size:13.5px;padding:7px 12px;min-height:40px}.catscroll .cats{gap:8px}}
+@media(min-width:1024px){.catscroll .cats{gap:6px}.cats a{font-size:14px;padding:8px 12px}}
+/* very small phones: menu, logo and the two round buttons stay on one row */
+@media(max-width:360px){.hd{gap:8px}.logo-link{height:32px}.ibtn{width:40px;height:40px}.mbtn{width:40px;height:40px}.icons{gap:8px!important}}
+@media(max-width:320px){.logo-link{height:28px}}
+
+/* ---------- product cards on small phones (two cards side by side): nothing wraps or gets squeezed ---------- */
+.card .add{white-space:nowrap}
+.card .price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+@media(max-width:480px){
+  .grid{gap:12px}
+  .card .body{padding:12px 12px 14px}
+  .card .ag{font-size:12px}
+  .card h3{font-size:14.5px;min-height:2.6em}
+  .card .price b{font-size:16px}.card .price s{font-size:12.5px}
+  .card .add{font-size:13.5px;min-height:40px;padding:0 8px;width:100%}
+}
+@media(max-width:340px){.card .add{font-size:12.5px}.card h3{font-size:13.5px}}

@@ -1,21 +1,23 @@
-/* Zeekaboo loading screen.
-   • Every page: the Zeekaboo logo on a clean screen with a small progress line – but only if the page needs more than
-     ~0.3 s to start, so fast pages never flash it.
-   (The thin pink line that used to run along the top was removed: it shared the class name "done" with the order
-   confirmation box in checkout.css, which turned it into a thick pink bar over the header on every page change.)
-   Both disappear the moment the page's header and layout are drawn (the products then appear in place), so the
-   loader never waits longer than the page itself. Also used while an order is being placed (Z.loader.show / hide).
+/* Zeekaboo loading screen – the ONE loading indicator of the shop.
+   • Every page: the official Zeekaboo logo (from brand.js, drawn inline, so it is always there – it no longer waits
+     for a separate picture download, which is why it sometimes did not appear) on a white screen with a small
+     progress line – but only if the page needs more than ~0.3 s, so fast pages never flash it.
+   • It stays until the page content (toys, product, form…) is drawn, then fades out – no second "Loading…" text
+     appears after it (removed from site.js / navigation.js). Created once per page, so it can never appear twice.
+   • Safety: it never stays longer than 8 s, and the back / forward button never shows it again.
+   Also used while an order is being placed (Z.loader.show / hide).
    Style: assets/css/store/premium.css (#zk-loader) */
 (function () {
   'use strict';
   const Z = (window.ZKS = window.ZKS || {});
   const root = document.body.getAttribute('data-root') || '';
 
+  if (document.getElementById('zk-loader')) return; // already on the page: never a second loader
   const el = document.createElement('div');
   el.id = 'zk-loader';
   el.setAttribute('role', 'status');
   el.setAttribute('aria-live', 'polite');
-  el.innerHTML = `<div class="zk-in"><img class="lg" src="${root}assets/images/logo.svg" alt="Zeekaboo" width="240" height="63" fetchpriority="high" decoding="sync"><div class="bar"></div><p></p><span class="sr">Loading…</span></div>`;
+  el.innerHTML = `<div class="zk-in"><span class="lg">${window.ZK_LOGO_SVG || `<img src="${root}assets/images/logo.svg" alt="Zeekaboo" width="240" height="63">`}</span><div class="bar"></div><p></p><span class="sr">Loading…</span></div>`;
   document.body.prepend(el);
   el.classList.add('boot', 'on');
 
