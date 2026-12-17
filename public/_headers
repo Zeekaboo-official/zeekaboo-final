@@ -16,10 +16,14 @@
   X-XSS-Protection: 0
 
 # Caching (HTML pages are always re-checked, so they pick up every deployment at once):
-# • CSS and JavaScript: the pages load them with a version tag (?v=…, written by tools/pages.js from the file's
-#   content), so a changed file gets a new address – browsers may keep them for a year.
+# • storefront CSS and JavaScript (/_next/static/…): Next.js puts the file's fingerprint in its name, so a changed
+#   file gets a new address – browsers may keep them for a year.
+# • admin panel CSS and JavaScript: the admin pages load them with a version tag (?v=…, written by tools/pages.js
+#   from the file's content) – also kept for a year. (assets/pay.css has no rule: it is re-checked on each visit.)
 # • fonts: 30 days · images and icons: 1 day, then re-checked in the background
 # • home page toy video clips and their pictures (assets/videos/): 7 days
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
 /assets/css/*
   Cache-Control: public, max-age=31536000, immutable
 /assets/js/*

@@ -77,7 +77,7 @@ On a phone, the ☰ button opens the menu.
 
 ## Pages
 - Edit the text of Shipping, Returns, Privacy, Terms, Contact and About. Leave an empty line between paragraphs.
-- **+ Add page** creates a new page at `/pages/page.html?slug=link-name`.
+- **+ Add page** creates a new page at `/page/link-name` (for example `/page/gift-wrapping`).
 
 ## Settings (owner only)
 - **Store:**

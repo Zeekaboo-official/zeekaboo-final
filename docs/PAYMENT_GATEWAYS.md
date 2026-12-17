@@ -43,7 +43,7 @@ PayFast is run by APPS. It accepts Visa and Mastercard cards, JazzCash, Easypais
 3. **On Cloudflare:** Workers & Pages → zeekaboo-final → Settings → Variables and Secrets → add the secrets
    `PAYFAST_MERCHANT_ID` and `PAYFAST_SECURED_KEY`. `PAYFAST_MODE` (`sandbox` / `live`), `PAYFAST_MERCHANT_NAME` and `BASE_URL`
    are in `wrangler.jsonc` → `vars`. Then redeploy (docs/CLOUDFLARE_DEPLOYMENT.md, step 8).
-   **On a Node.js host (e.g. Hostinger):** add the environment variables, then redeploy or restart:
+   **On your computer (`npm run dev:node`, testing only):** add them to `.env`:
    ```
    PAYFAST_MERCHANT_ID=your-merchant-id
    PAYFAST_SECURED_KEY=your-secured-key
@@ -86,7 +86,8 @@ To add a direct gateway later:
 2. Register it in `backend/services/payments/index.js` and in `paymentMethods()` in `backend/services/orders.js`.
 3. Add its routes in `backend/routes/payments.routes.js` and `backend/controllers/payments.controller.js`.
 4. Allow `'<name>'` in the `orders_method_chk` constraint with a new migration file.
-5. Add its label in `public/assets/js/store/core.js` (`Z.METHOD`).
+5. Add its label in `src/lib/format.ts` (`METHOD`, and `PAYOPT` if it is a new checkout choice) and its option in
+   `src/components/checkout/Checkout.tsx`.
 
 What you'll need from each provider:
 - **JazzCash:** Merchant ID, Password and Integrity Salt from the JazzCash merchant portal.

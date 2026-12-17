@@ -17,7 +17,7 @@ The app now uses **PostgreSQL** (13 or newer) through the `pg` driver. Only the 
 | `database/mysql/001_schema.mysql.sql` | The old MySQL schema, kept for reference |
 | SQL inside `backend/services`, `backend/controllers`, `backend/routes`, `backend/app.js`, `backend/db/seed.js`, `backend/scripts/create-admin.js` | MySQL-only syntax rewritten for PostgreSQL. The queries do the same thing. See the table below |
 | `backend/scripts/migrate-from-mysql.js` | **New:** one-time copy of your MySQL data into PostgreSQL |
-| `.env.example`, `README.md`, `docs/HOSTINGER_DEPLOYMENT.md`, this file | Updated instructions |
+| `.env.example`, `README.md`, `docs/HOSTINGER_DEPLOYMENT.md` (now in `docs/archive/`), this file | Updated instructions |
 
 **SQL conversions:**
 
@@ -138,7 +138,10 @@ Your real production data has **not** been copied: that happens when you run the
 
 ## 5. Hostinger
 
-Hostinger's Web and Cloud hosting plans (including Node.js web apps) provide **MySQL only**. PostgreSQL is offered on **VPS** plans. With a Node.js web app on Hostinger, use an **external PostgreSQL provider** (section 3). Hostinger's Node.js app dashboard can connect a Supabase database directly. See `docs/HOSTINGER_DEPLOYMENT.md`.
+> **Since version 5 (December 2026)** the customer pages are a Next.js app that runs on the Cloudflare Worker, so the
+> shop is no longer hosted on Hostinger. This section is kept for reference; the old guide is in `docs/archive/`.
+
+Hostinger's Web and Cloud hosting plans (including Node.js web apps) provide **MySQL only**. PostgreSQL is offered on **VPS** plans. With a Node.js web app on Hostinger, use an **external PostgreSQL provider** (section 3). Hostinger's Node.js app dashboard can connect a Supabase database directly. See `docs/archive/HOSTINGER_DEPLOYMENT.md`.
 
 ## 6. Cloudflare (Hyperdrive)
 

@@ -9,16 +9,23 @@ admin panel) runs on a **Cloudflare Worker** that deploys from your **GitHub rep
 customers are stored in a **PostgreSQL database at Neon**. Every step below is done in a web browser.
 
 ```
-Customer → Cloudflare Worker "zeekaboo" (this project, from GitHub)
-              ├─ website files (public/)            served by Cloudflare
-              ├─ API, checkout, admin (backend/)    Express app
+Customer → Cloudflare Worker (this project, from GitHub; worker/index.js)
+              ├─ static files (public/ + storefront scripts)   served by Cloudflare from .open-next/assets
+              ├─ customer pages (src/, Next.js)                 drawn by the Worker for every visit
+              ├─ API, checkout, payments, admin (backend/)      Express app
               ├─ Hyperdrive  ──────────────────────→ Neon PostgreSQL (orders, products, customers, settings)
               └─ R2 bucket "zeekaboo-uploads"       product / category / banner photos, payment screenshots
 PayFast (card & wallet payments) ⇄ /pay/payfast/… on your site
 ```
 
-> **Why not Pages "Upload assets"?** That button only accepts plain website files. Saving orders, the admin panel
-> and checking PayFast payments need server code and a database, which run on a Worker.
+> **Why not Pages "Upload assets"?** That button only accepts plain website files. The customer pages, saving
+> orders, the admin panel and checking PayFast payments need server code and a database, which run on a Worker.
+
+> **Worker name.** `wrangler.jsonc` → `"name"` is currently **`zeekaboo-final`**, while these guides call the Worker
+> "zeekaboo". Workers Builds deploys to the Worker named in `wrangler.jsonc`, so the two must match: before the first
+> build, check the name of the Worker that is connected to your repository (Workers & Pages) and, if it is different,
+> change `"name"` in `wrangler.jsonc` to that name (or rename nothing and let the connected Worker be `zeekaboo-final`).
+> This was not changed in version 5, because it decides which live Worker is replaced.
 
 **Accounts you need**
 - **Cloudflare**, with the **Workers Paid plan ($5/month)**: Workers & Pages → Plans. It is required: logins check
@@ -52,23 +59,36 @@ PayFast (card & wallet payments) ⇄ /pay/payfast/… on your site
 
 1. Open **github.com/Zeekaboo-official/zeekaboo**.
 2. Delete what is there now (old files and folders): open each one → "…" → **Delete file / Delete directory** → **Commit changes**.
-3. **Add file → Upload files** (GitHub takes at most 100 files per upload. Upload in batches as in docs/LIVE_DEPLOYMENT.md, Step 5). Unzip this project's ZIP on your computer, open the `Zeekaboo-Website` folder,
-   select **everything inside it** (`backend`, `database`, `docs`, `public`, `tools`, `worker`, `package.json`,
-   `package-lock.json`, `wrangler.jsonc`, `server.js`, `README.md`, `.env.example`, `.dev.vars.example`, `.gitignore`)
-   and drag it in.
+3. Unzip this project's ZIP on your computer and upload **everything inside its top folder**: `backend`, `database`,
+   `docs`, `public`, `src`, `tests`, `tools`, `worker`, `next.config.ts`, `open-next.config.ts`, `tsconfig.json`,
+   `package.json`, `package-lock.json`, `wrangler.jsonc`, `server.js`, `README.md`, `.env.example`,
+   `.dev.vars.example`, `.gitignore`.
+   The easiest way is **GitHub Desktop** (clone the repository, copy the files in, Commit, Push): it has no file
+   limit. The website's **Add file → Upload files** takes at most 100 files per upload, so there it has to be done
+   in batches (docs/LIVE_DEPLOYMENT.md, Step 5). Files whose name starts with a dot are hidden on Mac / Windows:
+   show hidden files so `.gitignore` is uploaded too.
    `package.json` and `wrangler.jsonc` must be at the top level of the repository, not inside a folder.
-4. Open `wrangler.jsonc` on GitHub → ✏️ (edit) → replace `PASTE-YOUR-HYPERDRIVE-ID-HERE` with the ID from step 2 → **Commit changes**.
+4. Open `wrangler.jsonc` on GitHub → ✏️ (edit) → under `hyperdrive`, put the ID from step 2 in `"id"` (it currently
+   holds the ID of the existing zeekaboo.com Hyperdrive configuration; keep it if that is your account) → **Commit changes**.
 
 Cloudflare starts a build when you commit. The first one may fail because the secrets from step 5 are not there yet.
 That's fine.
 
 ## Step 5: Settings and secrets in Cloudflare
 
-Cloudflare → **Workers & Pages → zeekaboo → Settings**.
+Cloudflare → **Workers & Pages → your Worker → Settings**.
 
 **Build** (Settings → Build): Git repository `Zeekaboo-official/zeekaboo`, branch `main`, **Build command: empty**,
 **Deploy command: `npx wrangler deploy`**, **Root directory: `/`**. Nothing to install by hand: Cloudflare installs the
-packages listed in `package.json` itself.
+packages listed in `package-lock.json` itself (including the build tools in `devDependencies`, which are needed).
+
+**Build variable** (Settings → Build → **Variables and secrets**, *not* the Worker's runtime variables): `NODE_VERSION`
+= `22`. The storefront (Next.js 16) needs Node.js 20.9 or newer to build.
+
+What happens on every commit: Cloudflare runs `npm ci`, then `npx wrangler deploy`, which runs the build command in
+`wrangler.jsonc` (`node tools/pages.js && npx opennextjs-cloudflare build`: admin pages, then the storefront into
+`.open-next/`), bundles the Worker and uploads it with the static files from `.open-next/assets`. A build takes about
+2–4 minutes.
 
 **Variables and Secrets** → **+ Add** → Type **Secret** for each:
 
@@ -87,9 +107,11 @@ Settings that are not secret (address of the site, PayFast test/live mode…) ar
 ## Step 6: Deploy and check
 
 1. **Deployments** tab → open the latest build → **Retry build** (or commit any small change on GitHub).
-2. The build log should end with **Success**, after `Total Upload…` and the list of bindings (HYPERDRIVE, UPLOADS, IMAGES, ASSETS).
-3. Open **https://zeekaboo.zeekaboo-official.workers.dev/healthz** → `{"ok":true}` means the site reached the database.
-4. Open the home page: header, slider, categories and 16 products should show.
+2. The build log should show `OpenNext build complete`, then end with **Success**, after `Total Upload…` (about
+   7 MB, 1.5 MB compressed) and the list of bindings (HYPERDRIVE, UPLOADS, IMAGES, ASSETS).
+3. Open **https://<worker-name>.zeekaboo-official.workers.dev/healthz** → `{"ok":true,"database":"ok"}` means the site reached the database.
+4. Open the home page: header, slider, categories and products should show. Then a product, **All toys** with a
+   filter, the cart, and `/checkout`.
 5. Open **/admin/**, log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`. Your owner account is created on the first visit.
    Then **delete the `ADMIN_PASSWORD` secret** in Cloudflare.
 
@@ -123,7 +145,7 @@ filled in). The card option never appears without a working PayFast connection.
 
 1. Cloudflare → **Add a domain** → enter `zeekaboo.com` (or yours) → Free plan → change the nameservers at your domain
    registrar to the two Cloudflare shows.
-2. **Workers & Pages → zeekaboo → Settings → Domains & Routes → Add → Custom domain** → `zeekaboo.com` (and `www.zeekaboo.com`).
+2. **Workers & Pages → your Worker → Settings → Domains & Routes → Add → Custom domain** → `zeekaboo.com` (and `www.zeekaboo.com`).
 3. `BASE_URL` in `wrangler.jsonc` is already `https://zeekaboo.com`. If you use another domain, change it on GitHub → commit, and update the PayFast URLs too.
 4. For visitors in Pakistan: in the domain's settings turn **Speed → Settings → HTTP/3 (with QUIC) off**, and under
    **SSL/TLS → Edge Certificates** turn **TLS 1.3 off** (Minimum TLS 1.2). This avoids connection resets on some providers.
@@ -136,9 +158,13 @@ filled in). The card option never appears without a working PayFast connection.
 |---|---|
 | Build log: "Could not resolve…" or a Hyperdrive error | `wrangler.jsonc` still has `PASTE-YOUR-HYPERDRIVE-ID-HERE`, or the ID is wrong (step 2/4) |
 | Build log: "R2 bucket not found" | Create `zeekaboo-uploads` (step 3) |
-| Build log: name mismatch | `"name"` in `wrangler.jsonc` must be the Worker's name (`zeekaboo`) |
+| Build log: name mismatch, or a second Worker appears | `"name"` in `wrangler.jsonc` must be the name of the Worker connected to the repository (see "Worker name" at the top) |
+| Build log: `You are using Node.js 18…` / Next.js needs a newer Node | Add the build variable `NODE_VERSION` = `22` (step 5) and retry the build |
+| Build log: `opennextjs-cloudflare: not found` / `next: not found` | `package-lock.json` was not uploaded, or the packages were installed without devDependencies. Upload `package-lock.json`; don't set `NODE_ENV=production` as a *build* variable |
+| Build log: TypeScript or "Module not found" error in `src/…` | a file under `src/` is missing or was edited with a mistake: compare with the ZIP, or run `npm run typecheck` on your computer |
+| Pages look unstyled, `/_next/static/…` gives 404 | the build did not finish: open the build log; never upload `.open-next/` or `.next/` by hand |
 | `/healthz` shows `"ok":false` | Wrong connection string in Hyperdrive, or pooling was on. Edit the Hyperdrive configuration and paste the direct string |
-| Pages say "could not load" / `relation … does not exist` | `database/setup.sql` was not run in Neon (step 1) |
+| Pages say "could not load" / "Something went wrong" / `relation … does not exist` | `database/setup.sql` was not run in Neon (step 1), or `/healthz` is not ok |
 | Error 1102 on login | You are on the Workers Free plan. Upgrade to Workers Paid |
 | Admin login says wrong password | Check `ADMIN_EMAIL` / `ADMIN_PASSWORD` secrets, then retry the build. To reset a password later, set `ADMIN_RESET=true` with the new `ADMIN_PASSWORD`, open the site once, then delete both |
 | Logged out right after logging in | `BASE_URL` must be the exact address you open (https) |
@@ -146,4 +172,4 @@ filled in). The card option never appears without a working PayFast connection.
 | No bank transfer option | Fill in "Accounts for bank / wallet transfer" in Admin → Settings |
 | ERR_CONNECTION_RESET / ERR_QUIC_PROTOCOL_ERROR | Your internet provider; test on mobile data and use your own domain (step 9) |
 
-Live logs: Workers & Pages → zeekaboo → **Observability** (turn on Workers Logs there if you want to see errors).
+Live logs: Workers & Pages → your Worker → **Observability** (turn on Workers Logs there if you want to see errors).

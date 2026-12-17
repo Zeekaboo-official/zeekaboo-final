@@ -5,8 +5,12 @@ For **your** setup: the shop lives at **https://zeekaboo.com** on **Cloudflare**
 (already connected to Cloudflare through **Hyperdrive**). Everything below is done in a web browser: Cloudflare, Neon and GitHub.
 No terminal is needed. Optional terminal commands are in Appendix B.
 
-Related documents: `docs/PROJECT_REPORT.md` (what is in the project, what changed, test results) ·
+Related documents: `docs/MODERNIZATION_REPORT_DEC17.md` (version 5: what changed, test results) ·
+`docs/archive/PROJECT_REPORT.md` (the earlier move from Pages to the Worker) ·
 `docs/CLOUDFLARE_DEPLOYMENT.md` (the same steps for a brand-new setup) · `docs/PAYMENT_GATEWAYS.md` · `docs/ADMIN_GUIDE.md`.
+
+> **Already running the Worker version (4.x) on zeekaboo.com?** Then you only need **Part 6 – Updating to version 5**
+> at the end of this guide. Parts 1–5 describe the first move from the old Pages site.
 
 ---
 
@@ -34,7 +38,8 @@ Customer's browser ──https──▶ zeekaboo.com  (Cloudflare, your domain, 
                                    │
                                    ▼
                         Cloudflare Worker "zeekaboo"   (one deployment = website + server)
-                        ├─ public/   → website files, sent as they are (no build step)
+                        ├─ public/   → static files (images, fonts, admin panel), sent as they are
+                        ├─ src/      → customer pages (Next.js), drawn by the Worker for every visit
                         ├─ /api/…    → backend/ (Express): products, cart prices, checkout, accounts, admin
                         ├─ /pay/…    → PayFast return + payment notifications (signature checked)
                         ├─ Hyperdrive ──▶ Neon PostgreSQL  (orders, products, customers, settings, sessions)
@@ -111,24 +116,29 @@ stops with an error, without changing anything, if the content is already there.
 ### Step 5 – Upload the project to GitHub
 **Risk: none for the live site.** Commits trigger a build of the Worker, not of your Pages site.
 
-GitHub's website accepts **at most 100 files per upload**, and this project has 193 files, so upload in **3 batches**.
-Unzip the project first and work from the `Zeekaboo-Website` folder.
+GitHub's website accepts **at most 100 files per upload**, and this project has about 275 files, so upload in
+**4 batches** (or use **GitHub Desktop**, which has no limit: Part 4). Unzip the project first and work from the
+`Zeekaboo-Website` folder. Turn on "show hidden files" (Windows: File Explorer → View → Hidden items; Mac: Cmd+Shift+.)
+so the files starting with a dot are visible.
 
 1. **Clear the repository:** open `github.com/Zeekaboo-official/zeekaboo`. Delete old files/folders from earlier
    attempts (open each → **…** → **Delete file** / **Delete directory** → **Commit changes**).
-2. **Batch 1 (83 files):** on the repository's main page → **Add file → Upload files** → drag in the folders
-   `backend`, `database`, `docs`, `tools`, `worker` and the files `package.json`, `package-lock.json`, `wrangler.jsonc`,
-   `server.js`, `README.md`, `.env.example`, `.dev.vars.example`, `.gitignore` → **Commit changes**.
-3. **Batch 2 (36 files):** open this address in your browser:
+2. **Batch 1 (about 90 files):** on the repository's main page → **Add file → Upload files** → drag in the folders
+   `backend`, `database`, `tools`, `worker` and the files `package.json`, `package-lock.json`, `wrangler.jsonc`,
+   `next.config.ts`, `open-next.config.ts`, `tsconfig.json`, `server.js`, `README.md`, `.env.example`,
+   `.dev.vars.example`, `.gitignore` → **Commit changes**.
+3. **Batch 2 (about 55 files):** drag in the folders `docs` and `tests` → **Commit changes**. Then open this address:
    `https://github.com/Zeekaboo-official/zeekaboo/upload/main/public`
    (it uploads into a `public` folder). From your `public` folder drag in **everything except `assets`**: the
-   folders `admin`, `pages` and the files `index.html`, `_headers` → **Commit changes**.
-4. **Batch 3 (74 files):** open `https://github.com/Zeekaboo-official/zeekaboo/upload/main/public` again → drag in the
+   folders `admin`, `pages` and the file `_headers` → **Commit changes**.
+4. **Batch 3 (about 50 files):** open `https://github.com/Zeekaboo-official/zeekaboo/upload/main/public` again → drag in the
    **`assets`** folder → **Commit changes**.
-5. **Check:** the repository's top level shows `backend`, `database`, `docs`, `public`, `tools`, `worker`,
-   `package.json`, `wrangler.jsonc`…, and `public/assets/js/store/core.js` exists.
-6. **Paste the Hyperdrive ID:** open `wrangler.jsonc` on GitHub → ✏️ → replace `PASTE-YOUR-HYPERDRIVE-ID-HERE`
-   with the ID from Step 4 → **Commit changes**.
+5. **Batch 4 (about 85 files):** on the repository's main page → **Add file → Upload files** → drag in the **`src`**
+   folder → **Commit changes**. (Builds started by batches 1–3 fail because `src` is missing; that is expected.)
+6. **Check:** the repository's top level shows `backend`, `database`, `docs`, `public`, `src`, `tests`, `tools`,
+   `worker`, `package.json`, `wrangler.jsonc`, `next.config.ts`…, and `src/app/layout.tsx` exists.
+7. **Hyperdrive ID:** open `wrangler.jsonc` on GitHub and check that `"id"` under `hyperdrive` is the ID from Step 4
+   (✏️ → change it → **Commit changes** if not).
 
 (Easier for the future: install **GitHub Desktop**. It has no file limit. See Part 4.)
 
@@ -140,7 +150,11 @@ Workers & Pages → **zeekaboo** → **Settings**.
 
 **Build:** Git repository `Zeekaboo-official/zeekaboo`, branch `main` · **Build command:** *(empty)* ·
 **Deploy command:** `npx wrangler deploy` · **Root directory:** `/`. Cloudflare installs the packages from
-`package.json` itself.
+`package-lock.json` itself; `npx wrangler deploy` then builds the customer pages (OpenNext) and uploads everything.
+**Build variables** (Settings → Build → Variables and secrets): add `NODE_VERSION` = `22` (Next.js needs Node.js 20.9+).
+
+**Worker name:** `"name"` in `wrangler.jsonc` is `zeekaboo-final`. It must be the name of the Worker connected to the
+repository: if your Worker is called `zeekaboo`, change `"name"` to `"zeekaboo"` on GitHub before the build.
 
 **Variables and Secrets** → **+ Add** → Type **Secret** (values are hidden after saving):
 
@@ -157,16 +171,16 @@ Workers & Pages → **zeekaboo** → **Settings**.
 `NODE_ENV=production`, `STORAGE_DRIVER=r2`, `TRUST_PROXY=true`, `UPLOAD_MAX_MB=8`, `SMTP_PORT=465`, `SMTP_SECURE=true`,
 `PAYFAST_MODE=sandbox`, `PAYFAST_MERCHANT_NAME=Zeekaboo`.
 **Not used on Cloudflare:** `DATABASE_URL`, `DB_*`, `PORT`, `UPLOAD_DIR` (these are for the Node.js-hosting option).
-**Frontend variables:** none. The website files contain no keys or passwords.
+**Frontend variables:** none. The customer pages and website files contain no keys or passwords.
 
 > Add secrets here only, as type **Secret**. Plain-text variables added in the dashboard are replaced by
 > `wrangler.jsonc` on every deploy; secrets are kept.
 
 ### Step 7 – Deploy and test on the Worker's own address (live site untouched)
 1. **Deployments** tab → latest build → **Retry build** (or commit any small change on GitHub).
-2. The build log should show `Total Upload…`, the bindings (`env.HYPERDRIVE`, `env.UPLOADS`, `env.IMAGES`,
+2. The build log should show `OpenNext build complete`, `Total Upload…`, the bindings (`env.HYPERDRIVE`, `env.UPLOADS`, `env.IMAGES`,
    `env.ASSETS`) and end with **Success**. Errors: see Part 5.
-3. Open `https://zeekaboo.zeekaboo-official.workers.dev/healthz` → `{"ok":true}` = the Worker reached Neon.
+3. Open `https://<worker-name>.zeekaboo-official.workers.dev/healthz` → `{"ok":true,"database":"ok"}` = the Worker reached Neon.
    If PTCL gives *connection reset*, use **mobile data** (Part 5).
 4. Open the home page on that address and click around (categories, a product, add to cart).
 5. Open `/admin/` → log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`. Your owner account is created on this first visit.
@@ -210,8 +224,9 @@ In **Admin → Settings → Payments**:
 
 ### Step 11 – Test the live site (checklist)
 - [ ] `https://zeekaboo.com/healthz` → `{"ok":true}`; `http://` redirects to `https://`; `www` works
-- [ ] Home: dark announcement bar, sticky header, category arrows + auto-scroll, banner changes by itself
-- [ ] Category page, search (e.g. "car"), product page, **Add to cart**, **Buy now**, cart drawer (+/−, remove)
+- [ ] Home: announcement bar, sticky header, category bar, hero slides change by themselves, product rows
+- [ ] **All toys** with filters (age, price, in stock) and sorting, a category page, search (e.g. "car"), product page
+      (photos, zoom), **Add to cart**, **Buy now**, cart drawer (+/−, remove)
 - [ ] Checkout: empty form shows messages; choosing a city sets the province; shipping fee changes for other cities
 - [ ] **COD order** → confirmation page with order number → appears in **Admin → Orders** → change status
 - [ ] **Bank transfer order** (after Step 10) → account details shown → add a transaction ID on the order page → visible in admin
@@ -237,7 +252,8 @@ customers, products and photos (in Neon and R2) stay as they are.
 | You want to… | Do this |
 |---|---|
 | Change products, prices, stock, slides, pages, settings | **Admin panel.** No deploy needed |
-| Change design or text in the website files (`public/…`) | Edit the file on GitHub (✏️) or upload the changed file into the same folder → **Commit** → Cloudflare rebuilds in 1–2 min |
+| Change design or text of customer pages (`src/…`) | Edit the file on GitHub (✏️) or upload the changed file into the same folder → **Commit** → Cloudflare rebuilds in 2–4 min. Where things are: README section 9 |
+| Change images, fonts or the admin panel (`public/…`) | Same: commit on GitHub |
 | Change server code (`backend/…`) | Same: commit on GitHub. Each deploy is a new version |
 | Change a secret | Worker → Settings → Variables and Secrets → edit → then **Deployments → Retry** (or any commit) |
 | Change `BASE_URL`, `PAYFAST_MODE` | Edit `wrangler.jsonc` on GitHub → commit |
@@ -262,7 +278,10 @@ customers, products and photos (in Neon and R2) stay as they are.
 | Build: Hyperdrive error / "PASTE-YOUR-HYPERDRIVE-ID-HERE" | Paste the real ID into `wrangler.jsonc` (Step 5.6) |
 | Build: R2 bucket not found | Create `zeekaboo-uploads` (Step 4) |
 | Build: error about `images` / Images binding | Images is not enabled on the account: Cloudflare → Images → enable, or delete the 3-line `"images"` block in `wrangler.jsonc` (photos are then stored as uploaded) |
-| Build: name mismatch | `"name"` in `wrangler.jsonc` must be `zeekaboo` (the Worker's name) |
+| Build: name mismatch, or a second Worker appears | `"name"` in `wrangler.jsonc` must be the name of the Worker connected to the repository (Step 6) |
+| Build: Node.js version error from Next.js | Build variable `NODE_VERSION` = `22` (Step 6) |
+| Build: `opennextjs-cloudflare: not found` | `package-lock.json` missing from GitHub, or `NODE_ENV=production` set as a *build* variable (remove it) |
+| Build: error in a `src/…` file | That file is missing or was edited with a mistake; compare with the ZIP |
 | `/healthz` → `{"ok":false}` | Hyperdrive can't reach Neon: wrong/expired connection string or pooled string → edit the Hyperdrive configuration |
 | "could not load" / `relation "products" does not exist` | Step 3 not done |
 | Error 1102 on login | Not on Workers Paid (Step 2) |
@@ -288,20 +307,50 @@ customers, products and photos (in Neon and R2) stay as they are.
 - **Migration 002** only **adds** columns to `orders` (first/last name, province, area, street, house, postal code,
   shipping method), each with a default value. It doesn't change or remove existing data.
 - **Starting content:** `database/seed.sql` (Neon SQL Editor) = `npm run seed` (terminal).
-- **Server entry points:** `worker/index.js` (Cloudflare) and `server.js` (Node.js hosting). Both run the same Express
-  app in `backend/app.js`.
+- **Server entry points:** `worker/index.js` (Cloudflare: routing, storefront, backend) and `server.js` (Express alone
+  on Node.js, for local development). Both run the same Express app in `backend/app.js`. Since version 5 the customer
+  pages are a Next.js app that runs only on the Cloudflare Worker; a Node.js-only host (e.g. Hostinger) can no longer
+  serve the full shop.
 - **API:** `/api/boot.js`, `/api/products`, `/api/cart/quote`, `/api/orders`, `/api/track`, `/api/pages/:slug`,
   `/api/account/*`, `/api/admin/*`, `/pay/payfast/*`, `/healthz`.
 
 ## Appendix B – Optional terminal commands (on your own computer, never needed for the steps above)
 
-Install Node.js 20+ first. Run these in the unzipped `Zeekaboo-Website` folder.
+Install Node.js 22 (20.9 or newer) first. Run these in the unzipped `Zeekaboo-Website` folder.
 
 | Command | What it does | Result |
 |---|---|---|
 | `npm ci` | installs the exact packages from `package-lock.json` | `added … packages` |
-| `npm run build` | checks all files and builds the Worker into `dist/` without uploading | `✓ …`, `--dry-run: exiting now.` |
+| `npm run build` | checks all files, builds the customer pages and the Worker into `dist/` without uploading | `✓ …`, `--dry-run: exiting now.` |
 | `npx wrangler login` then `npx wrangler deploy` | deploys from your computer instead of GitHub | the Worker's address |
 | `DATABASE_URL="postgresql://…neon…" npm run migrate` | applies only migration files not yet applied (safe to repeat) | `Database is up to date.` |
 | `pg_dump --format=custom "postgresql://…neon…" > zeekaboo-backup.dump` | full database backup to a file | a `.dump` file |
 | `npx wrangler tail` | live logs of the deployed Worker | one line per request |
+
+---
+
+## Part 6 – Updating the live Worker to version 5 (new storefront)
+
+Version 5 replaces the customer pages (new design, Next.js). The database, the admin panel, payments, secrets,
+Hyperdrive, R2 and the domain stay as they are. **No database change and no new secret is needed.**
+
+1. **Backup (2 min):** Neon → Branches → Create branch `before-v5` (nothing is changed in the database, this is only a
+   safety copy). In Workers & Pages → your Worker → **Deployments**, note the current live version: it is your rollback.
+2. **Worker name:** compare `"name"` in this ZIP's `wrangler.jsonc` (`zeekaboo-final`) with the name of your live
+   Worker. If they differ, change `"name"` in the ZIP's `wrangler.jsonc` to your Worker's name **before** uploading.
+   Also check that `"id"` under `hyperdrive` and `"bucket_name"` under `r2_buckets` match your live ones (they are the
+   same values as in version 4).
+3. **Build variable:** Worker → Settings → Build → Variables and secrets → add `NODE_VERSION` = `22`.
+4. **Test first on a branch (recommended):** with GitHub Desktop create a branch `v5`, copy the ZIP's files in
+   (replacing the old ones, and **deleting** the files that version 5 removed: `public/index.html`,
+   `public/assets/js/store/`, `public/assets/css/store/`, `public/assets/js/site.js`, `site-config.js`, `brand.js`,
+   and every `public/pages/*.html` except `404.html`), commit and push. If **non-production branch builds** are on
+   (Settings → Build → Branch control), Cloudflare builds a **preview version** with its own address: run the
+   checklist of Step 11 there. (Previews use the same live database: place test orders only with COD and cancel them.)
+5. **Go live:** merge `v5` into `main` (GitHub → Pull requests → New → Merge), or upload the files to `main` as in
+   Step 5 (remove the old files listed above first). The build takes 2–4 minutes; visitors switch over instantly.
+6. **Check** the Step 11 checklist on `https://zeekaboo.com`.
+7. **If anything is wrong:** Deployments → the version from point 1 → **Rollback** (instant; the database was not
+   changed, so nothing else needs undoing). Old shop links (`/p/…`, `/c/…`, `/pages/….html`) redirect to the new
+   addresses, so customers' saved links keep working.
+

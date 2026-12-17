@@ -24,8 +24,8 @@
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><label class="checks"><input type="checkbox" name="published"${r.published === false ? '' : ' checked'}> Show on the website</label>
         <button class="btn" type="submit">${r.id ? 'Save' : 'Add review'}</button>${r.id ? `<button class="btn danger" type="button" data-rdel="${r.id}">Delete</button>` : ''}</div></form>`;
     main().innerHTML = top('Customers') + tabs('reviews') + `<div class="card">
-      ${d.ready ? '' : '<div class="msg warn" style="margin-bottom:10px">The reviews table is not in the database yet. Run database/migrations/005_reviews.sql once in the Neon SQL Editor (see docs/UPDATE_DEC15_PART3_REPORT.md).</div>'}
-      ${d.ready && d.details === false ? '<div class="msg warn" style="margin-bottom:10px">To add a title, product, date and "Verified purchase" to reviews, run database/migrations/007_review_details.sql once in the Neon SQL Editor (see docs/UPDATE_DEC15_PART4_REPORT.md).</div>' : ''}
+      ${d.ready ? '' : '<div class="msg warn" style="margin-bottom:10px">The reviews table is not in the database yet. Run database/migrations/005_reviews.sql once in the Neon SQL Editor (see docs/archive/UPDATE_DEC15_PART3_REPORT.md).</div>'}
+      ${d.ready && d.details === false ? '<div class="msg warn" style="margin-bottom:10px">To add a title, product, date and "Verified purchase" to reviews, run database/migrations/007_review_details.sql once in the Neon SQL Editor (see docs/archive/UPDATE_DEC15_PART4_REPORT.md).</div>' : ''}
       <div class="msg warn" style="margin-bottom:12px">Only add reviews that customers really sent you, with their permission to show their name. The home page section stays hidden until at least one review is shown.</div>
       <h2 style="margin:0 0 8px">Add a review</h2>${form()}
       <h2 style="margin:18px 0 8px">Reviews (${d.items.length})</h2>${d.items.map(form).join('') || '<p class="muted">No reviews yet.</p>'}</div>`;
@@ -48,7 +48,7 @@
     const d = await api('/messages?' + q.toString());
     const st = q.get('status') || '';
     main().innerHTML = top('Customers') + tabs('messages') + `<div class="card">
-      ${d.ready ? '' : '<div class="msg warn" style="margin-bottom:10px">The messages table is not in the database yet. Run database/migrations/004_contact_messages.sql once in the Neon SQL Editor (see docs/UPDATE_DEC15_REPORT.md).</div>'}
+      ${d.ready ? '' : '<div class="msg warn" style="margin-bottom:10px">The messages table is not in the database yet. Run database/migrations/004_contact_messages.sql once in the Neon SQL Editor (see docs/archive/UPDATE_DEC15_REPORT.md).</div>'}
       <form class="filters" id="mf"><input type="hidden" name="view" value="messages"><input name="q" placeholder="Name, email or subject" value="${esc(q.get('q'))}">
         <select name="status"><option value="">All messages</option><option value="new"${st === 'new' ? ' selected' : ''}>Not answered</option><option value="done"${st === 'done' ? ' selected' : ''}>Answered</option></select><button class="btn" type="submit">Search</button></form>
       <p class="muted" style="margin:4px 0 10px">${d.unread} not answered · ${d.total} shown. Reply by email, phone or WhatsApp, then mark the message as answered.</p>
@@ -72,7 +72,7 @@
     const page = +(q.get('page') || 1);
     const d = await api('/subscribers?' + q.toString());
     main().innerHTML = top('Customers', `<a class="btn ghost" href="/api/admin/subscribers.csv" download>Download CSV</a>`) + tabs('subscribers') + `<div class="card">
-      ${d.ready ? '' : '<div class="msg warn" style="margin-bottom:10px">The newsletter table is not in the database yet. Run database/migrations/003_newsletter.sql once in the Neon SQL Editor (see docs/UPDATE_DEC15_REPORT.md, section 3).</div>'}
+      ${d.ready ? '' : '<div class="msg warn" style="margin-bottom:10px">The newsletter table is not in the database yet. Run database/migrations/003_newsletter.sql once in the Neon SQL Editor (see docs/archive/UPDATE_DEC15_REPORT.md, section 3).</div>'}
       <form class="filters" id="nf"><input type="hidden" name="view" value="subscribers"><input name="q" placeholder="Email" value="${esc(q.get('q'))}"><button class="btn" type="submit">Search</button>${q.get('q') ? '<a class="btn ghost" href="#/customers?view=subscribers">Clear</a>' : ''}</form>
       <p class="muted" style="margin:4px 0 10px">${d.total} ${d.total === 1 ? 'subscriber' : 'subscribers'}. To send them news, download the CSV and import it into your email tool, or email them yourself.</p>
       ${d.items.length ? `<div class="tbl"><table><thead><tr><th>Email</th><th>Form</th><th>Subscribed</th><th></th></tr></thead><tbody>
