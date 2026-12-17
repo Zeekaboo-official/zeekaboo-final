@@ -13,3 +13,7 @@
 .catimg img{width:96px;height:96px;object-fit:cover;border-radius:16px;border:2px solid var(--line);background:#fff}
 .bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:6px}.bar span{display:block;height:100%;background:var(--pink-deep,#D62D60);transition:width .3s}
 code{background:#F3F0F8;border-radius:5px;padding:1px 5px;font-size:.92em;word-break:break-word}
+
+/* Version 6: photo descriptions and credits under product photos */
+.imgs figure .ialt { width: 100%; margin-top: 6px; font-size: 12px; padding: 6px 8px; min-height: 0; }
+.imgs figure .icredit { display: block; font-size: 11px; margin-top: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

@@ -44,13 +44,20 @@ On a phone, the ☰ button opens the menu.
 - **Add or edit a product:**
   - Name, description, price, "was price" (shows a sale price), stock and SKU.
   - Show in store, Top pick (home page), category, ages and badge.
-  - Cartoon picture and colour, used when the product has no photo.
+  - Cartoon picture and colour, used when the product has no photo (the product page labels it "Illustration · photo coming soon").
+  - **Product page details** (after the database update `009_catalog_v6.sql`): **brand**, **type** (groups toys inside the
+    category in the menu and the filters, e.g. "Building blocks"), **key features** (one per line), **specifications**
+    (one per line as `Label: value`), **search words** and an optional search-engine title and description.
 - **Photos:**
   - Drag photos in, or choose up to 8 at a time, with a maximum of 12 per product. JPG, PNG, WebP or GIF, up to 8 MB each.
   - On a new product, the photos upload when you save it.
   - The first photo is the main one. Use ← → to reorder, ↻ to replace a photo with a new file, and ✕ to delete it.
   - Photos are checked, resized and saved as WebP automatically.
-- **Delete** removes the product and its photos. Past orders keep the product's name and price.
+  - Under each photo, describe what it shows ("Red wooden train with three carriages"). It is read to blind visitors and
+    used by search engines. Saved when you leave the box.
+  - **Many toys at once:** Products → Import → photos named by SKU (`ZKC-BT-01.jpg` main photo, `ZKC-BT-01-2.jpg`…).
+- **Delete** removes the product and its photos. Past orders keep the product's name and price. A toy that is in
+  orders asks a second time: usually it is better to hide it (switch off "Show in shop").
 
 ## Inventory
 - **Totals:** units in stock, stock value, low-stock count and sold-out count.
@@ -65,6 +72,20 @@ On a phone, the ☰ button opens the menu.
 - Name, link name, description, cartoon picture and colour, two side pictures, order, and shown/hidden.
 - **Photo (optional):** after saving a category, choose a photo. It replaces the cartoon on the home page category tile. Use Remove photo to go back to the cartoon.
 - Deleting a category keeps its products, with no category.
+
+## Brands
+- Name, link name (`/brand/<link-name>`), short description, logo (only logos you may use), order, "On the home page"
+  (shown first in "Shop by brand") and shown/hidden.
+- Choose a product's brand in the product form, or add a `brand` column to the product CSV (a new brand name is added
+  automatically).
+- A brand appears in the shop (filters, brand page, home page) once it has at least one toy that is shown.
+- Deleting a brand keeps its products, with no brand.
+- Needs the database update `database/migrations/009_catalog_v6.sql`; until then this screen says so.
+
+## Reviews of a product
+- Customers can now write a review on a product page (stars, name, text, optional order number). Like the home page
+  form, it is **not shown** until you publish it in Customers → Reviews. Published reviews with stars give the product
+  its star rating (on the product page, product cards and for search engines).
 
 ## Customers
 - A list of **registered** accounts with orders and total spent. Guest checkouts appear only in Orders.

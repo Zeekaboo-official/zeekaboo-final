@@ -41,6 +41,7 @@ PayFast (card & wallet payments) ⇄ /pay/payfast/… on your site
 1. Sign up at **neon.tech** → **Create project**. Name: `zeekaboo`. Region: **AWS Asia Pacific (Singapore)** (closest to Pakistan). PostgreSQL version: the default.
 2. Open **SQL Editor** (left menu). Open `database/setup.sql` from this project in Notepad, copy **all** of it, paste it into the editor and click **Run**. This creates the tables.
 3. Clear the editor, then do the same with `database/seed.sql` and click **Run**. This adds your store settings, 8 categories, 16 products, 6 information pages and 4 home page slides.
+   Optional: `database/catalog/catalog.sql` adds the starter catalogue (216 more toys, 4 more categories, no photos). Read `database/catalog/README.md` first.
 4. Go to **Dashboard → Connect**. Turn **Connection pooling OFF** (Cloudflare does its own pooling) and copy the connection string. It looks like `postgresql://neondb_owner:xxxx@ep-xxxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`.
    **This contains your database password: keep it private.** You will paste it only into Cloudflare in step 2.
 

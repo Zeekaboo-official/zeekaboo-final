@@ -20,7 +20,7 @@
       case 'order': return '#/orders/' + (id || '');
       case 'customer': return '#/customers/' + (id || '');
       case 'product-edit': return '#/products/' + (id || 'new');
-      case 'categories': case 'coupons': return '#/' + page + (edit ? '/' + edit : '');
+      case 'categories': case 'brands': case 'coupons': return '#/' + page + (edit ? '/' + edit : '');
       case 'pages': return '#/pages' + (edit ? '/' + encodeURIComponent(edit) : '');
       case 'settings': case 'account': case 'users': return '#/' + page;
       default: return '#/dashboard'; // login page and dashboard
@@ -36,7 +36,7 @@
       case 'customers': return id ? 'customer.html?id=' + encodeURIComponent(id) : 'customers.html' + q;
       case 'products': return id ? 'product-edit.html' + (id === 'new' ? '' : '?id=' + encodeURIComponent(id)) : 'products.html' + q;
       case 'inventory': return 'inventory.html' + q;
-      case 'categories': case 'coupons': return sec + '.html' + (id ? '?edit=' + encodeURIComponent(id) : '');
+      case 'categories': case 'brands': case 'coupons': return sec + '.html' + (id ? '?edit=' + encodeURIComponent(id) : '');
       case 'pages': return 'pages.html' + (id ? '?edit=' + encodeURIComponent(decodeURIComponent(id)) : '');
       case 'settings': case 'account': case 'users': return sec + '.html';
       default: return 'dashboard.html';

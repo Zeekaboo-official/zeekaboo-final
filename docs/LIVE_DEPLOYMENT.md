@@ -9,8 +9,8 @@ Related documents: `docs/MODERNIZATION_REPORT_DEC17.md` (version 5: what changed
 `docs/archive/PROJECT_REPORT.md` (the earlier move from Pages to the Worker) ·
 `docs/CLOUDFLARE_DEPLOYMENT.md` (the same steps for a brand-new setup) · `docs/PAYMENT_GATEWAYS.md` · `docs/ADMIN_GUIDE.md`.
 
-> **Already running the Worker version (4.x) on zeekaboo.com?** Then you only need **Part 6 – Updating to version 5**
-> at the end of this guide. Parts 1–5 describe the first move from the old Pages site.
+> **Already running the Worker?** Version 4.x → 5: **Part 6**. Version 5 (the live site in December 2026) → 6: **Part 7**.
+> Parts 1–5 describe the first move from the old Pages site.
 
 ---
 
@@ -354,3 +354,28 @@ Hyperdrive, R2 and the domain stay as they are. **No database change and no new 
    changed, so nothing else needs undoing). Old shop links (`/p/…`, `/c/…`, `/pages/….html`) redirect to the new
    addresses, so customers' saved links keep working.
 
+
+---
+
+## Part 7 – Updating the live site to version 6 (catalogue, brands, wish lists)
+
+Live zeekaboo.com runs version 5 (checked on 17 December 2026: 16 products, no product photos, Cash on Delivery the
+only payment option switched on). Version 6 needs **one additive database update** and, optionally, the starter
+catalogue. Nothing in your existing products, orders or customers is changed.
+
+1. **Backup (2 min):** Neon → Branches → Create branch `before-v6`. In Workers & Pages → your Worker → **Deployments**,
+   note the current version (your rollback).
+2. **Database update (1 min):** Neon → SQL Editor → paste all of `database/migrations/009_catalog_v6.sql` → **Run**.
+   It only adds the `brands` and `wishlist_items` tables and new columns with defaults. Version 5 keeps working with it,
+   so this can be done before the new code goes live.
+3. **New code:** put the files on GitHub as in Part 6 (GitHub Desktop recommended; there are no files to delete this
+   time). Workers Builds deploys it. Check the build log ends with **Success**.
+4. **Check:** `/healthz`, the home page (new "Explore our toy world" categories), a product page (tabs), search
+   suggestions (type "car"), the heart on a toy and `/wishlist`, Admin → **Brands**.
+5. **Starter catalogue (optional) – read `database/catalog/README.md` first.** It adds 216 toys with starting prices
+   and stock and **no photos**. To add them hidden and switch them on one by one after checking:
+   `DATABASE_URL="postgresql://…neon…" npm run catalog:import -- --hidden`. To add them visible without a terminal:
+   Neon → SQL Editor → paste `database/catalog/catalog.sql` → Run. Running either again adds nothing twice.
+6. **Photos:** Admin → Products → Import → photos named by SKU (list: `database/catalog/photos-needed.csv`).
+7. **Rollback:** Deployments → the version from point 1 → **Rollback**. Version 5 works with the updated database.
+   To remove the starter catalogue instead, hide the toys (Admin → Products, filter by SKU "ZKC-") rather than delete.

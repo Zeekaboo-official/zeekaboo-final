@@ -20,7 +20,7 @@
 
   // ---------- shell ----------
   // Menu: [section, label, icon, owner only?]
-  const NAV = [['dashboard', 'Dashboard', '📊'], ['orders', 'Orders', '🧾'], ['products', 'Products', '🧸'], ['inventory', 'Inventory', '📦'], ['categories', 'Categories', '🗂️'],
+  const NAV = [['dashboard', 'Dashboard', '📊'], ['orders', 'Orders', '🧾'], ['products', 'Products', '🧸'], ['inventory', 'Inventory', '📦'], ['categories', 'Categories', '🗂️'], ['brands', 'Brands', '🏷️'],
     ['customers', 'Customers', '👥'], ['coupons', 'Discount codes', '🏷️'], ['pages', 'Pages', '📄'], ['settings', 'Settings', '⚙️', true], ['users', 'Admin users', '🔑', true], ['account', 'My account', '👤']];
   function shell() {
     if ($('.shell')) return;
@@ -44,6 +44,7 @@
       if (sec === 'orders') await (id ? K.views.orderDetail(id) : K.views.orders());
       else if (sec === 'products') await (id === 'import' ? K.views.productImport() : id ? K.views.productForm(id === 'new' ? null : id) : K.views.products());
       else if (sec === 'categories') await K.views.categories(id);
+      else if (sec === 'brands') await K.views.brands(id);
       else if (sec === 'coupons') await K.views.coupons(id);
       else if (sec === 'pages') await K.views.pages(id ? decodeURIComponent(id) : null);
       else if (sec === 'inventory') await K.views.inventory();

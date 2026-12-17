@@ -29,8 +29,10 @@
   }
 
   async function productForm(id) {
-    const cats = await loadCats();
+    const [cats, br] = await Promise.all([loadCats(), api('/brands').catch(() => ({ items: [], ready: false }))]);
     const p = id ? await api('/products/' + id) : { name: '', description: '', category_id: cats[0] ? cats[0].id : '', ages: [], price: '', compare_at: '', stock: 10, sku: '', badge: '', featured: false, active: true, art: 'bear', color: 'pink', images: [] };
+    const v6 = br.ready; // database/migrations/009_catalog_v6.sql applied: brands, specifications, photo descriptions
+    const specsText = (p.specs || []).map(([k, v]) => `${k}: ${v}`).join('\n');
     let pending = []; // photos chosen before the product exists
     main().innerHTML = top(id ? 'Edit product' : 'Add product', `<a class="btn ghost" href="#/products">← Products</a>${id ? `<a class="btn ghost" href="/p/${esc(p.slug)}" target="_blank" rel="noopener">View in store ↗</a>` : ''}`) + `
       <form id="prf" novalidate><div class="grid2"><div>
@@ -45,7 +47,17 @@
         <div class="card"><h2 style="margin-bottom:8px">Photos</h2><p class="muted" style="margin:0 0 8px">The first photo is the main one. Square photos on a white or plain background look best. JPG, PNG or WebP, up to 10 MB each.</p>
           <div class="imgs" id="imgs"></div>
           <label class="drop" id="drop">📷 Drop photos here or <u>choose files</u><input type="file" id="pfile" accept="image/*" multiple hidden></label>
-          <p class="hint muted" style="font-size:13px">No photo yet? The store shows the cartoon picture chosen on the right.</p></div>
+          <p class="hint muted" style="font-size:13px">No photo yet? The store shows the cartoon picture chosen on the right.${v6 ? ' Under each photo, describe what it shows (for blind visitors and search engines).' : ''}</p></div>
+        ${v6 ? `<div class="card"><h2 style="margin-bottom:8px">Product page details</h2>
+          <div class="row"><div class="f"><label for="pbr">Brand</label><select id="pbr" name="brand_id"><option value="">No brand</option>${opts(br.items.map((x) => [x.id, x.name]), p.brand_id)}</select><span class="hint"><a href="#/brands/new">Add a brand</a></span></div>
+            <div class="f"><label for="psub">Type (subcategory)</label><input id="psub" name="subcategory" maxlength="80" value="${esc(p.subcategory ? p.subcategory.name : '')}" placeholder="e.g. Building blocks"><span class="hint">Groups toys inside the category (menu and filters).</span></div></div>
+          <div class="f"><label for="pfe">Key features</label><textarea id="pfe" name="features" maxlength="2000" style="min-height:90px" placeholder="One per line, e.g.&#10;No batteries needed&#10;Wooden pieces">${esc((p.features || []).join('\n'))}</textarea></div>
+          <div class="f"><label for="psp">Specifications</label><textarea id="psp" name="specs" maxlength="3000" style="min-height:90px" placeholder="One per line as Label: value, e.g.&#10;Material: Wood&#10;Batteries: 2 x AA (not included)">${esc(specsText)}</textarea></div>
+          <div class="f"><label for="ptg">Search words</label><input id="ptg" name="tags" maxlength="400" value="${esc(p.tags || '')}" placeholder="comma separated, e.g. stem, robot, coding"><span class="hint">Extra words customers might search for.</span></div>
+          <details><summary class="muted" style="cursor:pointer">Search engine title and description (optional)</summary>
+            <div class="f"><label for="pst">Title</label><input id="pst" name="seo_title" maxlength="160" value="${esc(p.seo ? p.seo.title : '')}" placeholder="empty = product name | Zeekaboo"></div>
+            <div class="f"><label for="psd">Description</label><textarea id="psd" name="seo_description" maxlength="320" style="min-height:70px" placeholder="empty = from the description">${esc(p.seo ? p.seo.description : '')}</textarea></div></details>
+        </div>` : ''}
       </div><div>
         <div class="card">
           <div class="f"><label class="lbl" style="display:flex;justify-content:space-between;align-items:center">Show in store <span class="switch"><input type="checkbox" name="active"${p.active ? ' checked' : ''} aria-label="Show in store"><span></span></span></label></div>
@@ -64,10 +76,16 @@
     $('#part').addEventListener('change', prev); $('#pcol').addEventListener('change', prev); prev();
     let images = p.images.slice();
     const drawImgs = () => {
-      $('#imgs').innerHTML = images.map((im, i) => `<figure data-id="${im.id}"><img src="${esc(im.small)}" alt="Photo ${i + 1}"><div class="ia"><button class="btn ghost sm" type="button" data-mv="-1" aria-label="Move left"${i === 0 ? ' disabled' : ''}>←</button><button class="btn ghost sm" type="button" data-rep aria-label="Replace photo" title="Replace photo">↻</button><button class="btn danger sm" type="button" data-del aria-label="Delete photo">✕</button><button class="btn ghost sm" type="button" data-mv="1" aria-label="Move right"${i === images.length - 1 ? ' disabled' : ''}>→</button></div></figure>`).join('')
+      $('#imgs').innerHTML = images.map((im, i) => `<figure data-id="${im.id}"><img src="${esc(im.small)}" alt="${esc(im.alt || 'Photo ' + (i + 1))}">${v6 ? `<input class="ialt" data-alt value="${esc(im.alt || '')}" maxlength="200" placeholder="What the photo shows" aria-label="Description of photo ${i + 1}">${im.credit ? `<span class="muted icredit" title="${esc(im.credit)}">Photo: ${esc(im.credit.slice(0, 40))}${im.credit.length > 40 ? '...' : ''}</span>` : ''}` : ''}<div class="ia"><button class="btn ghost sm" type="button" data-mv="-1" aria-label="Move left"${i === 0 ? ' disabled' : ''}>←</button><button class="btn ghost sm" type="button" data-rep aria-label="Replace photo" title="Replace photo">↻</button><button class="btn danger sm" type="button" data-del aria-label="Delete photo">✕</button><button class="btn ghost sm" type="button" data-mv="1" aria-label="Move right"${i === images.length - 1 ? ' disabled' : ''}>→</button></div></figure>`).join('')
         + pending.map((f, i) => `<figure><img src="${URL.createObjectURL(f)}" alt=""><div class="ia"><span class="muted" style="font-size:12px">Uploads on save</span><button class="btn danger sm" type="button" data-pdel="${i}" aria-label="Remove">✕</button></div></figure>`).join('');
     };
     drawImgs();
+    // photo description: saved when the box is left
+    $('#imgs').addEventListener('change', async (e) => {
+      const inp = e.target.closest('[data-alt]'); if (!inp) return;
+      const imgId = +inp.closest('figure').dataset.id; const im = images.find((x) => x.id === imgId);
+      try { await api(`/products/${id}/images/${imgId}`, { method: 'PATCH', body: { alt: inp.value, credit: im ? im.credit || '' : '' } }); if (im) im.alt = inp.value; toast('Photo description saved'); } catch (err) { fail(err); }
+    });
     async function upload(files) {
       files = [...files].filter((f) => /^image\//.test(f.type)); if (!files.length) return;
       if (!id) { pending = pending.concat(files); drawImgs(); return; }
@@ -96,11 +114,20 @@
       if (b.hasAttribute('data-del')) { if (!await ask('Delete this photo?')) return; try { await api(`/products/${id}/images/${imgId}`, { method: 'DELETE' }); images.splice(i, 1); drawImgs(); toast('Photo deleted'); } catch (err) { fail(err); } }
       if (b.dataset.mv) { const j = i + +b.dataset.mv; [images[i], images[j]] = [images[j], images[i]]; drawImgs(); try { await api(`/products/${id}/images/order`, { method: 'PUT', body: { ids: images.map((x) => x.id) } }); } catch (err) { fail(err); } }
     });
-    if (id) $('#pdel').addEventListener('click', async () => { if (!await ask(`Delete "${p.name}"? This cannot be undone. Past orders keep their details.`)) return; try { await api('/products/' + id, { method: 'DELETE' }); toast('Product deleted'); H.set('#/products'); } catch (e) { fail(e); } });
+    if (id) $('#pdel').addEventListener('click', async () => {
+      if (!await ask(`Delete "${p.name}"? This cannot be undone. Past orders keep their details.`)) return;
+      try { await api('/products/' + id, { method: 'DELETE' }); toast('Product deleted'); H.set('#/products'); } catch (e) {
+        // the toy is in orders: hiding it is usually better, so deleting needs a second "yes"
+        if (e.status === 409) {
+          if (await ask(`${e.message}\n\nDelete it anyway?`)) { try { await api('/products/' + id + '?force=1', { method: 'DELETE' }); toast('Product deleted'); H.set('#/products'); } catch (e2) { fail(e2); } }
+        } else fail(e);
+      }
+    });
     $('#prf').addEventListener('submit', async (e) => {
       e.preventDefault(); const f = e.target; const b = f.querySelector('button[type=submit]');
       const body = { name: f.name.value, description: f.description.value, price: f.price.value, compare_at: f.compare_at.value, stock: f.stock.value, sku: f.sku.value,
         category_id: f.category_id.value || null, ages: $$('input[name=ages]:checked', f).map((x) => x.value), badge: f.badge.value, featured: f.featured.checked, active: f.active.checked, art: f.art.value, color: f.color.value };
+      if (v6) Object.assign(body, { brand_id: f.brand_id.value || null, subcategory: f.subcategory.value, features: f.features.value, specs: f.specs.value, tags: f.tags.value, seo_title: f.seo_title.value, seo_description: f.seo_description.value });
       if (!body.name.trim()) { $('#perr').innerHTML = '<div class="msg err">Please enter a product name.</div>'; return f.name.focus(); }
       if (body.price === '' || +body.price < 0) { $('#perr').innerHTML = '<div class="msg err">Please enter a price.</div>'; return f.price.focus(); }
       if (body.compare_at !== '' && +body.compare_at <= +body.price) { $('#perr').innerHTML = '<div class="msg err">"Was price" must be higher than the price, or leave it empty.</div>'; return f.compare_at.focus(); }
@@ -119,7 +146,9 @@
   // ---------- Import many products (CSV) and their photos (named by SKU) ----------
   // CSV columns (first row = names; only sku, name, price and stock are needed for new products):
   //   sku, name, category, price, was_price, stock, ages, description, badge, top_pick, show
-  const COLS = ['sku', 'name', 'category', 'price', 'was_price', 'stock', 'ages', 'description', 'badge', 'top_pick', 'show'];
+  //   and (after database/migrations/009_catalog_v6.sql) subcategory, brand, features, specs, tags, seo_title, seo_description
+  const COLS = ['sku', 'name', 'category', 'price', 'was_price', 'stock', 'ages', 'description', 'badge', 'top_pick', 'show',
+    'subcategory', 'brand', 'features', 'specs', 'tags', 'seo_title', 'seo_description'];
   // Reads CSV text (commas or semicolons, "quoted, values" and line breaks inside quotes) into rows of cells
   function parseCSV(text) {
     text = text.replace(/^﻿/, '');
@@ -153,7 +182,9 @@
         <p class="hint" style="margin:0 0 10px">Make your list in Excel or Google Sheets and save it as <b>CSV</b>. The first row holds the column names:<br>
         <code>${COLS.join(', ')}</code><br>
         New products need at least <b>sku, name, price</b> and <b>stock</b>. A row with an SKU that already exists <b>updates</b> that product (empty cells keep the current value). Nothing is ever deleted.<br>
-        <b>category</b>: ${cats.map((c) => esc(c.name)).join(' · ') || 'add categories first'} · <b>ages</b>: 0-2, 3-5, 6-8, 9+ (several with commas) · <b>badge</b>: New, Sale, Best seller, Gift idea or empty · <b>top_pick</b> / <b>show</b>: yes or no · <b>was_price</b>: only if the toy really had a higher price before.</p>
+        <b>category</b>: ${cats.map((c) => esc(c.name)).join(' · ') || 'add categories first'} · <b>ages</b>: 0-2, 3-5, 6-8, 9+ (several with commas) · <b>badge</b>: New, Sale, Best seller, Gift idea or empty · <b>top_pick</b> / <b>show</b>: yes or no · <b>was_price</b>: only if the toy really had a higher price before.<br>
+        Optional: <b>subcategory</b> (e.g. Building blocks) · <b>brand</b> (a new brand name is added to Admin → Brands) · <b>features</b> separated by | · <b>specs</b> as Label: value separated by | · <b>tags</b> · <b>seo_title</b> · <b>seo_description</b>.
+        The starter catalogue in <code>database/catalog/catalog.csv</code> uses these columns.</p>
         <p style="margin:0 0 12px"><button class="btn ghost sm" type="button" id="tplBtn">Download an empty template</button></p>
         <div class="f"><label for="csvFile">CSV file</label><input id="csvFile" type="file" accept=".csv,text/csv,.txt"></div>
         <div id="csvOut"></div></div>

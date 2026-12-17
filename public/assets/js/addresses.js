@@ -5,6 +5,8 @@
      /shop            /shop?q=…    all toys / search results
      /category/<web-name>          a category              (old: /c/<name>, /pages/category.html?c=<name>)
      /product/<web-name>           a product               (old: /p/<name>, /pages/product-details.html?p=<name>)
+     /brand/<web-name>             a brand's toys
+     /wishlist                     the visitor's wish list
      /about /contact /shipping-delivery /returns-refunds /privacy-policy /terms-and-conditions
      /page/<web-name>              other information pages made in Admin → Pages
      /checkout  /order/<number>  /track-order
@@ -47,6 +49,8 @@
     if (p === '/pages/category.html') return q.get('c') ? out('pages/category.html') : null;
     if ((m = p.match(/^\/(?:product|p)\/([^/]+)$/))) return out('pages/product-details.html', { p: dec(m[1]) });
     if (p === '/pages/product-details.html') return q.get('p') ? out('pages/product-details.html') : null;
+    if ((m = p.match(/^\/brand\/([^/]+)$/))) return out('pages/brand.html', { b: dec(m[1]) });
+    if (p === '/wishlist') return out('pages/wishlist.html');
     if (p === '/checkout' || p === '/pages/checkout.html') return out('pages/checkout.html');
     if ((m = p.match(/^\/order\/([^/]+)$/))) return out('pages/order.html', { no: dec(m[1]) });
     if (p === '/pages/order.html') return q.get('no') ? out('pages/order.html') : null;
@@ -75,6 +79,8 @@
     else if (file === 'pages/shop.html') path = '/shop';
     else if (file === 'pages/category.html') path = '/category/' + take('c');
     else if (file === 'pages/product-details.html') path = '/product/' + take('p');
+    else if (file === 'pages/brand.html') path = '/brand/' + take('b');
+    else if (file === 'pages/wishlist.html') path = '/wishlist';
     else if (file === 'pages/checkout.html') path = '/checkout';
     else if (file === 'pages/order.html') path = '/order/' + take('no');
     else if (file === 'pages/order-tracking.html') path = '/track-order';
@@ -96,11 +102,12 @@
   const url = {
     product: (slug) => '/product/' + enc(slug),
     category: (slug) => '/category/' + enc(slug),
+    brand: (slug) => '/brand/' + enc(slug),
     page: (slug) => (INFO[slug] ? INFO[slug][1] : '/page/' + enc(slug)),
     order: (no, token) => '/order/' + enc(no) + (token ? '?t=' + enc(token) : ''),
   };
   // every clean address the Worker must answer (wrangler.jsonc → run_worker_first)
-  const workerPaths = ['/shop', '/search', '/category/*', '/c/*', '/product/*', '/p/*', '/checkout', '/order/*', '/track-order', '/track', '/page/*']
+  const workerPaths = ['/shop', '/search', '/category/*', '/c/*', '/product/*', '/p/*', '/brand/*', '/wishlist', '/checkout', '/order/*', '/track-order', '/track', '/page/*']
     .concat(Object.values(INFO).map((x) => x[1])).concat(ACCOUNT.map((a) => '/' + a));
 
   return { parse, clean, canonical, url, INFO, workerPaths };

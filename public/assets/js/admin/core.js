@@ -38,7 +38,7 @@
     });
     let data = {}; try { data = await res.json(); } catch (e) { /* empty */ }
     if (res.status === 401 && path !== '/login') { K.me = null; K.login(); throw new Error(data.error || 'Please log in.'); }
-    if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+    if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong.'), { status: res.status });
     return data;
   }
   let tT;
