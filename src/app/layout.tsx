@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import "@/styles/globals.css";
 import { getBoot } from "@/lib/server-api";
 import { StoreProvider } from "@/lib/store";
+import { ListsProvider } from "@/lib/lists";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -35,7 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="stylesheet" href="/assets/fonts/fonts.css" />
       </head>
       <body>
-        <StoreProvider boot={boot}>
+        <StoreProvider boot={boot}><ListsProvider>
           <a className="skip" href="#main">Skip to content</a>
           <AnnouncementBar messages={boot.settings.announcements || []} />
           <Suspense fallback={<div className="hdr" style={{ height: 136 }} />}><Header /></Suspense>
@@ -44,7 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <CartDrawer />
           <Suspense><MenuDrawer /></Suspense>
           <Toast />
-        </StoreProvider>
+        </ListsProvider></StoreProvider>
       </body>
     </html>
   );

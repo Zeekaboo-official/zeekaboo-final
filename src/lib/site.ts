@@ -3,8 +3,10 @@
 // categories, slides, page text, phone, address, delivery fees – is edited in the admin panel instead.
 export const SITE = {
   // Home page sections, top to bottom. Reorder or remove names; each name is a component in src/components/home/.
-  homeSections: ["hero", "trust", "shopByAge", "bestSellers", "newArrivals", "allToys", "promoDelivery",
-    "promoPair", "reviews", "videos", "recentlyAdded", "brandPromo", "stats", "visitStore"] as const,
+  // Rows that have no toys to show (e.g. "Best sellers" before the first order) are left out automatically.
+  homeSections: ["hero", "trust", "shopByCategory", "newArrivals", "shopByAge", "topPicks", "bestSellers", "promoDelivery",
+    "learning", "trending", "promoPair", "shopByBrand", "allToys", "reviews", "videos", "recentlyViewed", "brandPromo",
+    "stats", "visitStore"] as const,
 
   // Designed slides at the start of the home page slider ('coming' = new toys on the way, 'delivery' = free delivery
   // across Pakistan, shown only when Admin → Settings → Delivery offers it), followed by this many slides from

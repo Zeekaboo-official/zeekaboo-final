@@ -3,15 +3,17 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
+import { useLists } from "@/lib/lists";
 import { useBoot } from "@/lib/store";
 import { CodeStep, EMAIL, errText, Field, MsgBox, nextQuery, safeNext, SubmitButton, type Msg } from "./shared";
 
 export function LoginForm() {
   const boot = useBoot();
   const router = useRouter();
+  const { resync } = useLists();
   const sp = useSearchParams();
   const next = sp.get("next");
-  const done = () => { router.replace(safeNext(next)); router.refresh(); };
+  const done = () => { resync(); router.replace(safeNext(next)); router.refresh(); };
   const [mode, setMode] = useState<"password" | "code" | "verify">("password");
   const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<Msg>(null); const [busy, setBusy] = useState(false);

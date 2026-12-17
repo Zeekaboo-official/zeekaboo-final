@@ -7,7 +7,7 @@ interface Addr {
   parse(address: string): { file: string; params: URLSearchParams; hash: string } | null;
   clean(file: string, params: URLSearchParams | Record<string, string>): string | null;
   canonical(address: string): string | null;
-  url: { product(slug: string): string; category(slug: string): string; page(slug: string): string; order(no: string, token?: string): string };
+  url: { product(slug: string): string; category(slug: string): string; brand(slug: string): string; page(slug: string): string; order(no: string, token?: string): string };
   INFO: Record<string, [string, string]>;
   workerPaths: string[];
 }

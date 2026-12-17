@@ -5,6 +5,9 @@ import { ProductGrid } from "@/components/product/ProductCard";
 import { Section } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
 import { NewsLink } from "@/components/ui/NewsLink";
+import { Art } from "@/components/ui/Art";
+import { url } from "@/lib/addresses";
+import { tint } from "@/lib/art";
 
 // "Why shop with us" – four promises under the hero
 export function Trust({ boot }: { boot: Boot }) {
@@ -191,5 +194,42 @@ export function VisitStore({ boot, host }: { boot: Boot; host: string }) {
         <div className="visit__art" aria-hidden="true"><img src="/assets/images/mark.svg" alt="" width={260} height={260} loading="lazy" /></div>
       </div></div>
     </section>
+  );
+}
+
+// "Shop by category": a tile for every category with its photo (or drawing), number of toys and its first types
+export function ShopByCategory({ boot }: { boot: Boot }) {
+  const cats = boot.categories.filter((c) => c.count > 0);
+  if (!cats.length) return null;
+  return (
+    <Section id="catH" kicker="Shop by category" title="Explore our toy world" text={`${cats.length} categories, from first toys for babies to games for the whole family.`} action={<a className="btn btn--ghost" href="/shop">All toys</a>}>
+      <div className="cats reveal">
+        {cats.map((c) => (
+          <a key={c.slug} className="cattile" href={url.category(c.slug)} style={{ ["--tint" as string]: tint(c.color) }}>
+            <span className="cattile__pic">{c.image ? <img src={c.image} alt="" loading="lazy" decoding="async" width={240} height={240} /> : <Art name={c.art} color={c.color} />}</span>
+            <span className="cattile__txt"><b>{c.name}</b><small>{c.count} {c.count === 1 ? "toy" : "toys"}</small>
+              {c.subs && c.subs.length > 0 && <span className="cattile__subs">{c.subs.slice(0, 3).map((x) => x.name).join(" · ")}</span>}</span>
+          </a>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+// "Shop by brand": only brands that have toys in the shop (Admin → Brands; "Show on home page" first)
+export function ShopByBrand({ boot }: { boot: Boot }) {
+  const list = (boot.brands || []).slice().sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || b.count - a.count).slice(0, 12);
+  if (!list.length) return null;
+  return (
+    <Section id="brandsH" kicker="Shop by brand" title="Brands families trust" text="Find toys from the makers you know.">
+      <div className="brands reveal">
+        {list.map((b) => (
+          <a key={b.slug} className="brandtile" href={url.brand(b.slug)}>
+            {b.logo ? <img src={b.logo} alt={b.name} loading="lazy" width={160} height={80} /> : <b>{b.name}</b>}
+            <small>{b.count} {b.count === 1 ? "toy" : "toys"}</small>
+          </a>
+        ))}
+      </div>
+    </Section>
   );
 }

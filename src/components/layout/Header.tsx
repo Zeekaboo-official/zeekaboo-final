@@ -1,14 +1,17 @@
 "use client";
-// Header: Menu button (opens the shop menu), logo, search, account and cart buttons, then the category bar.
+// Header: Menu button (opens the shop menu), logo, search with suggestions, account, wish list and cart buttons,
+// then the category bar with its menu of types and age groups.
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useStore } from "@/lib/store";
-import { SITE } from "@/lib/site";
+import { useLists } from "@/lib/lists";
 import { Icon } from "@/components/ui/Icon";
 import { CategoryNav } from "./CategoryNav";
+import { SearchBox } from "./SearchBox";
 
 export function Header() {
   const { boot, count, openCart, openMenu, menuOpen, bumpKey, ready } = useStore();
+  const { wish, wishReady } = useLists();
   const path = usePathname();
   const params = useSearchParams();
   const [q, setQ] = useState(path === "/shop" ? params.get("q") || "" : "");
@@ -35,14 +38,13 @@ export function Header() {
         <a className="hdr__logo" href="/" aria-label={`${boot.settings.storeName} home`}>
           <img src="/assets/images/logo.svg" alt={boot.settings.storeName} width={190} height={50} fetchPriority="high" />
         </a>
-        <form className="hdr__search" role="search" action="/shop" method="get">
-          <label className="sr" htmlFor="q">Search toys</label>
-          <Icon name="search" size={19} weight={2.6} className="hdr__search-ic" />
-          <input id="q" name="q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={SITE.searchPlaceholder} autoComplete="off" enterKeyHint="search" />
-          <button type="submit" className="hdr__search-go">Search</button>
-        </form>
+        <SearchBox q={q} setQ={setQ} />
         <div className="hdr__icons">
           <a className="iconbtn iconbtn--plain" href="/account" aria-label="My account" title="My account"><Icon name="user" /></a>
+          <a className="iconbtn iconbtn--plain hdr__wish" href="/wishlist" aria-label={`My wish list${wishReady && wish.length ? `, ${wish.length} toy${wish.length === 1 ? "" : "s"}` : ""}`} title="My wish list">
+            <Icon name="heart" />
+            {wishReady && wish.length > 0 && <span className="hdr__count hdr__count--soft">{wish.length > 99 ? "99+" : wish.length}</span>}
+          </a>
           <button ref={cartBtn} className="iconbtn hdr__cart" type="button" onClick={openCart} aria-label={`Open cart${ready && count ? `, ${count} item${count === 1 ? "" : "s"}` : ""}`} style={{ ["--ic" as string]: "var(--pink)" }}>
             <Icon name="bag" weight={2.4} />
             {ready && count > 0 && <span className="hdr__count">{count > 99 ? "99+" : count}</span>}

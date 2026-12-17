@@ -5,7 +5,7 @@
 import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
-import type { Boot, HomeData, PageContent, Product, ProductList, SeoMeta } from "./types";
+import type { Boot, Brand, HomeData, PageContent, ProductDetail, ProductList, SeoMeta } from "./types";
 
 type Bridge = (path: string, init?: RequestInit) => Promise<Response>;
 
@@ -39,7 +39,8 @@ export async function apiGetOr404<T>(path: string): Promise<T | null> {
 // Each is read once per page request, however many components ask for it
 export const getBoot = cache(() => apiGet<Boot>("/api/boot"));
 export const getHome = cache(() => apiGet<HomeData>("/api/home"));
-export const getProduct = cache((slug: string) => apiGetOr404<{ product: Product; related: Product[] }>("/api/products/" + encodeURIComponent(slug)));
+export const getProduct = cache((slug: string) => apiGetOr404<ProductDetail>("/api/products/" + encodeURIComponent(slug)));
+export const getBrand = cache((slug: string) => apiGetOr404<Omit<Brand, "featured">>("/api/brands/" + encodeURIComponent(slug)));
 export const getPage = cache((slug: string) => apiGetOr404<PageContent>("/api/pages/" + encodeURIComponent(slug)));
 export const getProducts = (query: string) => apiGet<ProductList>("/api/products?" + query);
 // Search-engine tags for a store address (backend/services/seo.js: the same rules as before the redesign)

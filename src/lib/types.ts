@@ -2,7 +2,8 @@
 export type Color = "pink" | "gold" | "teal" | "ink" | "sky" | "mint" | "lav" | string;
 export type AgeId = "0-2" | "3-5" | "6-8" | "9+";
 
-export interface ProductImage { id: number; small: string; large: string }
+export interface ProductImage { id: number; small: string; large: string; alt?: string; credit?: string }
+export interface Named { slug: string; name: string }
 
 export interface Product {
   id: number;
@@ -19,8 +20,25 @@ export interface Product {
   color: Color;
   images: ProductImage[];
   created_at: string;
-  category: { slug: string; name: string } | null;
+  category: Named | null;
+  brand?: Named | null;
+  subcategory?: Named | null;
+  rating?: { average: number; count: number } | null;
+  // product page only
+  sku?: string;
+  features?: string[];
+  specs?: [string, string][];
 }
+
+export interface ProductReview {
+  id: number; name: string; place?: string; text: string; rating: number | null; title?: string;
+  review_date?: string | null; created?: string; verified?: boolean;
+}
+export interface ProductDetail {
+  product: Product; related: Product[]; together?: Product[];
+  reviews?: { items: ProductReview[]; summary: { average: number; count: number; counts: number[] } | null };
+}
+export interface Brand { slug: string; name: string; description?: string; logo?: string; featured?: boolean; count: number }
 
 export interface Category {
   slug: string;
@@ -32,6 +50,7 @@ export interface Category {
   image: string;
   count: number;
   ages: AgeId[];
+  subs?: { slug: string; name: string; count: number }[];
 }
 
 export interface Slide {
@@ -72,16 +91,20 @@ export interface Boot {
   bankAccounts: string;
   provinces: string[];
   categories: Category[];
+  brands?: Brand[];
+  wishlistSync?: boolean;
 }
 
 export interface HomeData {
   featured: Product[]; offers: Product[]; fresh: Product[]; best: Product[]; trending: Product[];
-  recent: Product[]; all: Product[]; allCount: number;
+  recent: Product[]; all: Product[]; allCount: number; learning?: Product[];
   ages: Record<string, Product[]>; categories: Record<string, Product[]>;
   promo: { saleCount: number; maxOff: number; newCount: number };
 }
 
-export interface ProductList { items: Product[]; total: number; page: number; limit: number }
+export interface Facets { brands: (Named & { count: number })[]; subcategories: (Named & { count: number })[] }
+export interface ProductList { items: Product[]; total: number; page: number; limit: number; facets?: Facets }
+export interface Suggestions { products: { slug: string; name: string; price: number; compare_at: number | null; image: string; art: string; color: string; category: string }[]; total: number; categories: Named[]; brands: Named[] }
 
 export interface PageContent { slug: string; title: string; body: string; updated_at?: string }
 

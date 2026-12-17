@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
+import { useLists } from "@/lib/lists";
 import { rs } from "@/lib/format";
 import { useBoot, useStore } from "@/lib/store";
 import type { Customer, CustomerAddress } from "@/lib/types";
@@ -19,6 +20,7 @@ const date = (d: string) => new Date(d).toLocaleDateString("en-PK", { dateStyle:
 
 export function AccountView() {
   const router = useRouter();
+  const { resync } = useLists();
   const sp = useSearchParams();
   const tabParam = sp.get("tab");
   const tab: Tab = TABS.some(([k]) => k === tabParam) ? (tabParam as Tab) : "orders";
@@ -31,7 +33,7 @@ export function AccountView() {
     }).catch(() => setMe(null));
   }, [router, tabParam]);
 
-  async function logout() { await api("/account/logout", { method: "POST" }).catch(() => {}); router.replace("/"); router.refresh(); }
+  async function logout() { await api("/account/logout", { method: "POST" }).catch(() => {}); resync(); router.replace("/"); router.refresh(); }
 
   if (!me) return <div className="acct-load"><div className="skel" style={{ height: 52, maxWidth: 420 }} /><div className="skel" style={{ height: 280, marginTop: 20 }} aria-label="Loading your account" /></div>;
   return (

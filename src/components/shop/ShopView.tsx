@@ -1,11 +1,11 @@
 "use client";
 // Product list with filters: All toys, search results and category pages.
-// Filters (a column on laptops, a "Filters" panel on phones and tablets): category, age group, price, availability and
-// product type. Every change updates the page address; the server then draws the new first page of results
+// Filters (a column on laptops, a "Filters" panel on phones and tablets): category, type (subcategory), brand, age
+// group, price, availability and product type. Type and brand list only choices that have toys, with their numbers. Every change updates the page address; the server then draws the new first page of results
 // (so the list is also complete without JavaScript and for search engines). "Show more toys" adds the next 24 here.
 import { useEffect, useOptimistic, useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import type { Category, Product, ProductList } from "@/lib/types";
+import type { Category, Named, Product, ProductList } from "@/lib/types";
 import { api, ShopError } from "@/lib/api";
 import { rs } from "@/lib/format";
 import { url } from "@/lib/addresses";
@@ -15,11 +15,11 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { AGE_LABEL, activeCount, apiQuery, EMPTY_FILTERS, sortsFor, toQuery, typesFor, type ShopState } from "./shop-state";
 
 interface Props {
-  state: ShopState; base: string; category?: Category | null; categories: Category[]; hasSales: boolean;
+  state: ShopState; base: string; category?: Category | null; brand?: Named | null; categories: Category[]; hasSales: boolean;
   first: ProductList | null; error?: string;
 }
 
-export function ShopView({ state: fromServer, base, category, categories, hasSales, first, error }: Props) {
+export function ShopView({ state: fromServer, base, category, brand, categories, hasSales, first, error }: Props) {
   const router = useRouter();
   const { toast } = useStore();
   const [pending, start] = useTransition();
@@ -57,7 +57,7 @@ export function ShopView({ state: fromServer, base, category, categories, hasSal
   async function loadMore() {
     setLoadingMore(true);
     try {
-      const d = await api<ProductList>("/products?" + apiQuery(fromServer, extra.page + 1, category?.slug));
+      const d = await api<ProductList>("/products?" + apiQuery(fromServer, extra.page + 1, category?.slug, brand?.slug));
       setMore({ key, items: [...extra.items, ...d.items], page: extra.page + 1 });
     } catch (e) { toast(e instanceof ShopError ? e.message : "The toys could not be loaded."); }
     setLoadingMore(false);
@@ -87,9 +87,15 @@ export function ShopView({ state: fromServer, base, category, categories, hasSal
   const types = typesFor(hasSales);
   const totalText = `${total} ${total === 1 ? "toy" : "toys"}`;
 
+  const facets = first?.facets || { brands: [], subcategories: [] };
+  // keep chosen choices visible even when they now have no toys
+  const subOpts = [...facets.subcategories, ...state.subs.filter((s) => !facets.subcategories.some((x) => x.slug === s)).map((s) => ({ slug: s, name: s.replace(/-/g, " "), count: 0 }))];
+  const brandOpts = [...facets.brands, ...state.brands.filter((s) => !facets.brands.some((x) => x.slug === s)).map((s) => ({ slug: s, name: s.replace(/-/g, " "), count: 0 }))];
   const chips: [string, string, string][] = [];
   if (state.q) chips.push(["q", "", `"${state.q}"`]);
   state.cats.forEach((s) => chips.push(["cat", s, categories.find((c) => c.slug === s)?.name || s]));
+  state.subs.forEach((s) => chips.push(["sub", s, subOpts.find((x) => x.slug === s)?.name || s]));
+  state.brands.forEach((s) => chips.push(["brand", s, brandOpts.find((x) => x.slug === s)?.name || s]));
   state.ages.forEach((a) => chips.push(["age", a, AGE_LABEL[a] || a]));
   if (state.min) chips.push(["min", "", "From " + rs(state.min)]);
   if (state.max) chips.push(["max", "", "Up to " + rs(state.max)]);
@@ -98,6 +104,8 @@ export function ShopView({ state: fromServer, base, category, categories, hasSal
   const removeChip = (k: string, v: string) => {
     if (k === "q") return go({ ...state, q: "" });
     if (k === "cat") return set({ cats: state.cats.filter((x) => x !== v) });
+    if (k === "sub") return set({ subs: state.subs.filter((x) => x !== v) });
+    if (k === "brand") return set({ brands: state.brands.filter((x) => x !== v) });
     if (k === "age") return set({ ages: state.ages.filter((x) => x !== v) });
     if (k === "type") return set({ types: state.types.filter((x) => x !== v) });
     if (k === "min") return set({ min: 0 });
@@ -122,6 +130,26 @@ export function ShopView({ state: fromServer, base, category, categories, hasSal
               <label className="fck" key={c.slug}><input type="checkbox" checked={state.cats.includes(c.slug)} onChange={() => set({ cats: toggle(state.cats, c.slug) })} /><span>{c.name}</span><small>{c.count}</small></label>
             ))}
           </fieldset>
+          {subOpts.length > 0 && (
+            <fieldset className="fgp">
+              <legend>Type</legend>
+              <div className="fgp__scroll">
+                {subOpts.map((x) => (
+                  <label className="fck" key={x.slug}><input type="checkbox" checked={state.subs.includes(x.slug)} onChange={() => set({ subs: toggle(state.subs, x.slug) })} /><span>{x.name}</span><small>{x.count}</small></label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {!brand && brandOpts.length > 0 && (
+            <fieldset className="fgp">
+              <legend>Brand</legend>
+              <div className="fgp__scroll">
+                {brandOpts.map((x) => (
+                  <label className="fck" key={x.slug}><input type="checkbox" checked={state.brands.includes(x.slug)} onChange={() => set({ brands: toggle(state.brands, x.slug) })} /><span>{x.name}</span><small>{x.count}</small></label>
+                ))}
+              </div>
+            </fieldset>
+          )}
           <fieldset className="fgp">
             <legend>Age group</legend>
             {Object.entries(AGE_LABEL).map(([id, label]) => (

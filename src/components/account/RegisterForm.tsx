@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
+import { useLists } from "@/lib/lists";
 import { useBoot, useStore } from "@/lib/store";
 import { CodeStep, EMAIL, errText, Field, MsgBox, nextQuery, safeNext, SubmitButton, type Msg } from "./shared";
 
@@ -10,11 +11,12 @@ export function RegisterForm() {
   const boot = useBoot();
   const { toast } = useStore();
   const router = useRouter();
+  const { resync } = useLists();
   const next = useSearchParams().get("next");
   const [v, setV] = useState({ name: "", email: "", phone: "", password: "" });
   const [msg, setMsg] = useState<Msg>(null); const [busy, setBusy] = useState(false);
   const [codeFor, setCodeFor] = useState("");
-  const done = () => { router.replace(safeNext(next)); router.refresh(); };
+  const done = () => { resync(); router.replace(safeNext(next)); router.refresh(); };
 
   useEffect(() => { api<{ customer: unknown }>("/account/me").then((m) => { if (m.customer) router.replace(safeNext(next)); }).catch(() => {}); }, [router, next]);
 

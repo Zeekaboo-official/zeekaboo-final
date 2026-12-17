@@ -1,7 +1,7 @@
 "use client";
 // Product photos: big photo with previous / next arrows, swipe on phones, thumbnails, and a full-screen viewer
 // (click the photo): ← → keys, swipe, thumbnails, click to zoom 2× and move the pointer to look around, Esc to close.
-// Products without photos show their cartoon drawing.
+// Products without photos show their illustration, labelled as one (never a photo of a different toy).
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Product } from "@/lib/types";
 import { tint } from "@/lib/art";
@@ -27,7 +27,8 @@ export function Gallery({ p }: { p: Product }) {
 
   if (!n) return (
     <div className="gal">
-      <div className="gal__main gal__main--art" style={{ ["--tint" as string]: tint(p.color) }}>{badges}<Art name={p.art} color={p.color} /></div>
+      <div className="gal__main gal__main--art" style={{ ["--tint" as string]: tint(p.color) }}>{badges}<Art name={p.art} color={p.color} />
+        <span className="gal__ill">Illustration · photo coming soon</span></div>
     </div>
   );
 
@@ -38,7 +39,7 @@ export function Gallery({ p }: { p: Product }) {
           onClick={() => { if (swipe.current?.moved) { swipe.current = null; return; } setViewer(true); }}
           onTouchStart={(e) => { swipe.current = { x: e.touches[0].clientX, moved: false }; }}
           onTouchEnd={(e) => { const s = swipe.current; if (!s || n < 2) return; const dx = e.changedTouches[0].clientX - s.x; if (Math.abs(dx) > 40) { s.moved = true; show(cur + (dx < 0 ? 1 : -1)); } }}>
-          <img src={imgs[cur].large} alt={p.name} width={1200} height={1200} fetchPriority="high" />
+          <img src={imgs[cur].large} alt={imgs[cur].alt || p.name} width={1200} height={1200} fetchPriority="high" />
           <span className="gal__zoom" aria-hidden="true"><Icon name="zoom" size={16} weight={2.4} />Click to zoom</span>
         </button>
         {badges}
@@ -57,7 +58,8 @@ export function Gallery({ p }: { p: Product }) {
           ))}
         </div>
       )}
-      {viewer && <Viewer images={imgs.map((im, i) => ({ src: im.large, thumb: im.small, alt: `${p.name} – photo ${i + 1}` }))} cur={cur} onChange={show} onClose={() => setViewer(false)} />}
+      {imgs[cur].credit && <p className="gal__credit">Photo: {imgs[cur].credit}</p>}
+      {viewer && <Viewer images={imgs.map((im, i) => ({ src: im.large, thumb: im.small, alt: im.alt || `${p.name} – photo ${i + 1}` }))} cur={cur} onChange={show} onClose={() => setViewer(false)} />}
     </div>
   );
 }
