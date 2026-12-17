@@ -6,21 +6,23 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "zeekaboo-final",
   "main": "worker/index.js",
-  // Before every deployment (also Workers Builds after a GitHub push) the page files are written again by
-  // tools/pages.js, so each CSS / JS link carries the version tag of the current file (see public/_headers).
-  "build": { "command": "node tools/pages.js" },
+  // Before every deployment (also Workers Builds after a GitHub push): tools/pages.js writes the admin page files
+  // (each CSS / JS link carries the version tag of the current file), then OpenNext builds the Next.js storefront
+  // (src/app) into .open-next/ – worker/index.js imports .open-next/worker.js, and public/ is copied to .open-next/assets.
+  "build": { "command": "node tools/pages.js && npx opennextjs-cloudflare build" },
   "compatibility_date": "2025-10-01",
   // nodejs_compat: Node.js APIs used by Express, pg, bcryptjs, nodemailer… (also fills process.env from vars and secrets)
   "compatibility_flags": ["nodejs_compat"],
 
-  // The website files (public/) are served directly by Cloudflare. Only /api/* and /pay/* always go to the Worker;
-  // any path that is not a file (/, /shop, /uploads/…, /sitemap.xml…) also goes to the Worker.
+  // Static files are served directly by Cloudflare: public/ (admin panel, images, fonts) plus the storefront's
+  // /_next/static/ files, all collected in .open-next/assets by the build. Any path that is not a file (/, /shop,
+  // /product/…, /uploads/…, /sitemap.xml…) goes to the Worker. The paths below always go to the Worker first.
   "assets": {
-    "directory": "./public",
+    "directory": "./.open-next/assets",
     "binding": "ASSETS",
     "html_handling": "none",
     "not_found_handling": "none",
-    "run_worker_first": ["/api/*", "/pay/*", "/", "/index.html", "/pages/*", "/shop", "/search", "/category/*", "/c/*", "/product/*", "/p/*", "/checkout", "/order/*", "/track-order", "/track", "/page/*", "/about", "/contact", "/shipping-delivery", "/returns-refunds", "/privacy-policy", "/terms-and-conditions", "/account", "/login", "/register", "/forgot-password", "/reset-password", "/sitemap.xml", "/robots.txt"]  // store pages (clean addresses from public/assets/js/addresses.js) go through the Worker for SEO tags and old-address redirects
+    "run_worker_first": ["/api/*", "/pay/*", "/", "/index.html", "/pages/*"]  // backend, home page and old /pages/….html addresses (redirected by the Worker)
   },
 
   // PostgreSQL through Hyperdrive. Create it in the dashboard (Storage & Databases → Hyperdrive → Create configuration,

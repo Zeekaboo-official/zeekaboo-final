@@ -22,12 +22,13 @@ for (const f of js) {
 if (failed === before) ok(`${js.length} files are valid`);
 
 console.log('Checking required files…');
-const need = ['server.js', 'package.json', 'wrangler.jsonc', 'worker/index.js', 'public/_headers', 'database/migrations/001_schema.sql', 'public/index.html', 'public/pages/404.html',
-  'public/admin/index.html', 'public/assets/js/site.js', 'public/assets/js/admin-site.js', 'public/assets/fonts/fonts.css'];
+const need = ['server.js', 'package.json', 'wrangler.jsonc', 'worker/index.js', 'public/_headers', 'database/migrations/001_schema.sql', 'public/pages/404.html', 'next.config.ts', 'src/app/layout.tsx',
+  'public/admin/index.html', 'public/assets/js/admin-site.js', 'public/assets/fonts/fonts.css'];
 const missing = need.filter((f) => !fs.existsSync(path.join(root, f)));
 missing.forEach((f) => fail(`missing ${f}`));
 if (!missing.length) ok('all required files present');
 
+const STORE = require(path.join(root, 'public/assets/js/addresses.js'));
 console.log('Checking that every page links to files that exist…');
 let broken = 0;
 for (const f of walk(path.join(root, 'public')).filter((x) => x.endsWith('.html'))) {
@@ -35,6 +36,7 @@ for (const f of walk(path.join(root, 'public')).filter((x) => x.endsWith('.html'
   for (const m of html.matchAll(/(?:src|href)="([^"#?]+)(?:[?#][^"]*)?"/g)) {
     const ref = m[1];
     if (/^(https?:|mailto:|tel:|data:)/.test(ref) || ref.startsWith('/api/')) continue;
+    if (ref.startsWith('/') && STORE.parse(ref)) continue; // a store page: drawn by the Next.js storefront (src/app)
     const target = ref.startsWith('/') ? path.join(root, 'public', ref) : path.join(path.dirname(f), ref);
     if (!fs.existsSync(target)) { fail(`${path.relative(root, f)} → ${ref} not found`); broken++; }
   }

@@ -1,4 +1,4 @@
-// Website files, uploaded photos, short addresses and the "page not found" page.
+// Admin files, uploaded photos, robots.txt, the sitemap and the "page not found" page for backend paths.
 const path = require('path');
 const express = require('express');
 const config = require('../config');
@@ -14,39 +14,9 @@ const pub = config.publicDir;
 const ADDR = require('../../public/assets/js/addresses');
 const TEXT = Object.fromEntries(Object.entries(ADDR.INFO).map(([slug, [file]]) => [slug, file.replace(/\.html$/, '')]));
 
-// Store pages (home, products, categories, information pages…): sent with their own title, description, canonical
-// link and structured data for search engines (backend/services/seo.js). If the shop data cannot be read, the page
-// is still sent, just without these extras.
-const fs = require('fs');
-const seo = require('../services/seo');
-async function readPage(req, file) {
-  if (platform.isWorkers) {
-    const page = await platform.bindings.ASSETS.fetch(new Request(new URL('/' + file, `https://${req.get('host') || 'localhost'}`)));
-    return page.status === 200 ? page.text() : null;
-  }
-  try { return await fs.promises.readFile(path.join(pub, file), 'utf8'); } catch (e) { return null; }
-}
-// Clean addresses (/product/teddy, /category/soft-toys, /about…) are answered with their page file. Old or short
-// addresses (/pages/product-details.html?p=teddy, /p/teddy, /c/soft-toys, /page/about…) get a permanent redirect (301)
-// to the clean address, so old links and search results keep working and count for the clean address.
-const storePage = h(async (req, res, next) => {
-  const at = ADDR.parse(req.originalUrl);
-  if (!at) return next();
-  const cleanUrl = ADDR.clean(at.file, at.params);
-  const cleanPath = cleanUrl.split('?')[0];
-  if (req.path !== cleanPath && decodeURIComponent(req.path) !== decodeURIComponent(cleanPath)) {
-    // order pages carry a private link code: temporary redirect, so it is not remembered by browsers or search engines
-    return res.redirect(at.file === 'pages/order.html' ? 302 : 301, cleanUrl);
-  }
-  const file = at.file;
-  const html = await readPage(req, file);
-  if (html === null) return next();
-  let meta = null;
-  try { meta = await seo.forPage(file, Object.fromEntries(at.params)); } catch (e) { console.error('SEO tags skipped:', e.message); }
-  res.status(meta && meta.status ? meta.status : 200).set('Content-Type', 'text/html; charset=utf-8').set('Cache-Control', 'no-cache');
-  res.send(seo.inject(html, meta));
-});
-r.get('*', storePage);
+// The customer store pages (home, shop, products, checkout…) are the Next.js app in src/app. On Cloudflare the Worker
+// (worker/index.js) sends them there and also redirects old addresses (/p/…, /pages/….html) to the clean ones.
+// This router only answers the backend paths: admin, uploaded photos, media, robots.txt and the sitemap.
 
 // Cloudflare: the admin login is a folder (/admin/) – send its index.html (on the Node.js server express.static does this)
 if (platform.isWorkers) {

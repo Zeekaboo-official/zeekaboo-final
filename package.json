@@ -1,31 +1,38 @@
 {
   "name": "zeekaboo-website",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "private": true,
-  "description": "Zeekaboo online toy store \u2013 storefront, customer accounts and admin panel (Express + PostgreSQL), deployable to Cloudflare Workers (Static Assets + Hyperdrive + R2) or any Node.js server",
+  "description": "Zeekaboo online toy store – Next.js storefront, customer accounts and admin panel (Express + PostgreSQL) on Cloudflare Workers (OpenNext + Static Assets + Hyperdrive + R2)",
   "main": "server.js",
   "scripts": {
     "dev": "wrangler dev",
+    "dev:web": "next dev -p 3001",
     "dev:node": "node --watch server.js",
     "start": "node server.js",
     "check": "node backend/scripts/check.js",
-    "build": "node tools/pages.js && node backend/scripts/check.js && wrangler deploy --dry-run --outdir dist",
-    "deploy": "node tools/pages.js && node backend/scripts/check.js && wrangler deploy",
+    "build:web": "node tools/pages.js && opennextjs-cloudflare build",
+    "build": "node backend/scripts/check.js && wrangler deploy --dry-run --outdir dist",
+    "deploy": "node backend/scripts/check.js && wrangler deploy",
+    "typecheck": "tsc --noEmit",
     "pages": "node tools/pages.js",
-    "new-page": "node tools/pages.js new",
     "migrate": "node backend/scripts/migrate.js",
     "seed": "node backend/scripts/seed.js",
     "create-admin": "node backend/scripts/create-admin.js",
     "migrate-from-mysql": "node backend/scripts/migrate-from-mysql.js",
     "cf:login": "wrangler login",
     "cf:r2": "wrangler r2 bucket create zeekaboo-uploads",
-    "cf:logs": "wrangler tail"
+    "cf:logs": "wrangler tail",
+    "test:mocks": "node tests/support/mocks.mjs",
+    "test": "node --test --test-concurrency=1 \"tests/api/*.test.mjs\"",
+    "test:seo": "node --test tests/seo/parity.test.mjs",
+    "test:e2e": "node --test --test-concurrency=1 tests/e2e/storefront.e2e.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.9"
   },
   "license": "UNLICENSED",
   "dependencies": {
+    "@opennextjs/cloudflare": "^1.21.1",
     "bcryptjs": "^2.4.3",
     "compression": "^1.8.2",
     "dotenv": "^18.0.10",
@@ -34,12 +41,20 @@
     "express-session": "^1.19.0",
     "helmet": "^9.0.0",
     "multer": "^2.5.0",
+    "next": "^16.5.3",
     "nodemailer": "^10.6.5",
     "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
     "sharp": "^0.35.6"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "iconv-lite-workers": "npm:iconv-lite@^0.6.3",
+    "typescript": "^5.9.3",
     "wrangler": "^4.173.0"
   }
 }

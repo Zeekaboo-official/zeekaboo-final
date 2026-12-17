@@ -12,7 +12,7 @@ const orderPath = (o, extra = '') => `/order/${encodeURIComponent(o.number)}?t=$
 function page(title, body) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="robots" content="noindex"><link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
-<link rel="stylesheet" href="/assets/fonts/fonts.css"><link rel="stylesheet" href="/assets/css/store/theme.css"><link rel="stylesheet" href="/assets/css/store/base.css"><link rel="stylesheet" href="/assets/css/store/pages.css"><link rel="stylesheet" href="/assets/css/store/premium.css"></head>
+<link rel="stylesheet" href="/assets/fonts/fonts.css"><link rel="stylesheet" href="/assets/pay.css"></head>
 <body class="paypage"><main class="paybox"><img src="/assets/images/logo.svg" alt="Zeekaboo" width="180" height="66" style="display:block;margin:0 auto 18px;height:auto">${body}</main><script src="/assets/js/autosubmit.js" defer></script></body></html>`;
 }
 

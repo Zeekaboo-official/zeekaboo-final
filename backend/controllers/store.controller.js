@@ -195,4 +195,15 @@ exports.submitReview = async (req, res) => {
   res.status(201).json({ ok: true });
 };
 
+// Search-engine tags (title, description, canonical, robots, Open Graph, structured data) for a store address, used by
+// the storefront (src/lib/server-api.ts → getSeo) so its pages carry exactly the tags of backend/services/seo.js.
+// Only public shop data; null for pages that set their own tags (checkout, account…).
+const ADDR = require('../../public/assets/js/addresses');
+const seo = require('../services/seo');
+exports.seoMeta = async (req, res) => {
+  const at = ADDR.parse(String(req.query.path || '/').slice(0, 500));
+  res.set('Cache-Control', 'no-cache');
+  res.json(at ? await seo.forPage(at.file, Object.fromEntries(at.params)) : null);
+};
+
 exports.bootData = bootData;

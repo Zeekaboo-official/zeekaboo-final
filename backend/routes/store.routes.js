@@ -12,6 +12,7 @@ r.get('/home', h(c.home));
 r.get('/products', h(c.products));
 r.get('/products/:slug', h(c.product));
 r.get('/pages/:slug', h(c.page));
+r.get('/seo', h(c.seoMeta));
 r.post('/cart/quote', limit.quote, h(c.quote));
 r.post('/orders', limit.orders, h(c.placeOrder));
 r.get('/orders/:number', h(c.order));
