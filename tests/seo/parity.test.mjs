@@ -10,6 +10,8 @@ import { BASE } from '../support/client.mjs';
 
 const baseline = JSON.parse(await readFile(new URL('../baseline/seo-baseline.json', import.meta.url), 'utf8'));
 const strip = (u) => (u || '').replace(baseline.base, '').replace(BASE, '');
+// Live numbers in the wording ("Shop 20 baby & toddler…") follow the shop's data, not the SEO rules
+const counts = (t) => (t || '').replace(/\b\d+\b/g, '#');
 
 // path → fields allowed to differ (with why). Keep this short.
 const ALLOWED = {
@@ -26,6 +28,13 @@ for (const old of baseline.pages) {
     const skip = new Set(ALLOWED[old.path] || []);
     assert.equal(now.status, old.status, 'status code');
     if (old.location) assert.equal(strip(now.location), strip(old.location), 'redirect target');
+    if (old.path === '/sitemap.xml') assert.ok(now.urls >= old.urls, 'sitemap lists at least as many addresses');
+    // every address search engines were kept out of is still kept out (new private pages may be added)
+    if (old.path === '/robots.txt') {
+      const lines = (t) => strip(t).split('\n').map((x) => x.trim()).filter(Boolean);
+      const nowLines = lines(now.body);
+      for (const l of lines(old.body)) assert.ok(nowLines.includes(l), `robots.txt still has: ${l}`);
+    }
     if (old.status !== 200 || !('title' in old)) {
       if (old.robots && /noindex/.test(old.robots)) assert.match(now.robots || '', /noindex/, 'error pages stay out of search results');
       return;
@@ -39,17 +48,15 @@ for (const old of baseline.pages) {
     if (indexable) {
       assert.ok(now.title && now.title.length > 3, 'has a title');
       if (!skip.has('title')) assert.equal(now.title, old.title, 'title');
-      if (old.description && !skip.has('description')) assert.equal(now.description, old.description, 'meta description');
+      if (old.description && !skip.has('description')) assert.equal(counts(now.description), counts(old.description), 'meta description');
       for (const k of Object.keys(old.og || {})) {
         if (skip.has(k)) continue;
         assert.ok(now.og && now.og[k], `${k} present`);
-        if (k !== 'og:image') assert.equal(strip(now.og[k]), strip(old.og[k]), k);
+        if (k !== 'og:image') assert.equal(counts(strip(now.og[k])), counts(strip(old.og[k])), k);
       }
       for (const type of old.jsonld || []) assert.ok((now.jsonld || []).includes(type), `structured data ${type}`);
       assert.ok(!(now.jsonld || []).includes('INVALID-JSON'), 'structured data is valid JSON');
       if (EXPECT_SERVER_HTML && !skip.has('h1')) assert.ok(now.h1, 'page has a main heading in the HTML (not only after JavaScript runs)');
     }
-    if (old.path === '/sitemap.xml') assert.ok(now.urls >= old.urls, 'sitemap lists at least as many addresses');
-    if (old.path === '/robots.txt') assert.equal(now.body, old.body);
   });
 }

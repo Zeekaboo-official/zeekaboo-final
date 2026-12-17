@@ -31,7 +31,7 @@ async function page(size = 'laptop') {
 const noErrors = (what) => { const e = errors.splice(0); assert.deepEqual(e, [], `${what}: browser console errors`); };
 
 test('every page loads at phone, tablet and laptop widths without console or CSP errors', async () => {
-  const paths = ['/', '/shop', '/shop?age=0-2', '/category/baby-toddler', '/product/bath-duck-trio', '/about', '/contact', '/track-order', '/login', '/register', '/checkout', '/no-such-page'];
+  const paths = ['/', '/shop', '/shop?age=0-2', '/category/baby-toddler', '/category/baby-toddler?sub=bath-toys', '/product/bath-duck-trio', '/product/rainbow-stacking-rings', '/wishlist', '/about', '/contact', '/track-order', '/login', '/register', '/checkout', '/no-such-page'];
   for (const [size] of Object.entries(WIDTHS)) {
     const p = await page(size);
     for (const path of paths) {
@@ -218,11 +218,107 @@ test('admin panel: log in and open the main screens without console or CSP error
   await p.locator('input[type=password]').fill(ADMIN.password);
   await p.locator('button[type=submit]').click();
   await p.waitForURL(/dashboard/);
-  for (const page of ['orders', 'products', 'categories', 'customers', 'settings']) {
+  for (const page of ['orders', 'products', 'categories', 'brands', 'customers', 'settings']) {
     const r = await p.goto(`${BASE}/admin/${page}.html`, { waitUntil: 'networkidle' });
     assert.equal(r.status(), 200, page);
   }
   await p.screenshot({ path: SHOTS + 'admin_settings.png' });
+  // Brands: add one from the form; the product form offers it and shows the new product-page fields
+  const name = 'E2E Brand ' + uid();
+  await p.goto(`${BASE}/admin/brands.html?edit=new`, { waitUntil: 'networkidle' });
+  await p.locator('#bn').fill(name);
+  await p.getByRole('button', { name: 'Save' }).click();
+  await p.locator('td b', { hasText: name }).waitFor();
+  await p.goto(`${BASE}/admin/product-edit.html`, { waitUntil: 'networkidle' });
+  await p.locator('#pbr option', { hasText: name }).waitFor({ state: 'attached' });
+  for (const id of ['#psub', '#pfe', '#psp', '#ptg']) assert.ok(await p.locator(id).isVisible(), `product form has ${id}`);
+  await p.screenshot({ path: SHOTS + 'admin_product_form.png', fullPage: true });
   await p.context().close();
   noErrors('admin panel');
+});
+
+// ---------- Version 6 ----------
+test('search suggestions: type, move with the arrow keys, Enter opens the toy', async () => {
+  const p = await page('laptop');
+  await p.goto(BASE + '/', { waitUntil: 'networkidle' });
+  const box = p.getByRole('combobox', { name: 'Search toys' });
+  await box.fill('teddy');
+  const list = p.getByRole('listbox', { name: 'Search suggestions' });
+  await list.waitFor();
+  const first = list.getByRole('option').first();
+  assert.match(await first.textContent(), /teddy/i);
+  assert.ok(await list.getByRole('option', { name: /See all \d+ result/ }).isVisible(), '"See all results" at the end');
+  await box.press('ArrowDown');
+  assert.equal(await first.getAttribute('aria-selected'), 'true');
+  await box.press('Enter');
+  await p.waitForURL(/\/product\//);
+  // Escape closes; nothing found shows a friendly note
+  await p.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await box.fill('zzqqxx');
+  await p.getByText(/No toys found for/).waitFor();
+  await box.press('Escape');
+  await p.waitForSelector('.sug.on', { state: 'detached' }).catch(() => {});
+  assert.equal(await p.locator('.sug.on').count(), 0);
+  await p.context().close();
+  noErrors('search suggestions');
+});
+
+test('wish list: heart on a card, count in the header, wish list page, remove', async () => {
+  const p = await page('phone');
+  await p.goto(BASE + '/shop?stock=in', { waitUntil: 'networkidle' });
+  const card = p.locator('.card').first();
+  const name = (await card.locator('.card__name').textContent()).trim();
+  await card.getByRole('button', { name: /Save .* to your wish list/ }).click();
+  await p.getByText('Saved to your wish list').waitFor();
+  await p.waitForSelector('.hdr__wish .hdr__count');
+  assert.equal((await p.locator('.hdr__wish .hdr__count').textContent()).trim(), '1');
+  await p.goto(BASE + '/wishlist', { waitUntil: 'networkidle' });
+  await p.locator('.grid .card').first().waitFor();
+  assert.equal((await p.locator('.grid .card .card__name').first().textContent()).trim(), name);
+  await p.locator('.grid .card').first().getByRole('button', { name: /Remove .* from your wish list/ }).click();
+  await p.getByRole('heading', { name: 'Your wish list is empty' }).waitFor();
+  await p.context().close();
+  noErrors('wish list');
+});
+
+test('product page: tabs, specifications, review form, recently viewed', async () => {
+  const p = await page('laptop');
+  await p.goto(BASE + '/product/rainbow-stacking-rings', { waitUntil: 'networkidle' });
+  assert.ok(await p.getByText('Illustration · photo coming soon').isVisible(), 'a toy without a photo says so');
+  await p.getByRole('tab', { name: 'Specifications' }).click();
+  const table = p.getByRole('tabpanel', { name: 'Specifications' });
+  assert.match(await table.textContent(), /SKU\s*ZKC-BT-01/);
+  await p.getByRole('tab', { name: 'Specifications' }).press('ArrowRight');
+  assert.equal(await p.getByRole('tab', { name: /Reviews/ }).getAttribute('aria-selected'), 'true', 'arrow keys move between tabs');
+  await p.getByRole('button', { name: 'Write a review' }).click();
+  await p.getByRole('button', { name: 'Send review' }).click();
+  await p.getByText('Please choose 1 to 5 stars.').waitFor();
+  await p.locator('.rvform__stars label').nth(4).click();
+  await p.locator('#rv-name').fill('E2E Parent');
+  await p.locator('#rv-text').fill('Lovely bright rings, my baby enjoys stacking them.');
+  await p.getByRole('button', { name: 'Send review' }).click();
+  await p.getByText(/Your review of Rainbow Stacking Rings has been sent/).waitFor();
+  // a second toy shows the first one under "Recently viewed"
+  await p.goto(BASE + '/product/wooden-shape-sorter-cube', { waitUntil: 'networkidle' });
+  await p.getByRole('heading', { name: 'Recently viewed' }).waitFor();
+  assert.ok(await p.locator('section[aria-labelledby="recentV"] .card__name', { hasText: 'Rainbow Stacking Rings' }).isVisible());
+  // the link under the title opens the Reviews tab
+  await p.locator('.pinfo__rating a').click();
+  await p.waitForFunction(() => document.querySelector('#tab-reviews')?.getAttribute('aria-selected') === 'true');
+  await p.context().close();
+  noErrors('product page');
+});
+
+test('category menu (computers): resting on a category shows its types; a type opens the filtered list', async () => {
+  const p = await page('laptop');
+  await p.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await p.locator('.catbar__list a', { hasText: 'Baby & Toddler' }).hover();
+  const panel = p.locator('.mega');
+  await panel.waitFor();
+  await panel.getByRole('link', { name: /Bath toys/ }).click();
+  await p.waitForURL(/\/category\/baby-toddler\?sub=bath-toys/);
+  assert.equal((await p.locator('h1').textContent()).trim(), 'Bath toys');
+  assert.ok(await p.getByRole('button', { name: /Remove filter: Bath toys/ }).isVisible());
+  await p.context().close();
+  noErrors('category menu');
 });

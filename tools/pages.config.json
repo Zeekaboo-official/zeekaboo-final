@@ -80,6 +80,14 @@
       "comment": "Categories (?edit=ID or ?edit=new)"
     },
     {
+      "file": "admin/brands.html",
+      "page": "brands",
+      "scripts": [
+        "admin/views/brands"
+      ],
+      "comment": "Brands (?edit=ID or ?edit=new)"
+    },
+    {
       "file": "admin/inventory.html",
       "page": "inventory",
       "scripts": [
