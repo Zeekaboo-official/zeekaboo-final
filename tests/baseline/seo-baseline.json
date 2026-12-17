@@ -1,0 +1,449 @@
+{
+  "base": "http://127.0.0.1:8787",
+  "capturedAt": "2026-12-17T11:27:30.798Z",
+  "pages": [
+    {
+      "path": "/",
+      "status": 200,
+      "title": "Zeekaboo | Toys, games and gifts in Pakistan",
+      "description": "Shop toys, games and gifts for kids of every age. Cash on Delivery across Pakistan, or visit our store in Gulshan-e-Iqbal, Karachi.",
+      "canonical": "http://127.0.0.1:8787/",
+      "robots": null,
+      "og": {
+        "og:site_name": "Zeekaboo",
+        "og:type": "website",
+        "og:title": "Zeekaboo | Toys, games and gifts in Pakistan",
+        "og:description": "Shop toys, games and gifts for kids of every age. Cash on Delivery across Pakistan, or visit our store in Gulshan-e-Iqbal, Karachi.",
+        "og:url": "http://127.0.0.1:8787/"
+      },
+      "jsonld": [
+        "Organization",
+        "WebSite"
+      ],
+      "h1": null
+    },
+    {
+      "path": "/shop",
+      "status": 200,
+      "title": "All toys | Zeekaboo",
+      "description": "Shop all toys, games and gifts at Zeekaboo: baby toys, learning & STEM, dolls, cars, ride-ons, puzzles and more. Delivery across Pakistan.",
+      "canonical": "http://127.0.0.1:8787/shop",
+      "robots": null,
+      "og": {
+        "og:site_name": "Zeekaboo",
+        "og:type": "website",
+        "og:title": "All toys | Zeekaboo",
+        "og:description": "Shop all toys, games and gifts at Zeekaboo: baby toys, learning & STEM, dolls, cars, ride-ons, puzzles and more. Delivery across Pakistan.",
+        "og:url": "http://127.0.0.1:8787/shop"
+      },
+      "jsonld": [
+        "BreadcrumbList"
+      ],
+      "h1": null
+    },
+    {
+      "path": "/shop?q=car",
+      "status": 200,
+      "title": "Search: car | Zeekaboo",
+      "description": "Shop toys, games and gifts for kids of every age. Cash on Delivery across Pakistan, or visit our store in Gulshan-e-Iqbal, Karachi.",
+      "canonical": "http://127.0.0.1:8787/shop",
+      "robots": "noindex, follow",
+      "og": {
+        "og:site_name": "Zeekaboo",
+        "og:type": "website",
+        "og:title": "Search: car | Zeekaboo",
+        "og:description": "Shop toys, games and gifts for kids of every age. Cash on Delivery across Pakistan, or visit our store in Gulshan-e-Iqbal, Karachi.",
+        "og:url": "http://127.0.0.1:8787/shop"
+      },
+      "jsonld": [],
+      "h1": null
+    },
+    {
+      "path": "/category/baby-toddler",
+      "status": 200,
+      "title": "Baby & Toddler | Zeekaboo",
+      "description": "Rattles, teethers, bath toys and first toys for little ones. Shop 2 baby & toddler at Zeekaboo, delivered across Pakistan.",
+      "canonical": "http://127.0.0.1:8787/category/baby-toddler",
+      "robots": null,
+      "og": {
+        "og:site_name": "Zeekaboo",
+        "og:type": "website",
+        "og:title": "Baby & Toddler | Zeekaboo",
+        "og:description": "Rattles, teethers, bath toys and first toys for little ones. Shop 2 baby & toddler at Zeekaboo, delivered across Pakistan.",
+        "og:url": "http://127.0.0.1:8787/category/baby-toddler"
+      },
+      "jsonld": [
+        "CollectionPage",
+        "BreadcrumbList"
+      ],
+      "h1": null
+    },
+    {
+      "path": "/category/learning-stem",
+      "status": 200,
+      "title": "Learning & STEM | Zeekaboo",
+      "description": "Blocks, puzzles, robots and science kits that make learning fun. Shop 3 learning & stem at Zeekaboo, delivered across Pakistan.",
+      "canonical": "http://127.0.0.1:8787/category/learning-stem",
+      "robots": null,
+      "og": {
+        "og:site_name": "Zeekaboo",
+        "og:type": "website",
+        "og:title": "Learning & STEM | Zeekaboo",
+        "og:description": "Blocks, puzzles, robots and science kits that make learning fun. Shop 3 learning & stem at Zeekaboo, delivered across Pakistan.",
+        "og:url": "http://127.0.0.1:8787/category/learning-stem"
+      },
+      "jsonld": [
+        "CollectionPage",
+        "BreadcrumbList"
+      ],
+      "h1": null
+    },
+    {
+      "path": "/product/bath-duck-trio",
+      "status": 200,
+      "title": "Bath Duck Trio | Zeekaboo",
+      "description": "Three floating squeaky ducks for happy bath time.",
+      "canonical": "http://127.0.0.1:8787/product/bath-duck-trio",
+      "robots": null,
+      "og": {
+        "og:site_name": "Zeekaboo",
+        "og:type": "product",
+        "og:title": "Bath Duck Trio | Zeekaboo",
+        "og:description": "Three floating squeaky ducks for happy bath time.",
+        "og:url": "http://127.0.0.1:8787/product/bath-duck-trio"
+      },
+      "jsonld": [
+        "Product",
+        "BreadcrumbList"
+      ],
+      "h1": null
+    },
+    {
+      "path": "/product/bouncy-play-ball-set",
+      "status": 200,
+      "title": "Bouncy Play Ball Set | Zeekaboo",
+      "description": "Soft, colourful balls for indoor and outdoor games.",
+      "canonical": "http://127.0.0.1:8787/product/bouncy-play-ball-set",
+      "robots": null,
+      "og": {
+        "og:site_name": "Zeekaboo",
+        "og:type": "product",
+        "og:title": "Bouncy Play Ball Set | Zeekaboo",
+        "og:description": "Soft, colourful balls for indoor and outdoor games.",
+        "og:url": "http://127.0.0.1:8787/product/bouncy-play-ball-set"
+      },
+      "jsonld": [
+        "Product",
+        "BreadcrumbList"
+      ],
+      "h1": null
+    },
+    {
+      "path": "/about",
+      "status": 200,
+      "title": "About Zeekaboo | Zeekaboo",
+      "description": "Zeekaboo is Karachi's own toy shop, online and in store. We bring together toys, games and gifts for kids of every age, from first rattles to remote control…",
+      "canonical": "http://127.0.0.1:8787/about",
+      "robots": null,
+      "og": {
+        "og:site_name": "Zeekaboo",
+        "og:type": "website",
+        "og:title": "About Zeekaboo | Zeekaboo",
+        "og:description": "Zeekaboo is Karachi's own toy shop, online and in store. We bring together toys, games and gifts for kids of every age, from first rattles to remote control…",
+        "og:url": "http://127.0.0.1:8787/about"
+      },
+      "jsonld": [
+        "BreadcrumbList"
+      ],
+      "h1": null
+    },
+    {
+      "path": "/contact",
+      "status": 200,
+      "title": "Contact us | Zeekaboo",
+      "description": "Contact Zeekaboo: 0300 1234567, zeekaboo.official@gmail.com. Visit our store: KDA Market, Gulshan-e-Iqbal, Karachi.",
+      "canonical": "http://127.0.0.1:8787/contact",
+      "robots": null,
+      "og": {
+        "og:site_name": "Zeekaboo",
+        "og:type": "website",
+        "og:title": "Contact us | Zeekaboo",
+        "og:description": "Contact Zeekaboo: 0300 1234567, zeekaboo.official@gmail.com. Visit our store: KDA Market, Gulshan-e-Iqbal, Karachi.",
+        "og:url": "http://127.0.0.1:8787/contact"
+      },
+      "jsonld": [
+        "BreadcrumbList"
+      ],
+      "h1": null
+    },
+    {
+      "path": "/shipping-delivery",
+      "status": 200,
+      "title": "Shipping & delivery | Zeekaboo",
+      "description": "We deliver across Pakistan. Karachi: usually 1–2 days. Rest of Pakistan: usually 3–5 working days. Delivery charges are shown at checkout before you place…",
+      "canonical": "http://127.0.0.1:8787/shipping-delivery",
+      "robots": null,
+      "og": {
+        "og:site_name": "Zeekaboo",
+        "og:type": "website",
+        "og:title": "Shipping & delivery | Zeekaboo",
+        "og:description": "We deliver across Pakistan. Karachi: usually 1–2 days. Rest of Pakistan: usually 3–5 working days. Delivery charges are shown at checkout before you place…",
+        "og:url": "http://127.0.0.1:8787/shipping-delivery"
+      },
+      "jsonld": [
+        "BreadcrumbList"
+      ],
+      "h1": null
+    },
+    {
+      "path": "/returns-refunds",
+      "status": 200,
+      "title": "Returns & exchange | Zeekaboo",
+      "description": "We want every toy to arrive in perfect condition. If a toy arrives damaged, faulty or different from what you ordered, send us a photo on WhatsApp within 3…",
+      "canonical": "http://127.0.0.1:8787/returns-refunds",
+      "robots": null,
+      "og": {
+        "og:site_name": "Zeekaboo",
+        "og:type": "website",
+        "og:title": "Returns & exchange | Zeekaboo",
+        "og:description": "We want every toy to arrive in perfect condition. If a toy arrives damaged, faulty or different from what you ordered, send us a photo on WhatsApp within 3…",
+        "og:url": "http://127.0.0.1:8787/returns-refunds"
+      },
+      "jsonld": [
+        "BreadcrumbList"
+      ],
+      "h1": null
+    },
+    {
+      "path": "/privacy-policy",
+      "status": 200,
+      "title": "Privacy policy | Zeekaboo",
+      "description": "We collect only what we need to deliver your order: your name, mobile number, email (optional), city and address. We use these details to process and…",
+      "canonical": "http://127.0.0.1:8787/privacy-policy",
+      "robots": null,
+      "og": {
+        "og:site_name": "Zeekaboo",
+        "og:type": "website",
+        "og:title": "Privacy policy | Zeekaboo",
+        "og:description": "We collect only what we need to deliver your order: your name, mobile number, email (optional), city and address. We use these details to process and…",
+        "og:url": "http://127.0.0.1:8787/privacy-policy"
+      },
+      "jsonld": [
+        "BreadcrumbList"
+      ],
+      "h1": null
+    },
+    {
+      "path": "/terms-and-conditions",
+      "status": 200,
+      "title": "Terms & conditions | Zeekaboo",
+      "description": "By placing an order on this website you agree to these terms. Prices are in Pakistani Rupees (PKR) and include applicable taxes unless stated otherwise. We…",
+      "canonical": "http://127.0.0.1:8787/terms-and-conditions",
+      "robots": null,
+      "og": {
+        "og:site_name": "Zeekaboo",
+        "og:type": "website",
+        "og:title": "Terms & conditions | Zeekaboo",
+        "og:description": "By placing an order on this website you agree to these terms. Prices are in Pakistani Rupees (PKR) and include applicable taxes unless stated otherwise. We…",
+        "og:url": "http://127.0.0.1:8787/terms-and-conditions"
+      },
+      "jsonld": [
+        "BreadcrumbList"
+      ],
+      "h1": null
+    },
+    {
+      "path": "/checkout",
+      "status": 200,
+      "title": "Zeekaboo",
+      "description": "Zeekaboo – a colourful toy shop in Karachi. Toys for every age, delivered across Pakistan.",
+      "canonical": null,
+      "robots": "noindex",
+      "og": {},
+      "jsonld": [],
+      "h1": null
+    },
+    {
+      "path": "/track-order",
+      "status": 200,
+      "title": "Zeekaboo",
+      "description": "Zeekaboo – a colourful toy shop in Karachi. Toys for every age, delivered across Pakistan.",
+      "canonical": null,
+      "robots": null,
+      "og": {},
+      "jsonld": [],
+      "h1": null
+    },
+    {
+      "path": "/account",
+      "status": 200,
+      "title": "Zeekaboo",
+      "description": "Zeekaboo – a colourful toy shop in Karachi. Toys for every age, delivered across Pakistan.",
+      "canonical": null,
+      "robots": "noindex",
+      "og": {},
+      "jsonld": [],
+      "h1": null
+    },
+    {
+      "path": "/login",
+      "status": 200,
+      "title": "Zeekaboo",
+      "description": "Zeekaboo – a colourful toy shop in Karachi. Toys for every age, delivered across Pakistan.",
+      "canonical": null,
+      "robots": "noindex",
+      "og": {},
+      "jsonld": [],
+      "h1": null
+    },
+    {
+      "path": "/register",
+      "status": 200,
+      "title": "Zeekaboo",
+      "description": "Zeekaboo – a colourful toy shop in Karachi. Toys for every age, delivered across Pakistan.",
+      "canonical": null,
+      "robots": "noindex",
+      "og": {},
+      "jsonld": [],
+      "h1": null
+    },
+    {
+      "path": "/forgot-password",
+      "status": 200,
+      "title": "Zeekaboo",
+      "description": "Zeekaboo – a colourful toy shop in Karachi. Toys for every age, delivered across Pakistan.",
+      "canonical": null,
+      "robots": "noindex",
+      "og": {},
+      "jsonld": [],
+      "h1": null
+    },
+    {
+      "path": "/reset-password",
+      "status": 200,
+      "title": "Zeekaboo",
+      "description": "Zeekaboo – a colourful toy shop in Karachi. Toys for every age, delivered across Pakistan.",
+      "canonical": null,
+      "robots": "noindex",
+      "og": {},
+      "jsonld": [],
+      "h1": null
+    },
+    {
+      "path": "/order/ZK-NOPE?t=x",
+      "status": 200,
+      "title": "Zeekaboo",
+      "description": "Zeekaboo – a colourful toy shop in Karachi. Toys for every age, delivered across Pakistan.",
+      "canonical": null,
+      "robots": "noindex",
+      "og": {},
+      "jsonld": [],
+      "h1": null
+    },
+    {
+      "path": "/product/no-such-toy-xyz",
+      "status": 404,
+      "title": "Product not found | Zeekaboo",
+      "robots": "noindex"
+    },
+    {
+      "path": "/category/no-such-category-xyz",
+      "status": 404,
+      "title": "Category not found | Zeekaboo",
+      "robots": "noindex"
+    },
+    {
+      "path": "/no-such-page-xyz",
+      "status": 404,
+      "title": "Zeekaboo",
+      "robots": "noindex"
+    },
+    {
+      "path": "/p/bath-duck-trio",
+      "status": 301,
+      "location": "/product/bath-duck-trio",
+      "title": null,
+      "robots": null
+    },
+    {
+      "path": "/c/baby-toddler",
+      "status": 301,
+      "location": "/category/baby-toddler",
+      "title": null,
+      "robots": null
+    },
+    {
+      "path": "/pages/product-details.html?p=bath-duck-trio",
+      "status": 301,
+      "location": "/product/bath-duck-trio",
+      "title": null,
+      "robots": null
+    },
+    {
+      "path": "/pages/category.html?c=baby-toddler",
+      "status": 301,
+      "location": "/category/baby-toddler",
+      "title": null,
+      "robots": null
+    },
+    {
+      "path": "/pages/shop.html",
+      "status": 301,
+      "location": "/shop",
+      "title": null,
+      "robots": null
+    },
+    {
+      "path": "/pages/about.html",
+      "status": 301,
+      "location": "/about",
+      "title": null,
+      "robots": null
+    },
+    {
+      "path": "/page/about",
+      "status": 301,
+      "location": "/about",
+      "title": null,
+      "robots": null
+    },
+    {
+      "path": "/track",
+      "status": 301,
+      "location": "/track-order",
+      "title": null,
+      "robots": null
+    },
+    {
+      "path": "/search",
+      "status": 301,
+      "location": "/shop",
+      "title": null,
+      "robots": null
+    },
+    {
+      "path": "/index.html",
+      "status": 301,
+      "location": "/",
+      "title": null,
+      "robots": null
+    },
+    {
+      "path": "/shop/",
+      "status": 301,
+      "location": "/shop",
+      "title": null,
+      "robots": null
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "body": "User-agent: *\nDisallow: /admin/\nDisallow: /api/\nDisallow: /pay/\nDisallow: /checkout\nDisallow: /order/\nDisallow: /account\nDisallow: /login\nDisallow: /register\nDisallow: /forgot-password\nDisallow: /reset-password\nDisallow: /shop?q=\nSitemap: http://127.0.0.1:8787/sitemap.xml"
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200,
+      "urls": 34
+    }
+  ]
+}

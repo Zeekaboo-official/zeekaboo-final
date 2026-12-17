@@ -1,11 +1,10 @@
-// Builds the HTML page files in public/ from tools/pages.config.json.
+// Builds the admin panel's HTML page files in public/admin/ from tools/pages.config.json.
 //
-//   npm run pages                                   rewrite every page (after changing the CSS/JS lists or a page entry)
-//   npm run new-page -- gift-guide "Gift guide"     add a new information page: public/pages/gift-guide.html
-//                                                   (also adds it to assets/js/addresses.js so /page/gift-guide opens it)
+//   npm run pages        rewrite every admin page (after changing the admin CSS/JS lists or a page entry)
 //
-// Every store page is a small HTML "shell": the header, footer and page content are drawn by the JavaScript files
-// it loads. So a page file only lists its stylesheets and scripts – which is what this tool writes.
+// The customer storefront is a Next.js app in src/app (see README). It no longer uses HTML shells from this tool:
+// a new information page is added in Admin panel → Pages and is served at /page/<link-name> automatically.
+// Every admin page is a small HTML "shell": the panel is drawn by the JavaScript files it loads.
 const fs = require('fs');
 const crypto = require('crypto');
 // Version tag for CSS / JS files: "?v=" + the first 10 characters of the file's fingerprint. When a file changes, its
@@ -37,20 +36,6 @@ ${css.map((c) => `<link rel="stylesheet" href="${r}assets/css/${c}.css${ver(`css
 }
 const scripts = (r, list) => list.map((f) => `<script src="${f.startsWith('/') ? f : `${r}assets/js/${f}.js${ver(`js/${f}.js`)}`}"></script>`).join('\n');
 
-function storePage(p) {
-  const r = p.root !== undefined ? p.root : (p.file.startsWith('pages/') ? '../' : '');
-  const attrs = ` data-root="${r}" data-page="${p.page}"${p.slug ? ` data-slug="${p.slug}"` : ''}`;
-  const js = [...cfg.storeScriptsBefore, ...p.scripts, ...cfg.storeScriptsAfter];
-  return `${head(r, cfg.storeTitle, cfg.storeCss.map((c) => 'store/' + c), cfg.storeDescription, p.private)}
-<body${attrs}>
-<!-- ${p.comment} -->
-<!-- The header, page content and footer are drawn here by the scripts below. Shop data comes from the server (/api/boot.js). -->
-${scripts(r, js)}
-</body>
-</html>
-`;
-}
-
 function adminPage(p) {
   const r = '../';
   const js = [...cfg.adminScriptsBefore, ...p.scripts, ...cfg.adminScriptsAfter];
@@ -66,38 +51,15 @@ ${scripts(r, js)}
 
 function build() {
   let n = 0;
-  for (const p of cfg.storePages) { fs.writeFileSync(path.join(root, 'public', p.file), storePage(p)); n++; }
   for (const p of cfg.adminPages) { fs.writeFileSync(path.join(root, 'public', p.file), adminPage(p)); n++; }
   // check every referenced file exists
   const missing = [];
-  const all = [...cfg.storeCss.map((c) => `css/store/${c}.css`), ...cfg.adminCss.map((c) => `css/admin/${c}.css`),
-    ...[...cfg.storeScriptsBefore, ...cfg.storeScriptsAfter, ...cfg.adminScriptsBefore, ...cfg.adminScriptsAfter,
-      ...cfg.storePages.flatMap((p) => p.scripts), ...cfg.adminPages.flatMap((p) => p.scripts)].filter((f) => !f.startsWith('/')).map((f) => `js/${f}.js`)];
+  const all = [...cfg.adminCss.map((c) => `css/admin/${c}.css`),
+    ...[...cfg.adminScriptsBefore, ...cfg.adminScriptsAfter, ...cfg.adminPages.flatMap((p) => p.scripts)]
+      .filter((f) => !f.startsWith('/')).map((f) => `js/${f}.js`)];
   for (const f of new Set(all)) if (!fs.existsSync(path.join(root, 'public', 'assets', f))) missing.push(f);
-  console.log(`Wrote ${n} pages.`);
+  console.log(`Wrote ${n} admin pages.`);
   if (missing.length) { console.error('Missing files: ' + missing.join(', ')); process.exitCode = 1; }
 }
 
-function newPage(slug, title) {
-  if (!/^[a-z0-9-]{2,60}$/.test(slug || '')) throw new Error('Usage: npm run new-page -- my-page "My page title"   (link name: lowercase letters, numbers and -)');
-  const file = `pages/${slug}.html`;
-  if (cfg.storePages.some((p) => p.file === file)) throw new Error(`${file} already exists in tools/pages.config.json`);
-  cfg.storePages.push({ file, page: 'text', slug, scripts: ['store/pages/content-page'], comment: `${title || slug} – text is edited in Admin panel → Pages (link name: ${slug})` });
-  fs.writeFileSync(cfgFile, JSON.stringify(cfg, null, 2) + '\n');
-  // Make "/page/<slug>" open the new file (addresses.js is used by the browser and the server)
-  addToMap('public/assets/js/addresses.js', /const INFO = \{([^}]*)\};/, `'${slug}': ['${slug}.html', '/page/${slug}'],`);
-  build();
-  console.log(`\nCreated public/${file}.
-Next: in the admin panel → Pages → "+ Add page", use the link name "${slug}" and write the text.
-Link to it as /page/${slug} (for example in assets/js/site-config.js → footerHelpLinks).`);
-}
-
-function addToMap(file, re, entry) {
-  const f = path.join(root, file); const src = fs.readFileSync(f, 'utf8'); const m = src.match(re);
-  if (!m) { console.warn(`Could not update ${file} – add ${entry} to it by hand.`); return; }
-  fs.writeFileSync(f, src.replace(m[0], m[0].replace(/,?\s*\};$/, `,\n    ${entry}\n  };`)));
-}
-
-const [cmd, ...args] = process.argv.slice(2);
-if (cmd === 'new') newPage(args[0], args.slice(1).join(' '));
-else build();
+build();
