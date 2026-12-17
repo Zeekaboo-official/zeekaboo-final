@@ -5,7 +5,7 @@ const storage = require('../../services/storage');
 const { slugify, str, int } = require('../../utils/helpers');
 const { HttpError } = require('../../utils/errors');
 
-const ARTS = ['bear', 'bunny', 'rattle', 'blocks', 'car', 'robot', 'pot', 'kit', 'puzzle', 'dice', 'duck', 'train', 'scooter', 'ball', 'gift', 'crayons'];
+const ARTS = ['bear', 'bunny', 'rattle', 'blocks', 'car', 'robot', 'pot', 'kit', 'puzzle', 'dice', 'duck', 'train', 'scooter', 'ball', 'gift', 'crayons', 'drum', 'guitar', 'piano', 'dino', 'doll', 'kite', 'plane', 'flask', 'palette', 'house', 'cube', 'star', 'xylo', 'dog', 'mic'];
 const COLORS = ['pink', 'gold', 'teal', 'sky', 'mint', 'lav'];
 
 exports.list = async (req, res) => {

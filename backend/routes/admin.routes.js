@@ -8,6 +8,7 @@ const auth = require('../controllers/admin/auth.controller');
 const dashboard = require('../controllers/admin/dashboard.controller');
 const products = require('../controllers/admin/products.controller');
 const categories = require('../controllers/admin/categories.controller');
+const brands = require('../controllers/admin/brands.controller');
 const inventory = require('../controllers/admin/inventory.controller');
 const orders = require('../controllers/admin/orders.controller');
 const customers = require('../controllers/admin/customers.controller');
@@ -43,6 +44,7 @@ r.patch('/products/:id', h(products.patch));
 r.delete('/products/:id', h(products.remove));
 r.post('/products/:id/images', limit.uploads, upload.images(8).array('images', 8), h(products.addImages));
 r.put('/products/:id/images/order', h(products.orderImages));
+r.patch('/products/:id/images/:imageId', h(products.imageText));
 r.put('/products/:id/images/:imageId', limit.uploads, upload.images(1).single('image'), h(products.replaceImage));
 r.delete('/products/:id/images/:imageId', h(products.deleteImage));
 
@@ -52,6 +54,12 @@ r.put('/categories/:id', h(categories.update));
 r.delete('/categories/:id', h(categories.remove));
 r.post('/categories/:id/image', limit.uploads, upload.images(1).single('image'), h(categories.setImage));
 r.delete('/categories/:id/image', h(categories.removeImage));
+
+r.get('/brands', h(brands.list));
+r.post('/brands', h(brands.create));
+r.put('/brands/:id', h(brands.update));
+r.delete('/brands/:id', h(brands.remove));
+r.post('/brands/:id/logo', limit.uploads, upload.images(1).single('image'), h(brands.setLogo));
 
 r.get('/inventory', h(inventory.list));
 r.get('/inventory/movements', h(inventory.movements));

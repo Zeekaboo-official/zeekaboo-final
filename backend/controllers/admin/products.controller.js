@@ -1,13 +1,14 @@
 // Admin: products and their photos.
-const { query, tx } = require('../../db');
+const { query, tx, json } = require('../../db');
 const { getSettings } = require('../../services/settings');
 const storage = require('../../services/storage');
 const inventory = require('../../services/inventory');
-const { PRODUCT_COLS, shape, withImages } = require('../../services/catalog');
+const catalog = require('../../services/catalog');
+const { PRODUCT_COLS, shape, withImages } = catalog;
 const { slugify, str, int } = require('../../utils/helpers');
 const { HttpError } = require('../../utils/errors');
 
-const ARTS = ['bear', 'bunny', 'rattle', 'blocks', 'car', 'robot', 'pot', 'kit', 'puzzle', 'dice', 'duck', 'train', 'scooter', 'ball', 'gift', 'crayons'];
+const ARTS = ['bear', 'bunny', 'rattle', 'blocks', 'car', 'robot', 'pot', 'kit', 'puzzle', 'dice', 'duck', 'train', 'scooter', 'ball', 'gift', 'crayons', 'drum', 'guitar', 'piano', 'dino', 'doll', 'kite', 'plane', 'flask', 'palette', 'house', 'cube', 'star', 'xylo', 'dog', 'mic'];
 const COLORS = ['pink', 'gold', 'teal', 'sky', 'mint', 'lav'];
 const BADGES = ['', 'New', 'Sale', 'Best seller', 'Gift idea'];
 
@@ -28,7 +29,33 @@ function productInput(b) {
     sku: str(b.sku, 60), badge: BADGES.includes(b.badge) ? b.badge : '',
     featured: Boolean(b.featured), active: b.active === undefined ? true : Boolean(b.active),
     art: ARTS.includes(b.art) ? b.art : 'blocks', color: COLORS.includes(b.color) ? b.color : 'pink',
+    // version 6 fields (saved once database/migrations/009_catalog_v6.sql has been run)
+    brand_id: b.brand_id ? int(b.brand_id) : null,
+    subcategory: str(b.subcategory, 80),
+    features: lines(b.features, 12, 160),
+    specs: specPairs(b.specs),
+    tags: lines(b.tags, 30, 40, /[,\n]/).join(', ').slice(0, 400),
+    seo_title: str(b.seo_title, 160), seo_description: str(b.seo_description, 320),
   };
+}
+
+// "One per line" text or a list → clean list
+function lines(v, max, len, split = /\n/) {
+  const list = Array.isArray(v) ? v : String(v || '').split(split);
+  return list.map((x) => str(x, len)).filter(Boolean).slice(0, max);
+}
+// Specifications: [[label, value]…] or "Label: value" lines
+function specPairs(v) {
+  const list = Array.isArray(v) ? v : String(v || '').split('\n').map((l) => { const i = l.indexOf(':'); return i > 0 ? [l.slice(0, i), l.slice(i + 1)] : null; });
+  return list.filter((x) => Array.isArray(x) && x.length === 2).map(([a, b]) => [str(a, 60), str(b, 200)]).filter(([a, b]) => a && b).slice(0, 20);
+}
+const V6_SET = 'brand_id=$NEXT0, subcategory=$NEXT1, features=$NEXT2, specs=$NEXT3, tags=$NEXT4, seo_title=$NEXT5, seo_description=$NEXT6';
+const v6Values = (p) => [p.brand_id, p.subcategory, JSON.stringify(p.features), JSON.stringify(p.specs), p.tags, p.seo_title, p.seo_description];
+// saves the version 6 fields of product id (no-op before migration 009)
+async function saveV6(c, id, p) {
+  if (!(await catalog.features()).v6) return;
+  const set = V6_SET.replace(/\$NEXT(\d)/g, (m, n) => '$' + (Number(n) + 2));
+  await c.query(`UPDATE products SET ${set} WHERE id=$1`, [id, ...v6Values(p)]);
 }
 
 async function uniqueSlug(slug, exceptId = 0) {
@@ -39,7 +66,10 @@ async function uniqueSlug(slug, exceptId = 0) {
 async function checkCategory(id) {
   if (id && !(await query('SELECT 1 FROM categories WHERE id=$1', [id])).rows.length) throw new HttpError('That category does not exist.');
 }
-const full = (p) => ({ ...shape(p), active: p.active, sku: p.sku, category_id: p.category_id });
+async function checkBrand(id) {
+  if (id && (!(await catalog.features()).v6 || !(await query('SELECT 1 FROM brands WHERE id=$1', [id])).rows.length)) throw new HttpError('That brand does not exist.');
+}
+const full = (p) => ({ ...shape(p, true), active: p.active, sku: p.sku, category_id: p.category_id, brand_id: p.brand_id || null, tags: p.tags || '' });
 
 exports.list = async (req, res) => {
   const params = []; const where = [];
@@ -48,17 +78,20 @@ exports.list = async (req, res) => {
   if (req.query.stock === 'low') { params.push((await getSettings()).lowStockAlert); where.push(`p.stock <= $${params.length}`); }
   if (req.query.status === 'active') where.push('p.active = TRUE');
   if (req.query.status === 'hidden') where.push('p.active = FALSE');
+  const sel = await catalog.cols();
+  if (req.query.brand && sel.f.v6) { params.push(int(req.query.brand)); where.push(`p.brand_id = $${params.length}`); }
   const w = where.length ? 'WHERE ' + where.join(' AND ') : '';
   const page = Math.max(1, int(req.query.page, 1)); const limit = 50;
   const [rows, count] = await Promise.all([
-    query(`SELECT ${PRODUCT_COLS} FROM products p LEFT JOIN categories c ON c.id=p.category_id ${w} ORDER BY p.id DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}`, params),
+    query(`SELECT ${sel.select} ${sel.from} ${w} ORDER BY p.id DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}`, params),
     query(`SELECT COUNT(*) AS n FROM products p ${w}`, params),
   ]);
   res.json({ items: (await withImages(rows.rows)).map(full), total: count.rows[0].n, page, limit });
 };
 
 exports.get = async (req, res) => {
-  const r = await query(`SELECT ${PRODUCT_COLS} FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.id=$1`, [int(req.params.id)]);
+  const sel = await catalog.cols();
+  const r = await query(`SELECT ${sel.select} ${sel.from} WHERE p.id=$1`, [int(req.params.id)]);
   if (!r.rows[0]) throw new HttpError('Product not found', 404);
   res.json(full((await withImages(r.rows))[0]));
 };
@@ -66,11 +99,13 @@ exports.get = async (req, res) => {
 exports.create = async (req, res) => {
   const p = productInput(req.body);
   await checkCategory(p.category_id);
+  await checkBrand(p.brand_id);
   p.slug = await uniqueSlug(p.slug);
   const id = await tx(async (c) => {
     const r = await c.query(`INSERT INTO products(name, slug, description, category_id, ages, price, compare_at, stock, sku, badge, featured, active, art, color)
       VALUES ($1,$2,$3,$4,$5,$6,$7,0,$8,$9,$10,$11,$12,$13) RETURNING id`,
     [p.name, p.slug, p.description, p.category_id, JSON.stringify(p.ages), p.price, p.compare_at, p.sku, p.badge, p.featured, p.active, p.art, p.color]);
+    await saveV6(c, r.insertId, p);
     if (p.stock) await inventory.adjust(c, r.insertId, p.stock, 'initial', { adminId: req.admin.id, note: 'Opening stock' });
     return r.insertId;
   });
@@ -81,12 +116,14 @@ exports.update = async (req, res) => {
   const id = int(req.params.id);
   const p = productInput(req.body);
   await checkCategory(p.category_id);
+  await checkBrand(p.brand_id);
   p.slug = await uniqueSlug(p.slug, id);
   await tx(async (c) => {
     const r = await c.query(`UPDATE products SET name=$2, slug=$3, description=$4, category_id=$5, ages=$6, price=$7, compare_at=$8, sku=$9,
       badge=$10, featured=$11, active=$12, art=$13, color=$14, updated_at=NOW() WHERE id=$1`,
     [id, p.name, p.slug, p.description, p.category_id, JSON.stringify(p.ages), p.price, p.compare_at, p.sku, p.badge, p.featured, p.active, p.art, p.color]);
     if (!r.rowCount) throw new HttpError('Product not found', 404);
+    await saveV6(c, id, p);
     await inventory.setStock(c, id, p.stock, { adminId: req.admin.id, note: 'Changed on product page' });
   });
   res.json({ ok: true, slug: p.slug });
@@ -112,8 +149,14 @@ exports.patch = async (req, res) => {
   res.json({ ok: true });
 };
 
+// A toy that is in orders is not deleted unless asked twice (force=1): hiding it keeps it out of the shop while its
+// orders keep their link to it. Order lines always keep their own copy of the name and price.
 exports.remove = async (req, res) => {
   const id = int(req.params.id);
+  const inOrders = (await query('SELECT COUNT(DISTINCT order_id)::int AS n FROM order_items WHERE product_id=$1', [id])).rows[0].n;
+  if (inOrders > 0 && req.query.force !== '1') {
+    throw Object.assign(new HttpError(`This toy is in ${inOrders} order${inOrders === 1 ? '' : 's'}. Hide it instead (switch off "Show in shop"), or delete it anyway.`, 409), { inOrders });
+  }
   const imgs = await query('SELECT storage_key FROM product_images WHERE product_id=$1', [id]);
   const r = await query('DELETE FROM products WHERE id=$1', [id]);
   if (!r.rowCount) throw new HttpError('Product not found', 404);
@@ -149,6 +192,14 @@ exports.replaceImage = async (req, res) => {
   res.json({ image: { id: iid, small: saved.small, large: saved.large } });
 };
 
+// Photo description for screen readers (and the credit line of openly licensed photos)
+exports.imageText = async (req, res) => {
+  if (!(await catalog.features()).v6) throw new HttpError('Photo descriptions need the database update database/migrations/009_catalog_v6.sql.', 409);
+  const r = await query('UPDATE product_images SET alt=$3, credit=$4 WHERE id=$1 AND product_id=$2', [int(req.params.imageId), int(req.params.id), str(req.body.alt, 200), str(req.body.credit, 400)]);
+  if (!r.rowCount) throw new HttpError('Photo not found', 404);
+  res.json({ ok: true });
+};
+
 exports.orderImages = async (req, res) => {
   const id = int(req.params.id);
   const ids = (Array.isArray(req.body.ids) ? req.body.ids : []).map((x) => int(x)).slice(0, 50);
@@ -176,6 +227,18 @@ exports.importRows = async (req, res) => {
   if (!rows.length) throw new HttpError('The file has no product rows.');
   if (rows.length > 100) throw new HttpError('Send at most 100 rows at a time.');
   const cats = (await query('SELECT id, name, slug FROM categories')).rows;
+  const sel = await catalog.cols();
+  // brands by name or link name; a brand name that does not exist yet is added (Admin → Brands)
+  const brandIds = new Map();
+  const findBrand = async (v) => {
+    const name = str(v, 100); const key = name.toLowerCase();
+    if (!name || !sel.f.v6) return null;
+    if (brandIds.has(key)) return brandIds.get(key);
+    let b = (await query('SELECT id FROM brands WHERE LOWER(name)=$1 OR slug=$2 LIMIT 1', [key, slugify(name)])).rows[0];
+    if (!b && !dryRun) b = (await query('INSERT INTO brands(name, slug) VALUES ($1,$2) ON CONFLICT (slug) DO UPDATE SET updated_at=brands.updated_at RETURNING id', [name, slugify(name)])).rows[0];
+    brandIds.set(key, b ? b.id : null);
+    return b ? b.id : null;
+  };
   const findCat = (v) => { const k = String(v || '').trim().toLowerCase(); if (!k) return null; return cats.find((c) => c.slug === k || c.name.toLowerCase() === k) || undefined; };
   const seen = new Set(); const results = [];
   for (const [i, raw] of rows.entries()) {
@@ -187,7 +250,7 @@ exports.importRows = async (req, res) => {
       seen.add(sku.toLowerCase());
       const cat = findCat(raw.category);
       if (cat === undefined) throw new HttpError(`Category "${raw.category}" does not exist. Add it in Admin → Categories first, or use an existing category name.`);
-      const old = (await query(`SELECT ${PRODUCT_COLS} FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE LOWER(p.sku)=LOWER($1) LIMIT 1`, [sku])).rows[0];
+      const old = (await query(`SELECT ${sel.select} ${sel.from} WHERE LOWER(p.sku)=LOWER($1) LIMIT 1`, [sku])).rows[0];
       const has = (k) => raw[k] !== undefined && String(raw[k]).trim() !== '';
       if (!old && !has('price')) throw new HttpError('Price is missing.');
       if (!old && !has('stock')) throw new HttpError('Stock is missing (enter 0 if you have none).');
@@ -203,7 +266,14 @@ exports.importRows = async (req, res) => {
         active: has('show') ? YES(raw.show) : old ? old.active : true,
         art: old ? old.art : 'blocks', color: old ? old.color : COLORS[i % COLORS.length],
         slug: old ? old.slug : undefined,
+        subcategory: has('subcategory') ? raw.subcategory : old ? old.subcategory : '',
+        features: has('features') ? String(raw.features).split('|') : old ? json(old.features, []) : [],
+        specs: has('specs') ? String(raw.specs).split('|').map((x) => { const k = x.indexOf(':'); return k > 0 ? [x.slice(0, k), x.slice(k + 1)] : null; }) : old ? json(old.specs, []) : [],
+        tags: has('tags') ? raw.tags : old ? old.tags : '',
+        seo_title: has('seo_title') ? raw.seo_title : old ? old.seo_title : '',
+        seo_description: has('seo_description') ? raw.seo_description : old ? old.seo_description : '',
       });
+      p.brand_id = has('brand') ? await findBrand(raw.brand) : old ? old.brand_id || null : null;
       if (has('ages') && !p.ages.length) throw new HttpError('Ages must be one or more of 0-2, 3-5, 6-8, 9+ (e.g. "3-5,6-8").');
       if (has('badge') && !BADGES.includes(String(raw.badge).trim())) throw new HttpError(`Badge must be empty or one of: ${BADGES.filter(Boolean).join(', ')}.`);
       if (dryRun) { results.push({ line, sku, action: old ? 'update' : 'create', name: p.name }); continue; }
@@ -211,6 +281,7 @@ exports.importRows = async (req, res) => {
         await tx(async (c) => {
           await c.query(`UPDATE products SET name=$2, description=$3, category_id=$4, ages=$5, price=$6, compare_at=$7, badge=$8, featured=$9, active=$10, updated_at=NOW() WHERE id=$1`,
             [old.id, p.name, p.description, p.category_id, JSON.stringify(p.ages), p.price, p.compare_at, p.badge, p.featured, p.active]);
+          await saveV6(c, old.id, p);
           if (has('stock')) await inventory.setStock(c, old.id, p.stock, { adminId: req.admin.id, note: 'CSV import' });
         });
         results.push({ line, sku, action: 'updated', id: old.id, name: p.name });
@@ -220,6 +291,7 @@ exports.importRows = async (req, res) => {
           const r = await c.query(`INSERT INTO products(name, slug, description, category_id, ages, price, compare_at, stock, sku, badge, featured, active, art, color)
             VALUES ($1,$2,$3,$4,$5,$6,$7,0,$8,$9,$10,$11,$12,$13) RETURNING id`,
           [p.name, p.slug, p.description, p.category_id, JSON.stringify(p.ages), p.price, p.compare_at, p.sku, p.badge, p.featured, p.active, p.art, p.color]);
+          await saveV6(c, r.insertId, p);
           if (p.stock) await inventory.adjust(c, r.insertId, p.stock, 'initial', { adminId: req.admin.id, note: 'Opening stock (CSV import)' });
           return r.insertId;
         });

@@ -51,12 +51,13 @@ r.get(/^\/media\/([\w\-./]+)$/, h(async (req, res) => {
 }));
 
 // Robots and sitemap
-r.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nDisallow: /admin/\nDisallow: /api/\nDisallow: /pay/\nDisallow: /checkout\nDisallow: /order/\nDisallow: /account\nDisallow: /login\nDisallow: /register\nDisallow: /forgot-password\nDisallow: /reset-password\nDisallow: /shop?q=\nSitemap: ${config.baseUrl}/sitemap.xml\n`));
+r.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nDisallow: /admin/\nDisallow: /api/\nDisallow: /pay/\nDisallow: /checkout\nDisallow: /order/\nDisallow: /account\nDisallow: /login\nDisallow: /register\nDisallow: /forgot-password\nDisallow: /reset-password\nDisallow: /wishlist\nDisallow: /shop?q=\nSitemap: ${config.baseUrl}/sitemap.xml\n`));
 r.get('/sitemap.xml', h(async (req, res) => {
-  const [prods, cats, pages] = await Promise.all([
+  const [prods, cats, pages, brands] = await Promise.all([
     query('SELECT slug, updated_at FROM products WHERE active=TRUE ORDER BY id'),
     query('SELECT slug FROM categories WHERE active=TRUE ORDER BY position, id'),
     query('SELECT slug, updated_at FROM pages'),
+    require('../services/catalog').listBrands(),
   ]);
   const day = (d) => (d ? new Date(d).toISOString().slice(0, 10) : '');
   const pageDate = Object.fromEntries(pages.rows.map((p) => [p.slug, p.updated_at]));
@@ -64,6 +65,7 @@ r.get('/sitemap.xml', h(async (req, res) => {
   const urls = [u('/'), u('/shop'),
     ...Object.keys(TEXT).map((slug) => u(ADDR.url.page(slug), pageDate[slug])),
     ...cats.rows.map((c) => u(ADDR.url.category(c.slug))),
+    ...brands.filter((b) => b.product_count > 0).map((b) => u(ADDR.url.brand(b.slug))),
     ...prods.rows.map((p) => u(ADDR.url.product(p.slug), p.updated_at))];
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>`);
 }));

@@ -16,7 +16,7 @@ const { HttpError } = require('../utils/errors');
 // Everything the store pages need to start (same shape the front end used in the demo)
 async function bootData() {
   const s = await getSettings();
-  const [cats, slides, ages, sales, nProducts, revs, revSummary] = await Promise.all([catalog.listCategories(), listBanners(), catalog.categoryAges(), catalog.hasSales(), catalog.countActive(), reviews.published(), reviews.summary()]);
+  const [cats, slides, ages, sales, nProducts, revs, revSummary, subs, brands] = await Promise.all([catalog.listCategories(), listBanners(), catalog.categoryAges(), catalog.hasSales(), catalog.countActive(), reviews.published(), reviews.summary(), catalog.categorySubs(), catalog.listBrands()]);
   const AGE_ORDER = ['0-2', '3-5', '6-8', '9+'];
   return {
     settings: {
@@ -46,7 +46,11 @@ async function bootData() {
     bankAccounts: orders.paymentMethods(s).includes('bank') ? s.bankAccounts : '',
     provinces: orders.PROVINCES,
     categories: cats.map((c) => ({ slug: c.slug, name: c.name, description: c.description, art: c.art, color: c.color, extra: c.extra_art, image: c.image, count: c.product_count,
-      ages: AGE_ORDER.filter((a) => (ages.get(c.id) || new Set()).has(a)) })),
+      ages: AGE_ORDER.filter((a) => (ages.get(c.id) || new Set()).has(a)), subs: subs.get(c.id) || [] })),
+    // brands with at least one visible toy (header menu, filters, "Shop by brand")
+    brands: brands.filter((b) => b.product_count > 0).map((b) => ({ slug: b.slug, name: b.name, logo: b.logo, featured: b.featured, count: b.product_count })),
+    // wish lists are saved to customer accounts once database/migrations/009_catalog_v6.sql has been run
+    wishlistSync: (await catalog.features()).v6,
   };
 }
 
@@ -61,28 +65,39 @@ exports.clearBootCache = () => { bootCache.clear(); homeCache.clear(); };
 //   promo: real figures for the banners (number of toys on offer, biggest real discount, newest toys).
 async function homeData() {
   const AGES = ['0-2', '3-5', '6-8', '9+'];
-  const [featured, offers, fresh, best, cats, newOnes, trending, recent, all, ...byAge] = await Promise.all([
-    catalog.listProducts({ type: 'featured', sort: 'featured', limit: 8 }),
+  const [featured, offers, fresh, best, cats, newOnes, trending, recent, all, learning, ...byAge] = await Promise.all([
+    catalog.listProducts({ type: 'featured', stock: 'in', sort: 'featured', limit: 40 }),
     catalog.listProducts({ type: 'sale', stock: 'in', sort: 'featured', limit: 12 }),
-    catalog.listProducts({ sort: 'new', limit: 24 }),
+    catalog.listProducts({ sort: 'new', stock: 'in', limit: 48 }),
     catalog.hasSales().then((y) => (y ? catalog.listProducts({ type: 'best', sort: 'best', limit: 8 }) : { items: [] })),
     catalog.listCategories(),
     catalog.listProducts({ type: 'new', limit: 1 }),
-    // 16 Dec: the "Trending now" home section was removed, so its database query is skipped (an empty list is still returned).
-    Promise.resolve({ items: [] }),
+    // "Trending now": only toys really ordered in the last 30 days (empty until there are such orders)
+    catalog.hasSales().then((y) => (y ? catalog.listProducts({ type: 'trending', sort: 'trending', stock: 'in', limit: 8 }) : { items: [] })),
     catalog.listProducts({ sort: 'new', limit: 8 }),
     catalog.listProducts({ sort: 'featured', limit: 8 }),
+    // "Learning & STEM" row
+    catalog.listProducts({ cat: 'learning-stem', stock: 'in', sort: 'featured', limit: 8 }),
     ...AGES.map((a) => catalog.listProducts({ age: a, sort: 'featured', limit: 8 })),
   ]);
   const byCat = await Promise.all(cats.filter((c) => Number(c.product_count) >= 1).map((c) => catalog.listProducts({ cat: c.slug, sort: 'featured', limit: 8 }).then((r) => [c.slug, r.items])));
   const off = offers.items.map((p) => Math.round((1 - p.price / p.compare_at) * 100));
   return {
-    featured: featured.items, offers: offers.items, fresh: fresh.items, best: best.items,
-    trending: trending.items, recent: recent.items, all: all.items, allCount: all.total,
+    // a mix of categories rather than eight toys from the category added last
+    featured: mixCategories(featured.items, 8), offers: offers.items, fresh: mixCategories(fresh.items, 16), best: best.items,
+    trending: trending.items, recent: recent.items, all: all.items, allCount: all.total, learning: learning.items,
     ages: Object.fromEntries(AGES.map((a, i) => [a, byAge[i].items])),
     categories: Object.fromEntries(byCat),
     promo: { saleCount: offers.total, maxOff: off.length ? Math.max(...off) : 0, newCount: newOnes.total },
   };
+}
+// Takes toys in turn from each category (keeping each category's order), so a row shows variety
+function mixCategories(items, n) {
+  const groups = new Map();
+  for (const p of items) { const k = p.category ? p.category.slug : ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+  const out = []; const lists = [...groups.values()];
+  for (let i = 0; out.length < n && lists.some((l) => l.length > i); i++) for (const l of lists) { if (l[i] && out.length < n) out.push(l[i]); }
+  return out;
 }
 const homeCache = memoryCache('home page data', () => homeData());
 exports.home = async (req, res) => {
@@ -101,19 +116,37 @@ exports.bootScript = async (req, res) => {
   res.send(`window.ZK_BOOT=${data};`);
 };
 
-exports.products = async (req, res) => { res.set('Cache-Control', 'no-cache'); res.json(await catalog.listProducts(req.query)); };
+exports.products = async (req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  const [list, facets] = await Promise.all([catalog.listProducts(req.query), req.query.facets === '1' ? catalog.facets(req.query) : null]);
+  res.json(facets ? { ...list, facets } : list);
+};
+
+// Header search box: up to 6 toys plus matching categories and brands
+exports.suggest = async (req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  res.json(await catalog.suggest(req.query.q));
+};
+
+exports.brands = async (req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  res.json({ items: (await catalog.listBrands()).filter((b) => b.product_count > 0).map((b) => ({ slug: b.slug, name: b.name, description: b.description, logo: b.logo, featured: b.featured, count: b.product_count })) });
+};
+exports.brand = async (req, res) => {
+  const b = await catalog.getBrand(req.params.slug);
+  if (!b) throw new HttpError('Brand not found', 404);
+  res.set('Cache-Control', 'no-cache');
+  res.json({ slug: b.slug, name: b.name, description: b.description, logo: b.logo, count: b.product_count });
+};
 
 exports.product = async (req, res) => {
   const p = await catalog.getProduct(req.params.slug);
   if (!p) throw new HttpError('Product not found', 404);
-  // "You may also like": toys from the same category first, topped up with top picks so the row has 4 toys
-  const related = p.category ? (await catalog.listProducts({ cat: p.category.slug, exclude: p.id, limit: 4 })).items : [];
-  if (related.length < 4) {
-    const more = (await catalog.listProducts({ exclude: p.id, sort: 'featured', stock: 'in', limit: 12 })).items;
-    for (const x of more) { if (related.length >= 4) break; if (!related.some((r) => r.id === x.id)) related.push(x); }
-  }
+  // "You may also like" (same subcategory, then category, then top picks), "Frequently bought together" (real orders
+  // only) and the product's published reviews
+  const [related, together, revs] = await Promise.all([catalog.related(p, 8), catalog.boughtTogether(p.id, 3), reviews.forProduct(p.id)]);
   res.set('Cache-Control', 'no-cache');
-  res.json({ product: p, related });
+  res.json({ product: p, related, together, reviews: revs });
 };
 
 exports.page = async (req, res) => {
@@ -191,7 +224,7 @@ exports.submitReview = async (req, res) => {
   if (b.website) return res.status(201).json({ ok: true }); // hidden field filled in = a spam bot
   const rating = b.rating === '' || b.rating === undefined ? null : b.rating;
   if (rating === null) throw new HttpError('Please choose 1 to 5 stars.');
-  await reviews.submit({ name: b.name, place: b.place, text: b.text, rating, title: b.title, order_number: b.order_number });
+  await reviews.submit({ name: b.name, place: b.place, text: b.text, rating, title: b.title, order_number: b.order_number, product: b.product });
   res.status(201).json({ ok: true });
 };
 

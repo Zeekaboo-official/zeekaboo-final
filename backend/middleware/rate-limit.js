@@ -35,6 +35,8 @@ module.exports = {
   otpVerify: limiter(20, 15, 'Too many tries. Please wait 15 minutes and ask for a new code.'),
   orders: limiter(20, 15),
   quote: limiter(300, 15),
+  suggest: limiter(600, 15),
+  wishlist: limiter(300, 15),
   track: limiter(30, 15),
   newsletter: limiter(10, 60, 'Too many sign-ups from this connection. Please try again later.'),
   reviews: limiter(3, 60, 'You have sent several reviews already. Thank you! Please try again later.'),

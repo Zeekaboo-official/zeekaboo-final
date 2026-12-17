@@ -1,8 +1,8 @@
 {
   "name": "zeekaboo-website",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "private": true,
-  "description": "Zeekaboo online toy store – Next.js storefront, customer accounts and admin panel (Express + PostgreSQL) on Cloudflare Workers (OpenNext + Static Assets + Hyperdrive + R2)",
+  "description": "Zeekaboo online toy store \u2013 Next.js storefront, customer accounts and admin panel (Express + PostgreSQL) on Cloudflare Workers (OpenNext + Static Assets + Hyperdrive + R2)",
   "main": "server.js",
   "scripts": {
     "dev": "wrangler dev",
@@ -17,6 +17,9 @@
     "pages": "node tools/pages.js",
     "migrate": "node backend/scripts/migrate.js",
     "seed": "node backend/scripts/seed.js",
+    "catalog:build": "node tools/catalog.js",
+    "catalog:import": "node backend/scripts/import-catalog.js",
+    "catalog:photos": "node tools/catalog-photos.js",
     "create-admin": "node backend/scripts/create-admin.js",
     "migrate-from-mysql": "node backend/scripts/migrate-from-mysql.js",
     "cf:login": "wrangler login",

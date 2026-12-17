@@ -58,7 +58,7 @@ async function clean(b = {}) {
   r.review_date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.review_date || '')) ? b.review_date : null;
   if (r.review_date && new Date(r.review_date) > new Date(Date.now() + 86400000)) throw new HttpError('The review date cannot be in the future.');
   // product: SKU or the product's web name (from its link /p/<web-name>)
-  const key = str(b.product, 120).replace(/^.*\/p\//, '').trim();
+  const key = str(b.product, 120).replace(/^.*\/(?:p|product)\//, '').trim();
   r.product_id = null;
   if (key) {
     const p = await query('SELECT id FROM products WHERE LOWER(sku) = LOWER($1) OR slug = $1 LIMIT 1', [key]);
@@ -89,12 +89,38 @@ async function update(id, b) {
 }
 async function remove(id) { return (await query('DELETE FROM reviews WHERE id=$1', [id])).rowCount > 0; }
 
-// From the website's feedback form: never published automatically, product not set by the customer
+// Published reviews of one product (product page → Reviews tab), newest first, with the star summary
+async function forProduct(productId) {
+  try {
+    const items = (await query(`SELECT r.id, r.name, r.place, r.text, r.rating, r.title, to_char(r.review_date, 'YYYY-MM-DD') AS review_date,
+        to_char(r.created_at, 'YYYY-MM-DD') AS created,
+        (r.order_number <> '' AND EXISTS (SELECT 1 FROM orders o WHERE o.number = r.order_number AND o.status <> 'cancelled')) AS verified
+      FROM reviews r WHERE r.published = TRUE AND r.product_id = $1 ORDER BY COALESCE(r.review_date, r.created_at::date) DESC, r.id DESC LIMIT 50`, [productId])).rows;
+    const rated = items.filter((r) => r.rating);
+    const counts = [5, 4, 3, 2, 1].map((n) => rated.filter((r) => r.rating === n).length);
+    const average = rated.length ? Math.round((rated.reduce((a, r) => a + r.rating, 0) / rated.length) * 10) / 10 : null;
+    return { items, summary: rated.length ? { average, count: rated.length, counts } : null };
+  } catch (e) {
+    if (notSetUp(e) || noDetails(e)) return { items: [], summary: null };
+    throw e;
+  }
+}
+
+// From the website's feedback form or a product page's review form: never published automatically.
+// product: the product's web name (only from the product page; checked to be a real, visible product)
 async function submit(b) {
-  try { return await create({ name: b.name, place: b.place, text: b.text, rating: b.rating, title: b.title, order_number: b.order_number, source: 'Website feedback form', published: false, position: 0 }); } catch (e) {
+  try {
+    let product = '';
+    if (b.product) {
+      const p = await query('SELECT slug FROM products WHERE slug = $1 AND active = TRUE', [str(b.product, 160)]);
+      if (!p.rows[0]) throw new HttpError('This product could not be found.');
+      product = p.rows[0].slug;
+    }
+    return await create({ name: b.name, place: b.place, text: b.text, rating: b.rating, title: b.title, order_number: b.order_number, product, source: product ? 'Website product review' : 'Website feedback form', published: false, position: 0 });
+  } catch (e) {
     if (notSetUp(e)) throw new HttpError('Sorry, reviews cannot be sent right now. Please contact us instead.', 503);
     throw e;
   }
 }
 
-module.exports = { published, summary, all, create, update, remove, submit };
+module.exports = { published, summary, all, create, update, remove, submit, forProduct };

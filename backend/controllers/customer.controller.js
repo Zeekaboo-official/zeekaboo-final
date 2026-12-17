@@ -114,3 +114,10 @@ exports.resetPassword = async (req, res) => {
   await startSession(req, id);
   res.json({ ok: true });
 };
+
+// ----- wish list (logged-in customers) -----
+const wishlist = require('../services/wishlist');
+exports.wishlist = async (req, res) => res.json(req.customer ? { ids: await wishlist.ids(req.customer.id) } : { guest: true, ids: [] });
+// body: { ids: [productId…] } – one toy (heart button) or the whole browser list after logging in
+exports.wishlistAdd = async (req, res) => res.json({ ids: await wishlist.add(req.customer.id, (req.body || {}).ids) });
+exports.wishlistRemove = async (req, res) => res.json({ ids: await wishlist.remove(req.customer.id, req.params.productId) });

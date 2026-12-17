@@ -17,6 +17,8 @@ r.post('/logout', c.logout);
 r.post('/forgot-password', limit.passwordReset, h(c.forgotPassword));
 r.post('/reset-password', limit.passwordReset, h(c.resetPassword));
 r.get('/me', h(c.me));
+// wish list: answers { guest: true } (not 401) when nobody is logged in, so the shop can check quietly
+r.get('/wishlist', h(c.wishlist));
 r.use(requireCustomer);
 r.put('/profile', h(c.updateProfile));
 r.put('/password', limit.login, h(c.changePassword));
@@ -25,4 +27,6 @@ r.post('/addresses', h(c.saveAddress));
 r.put('/addresses/:id', h(c.saveAddress));
 r.delete('/addresses/:id', h(c.deleteAddress));
 r.get('/orders', h(c.orders));
+r.post('/wishlist', limit.wishlist, h(c.wishlistAdd));
+r.delete('/wishlist/:productId', limit.wishlist, h(c.wishlistRemove));
 module.exports = r;

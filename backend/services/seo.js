@@ -6,8 +6,8 @@
 //   • structured data (JSON-LD): Organization + WebSite (home), Product + Offer + BreadcrumbList (products),
 //     CollectionPage + BreadcrumbList (categories), BreadcrumbList (information pages)
 //   • "noindex" for search results and pages that do not exist
-// Everything comes from the real shop data (Admin → Products / Categories / Pages / Settings). No ratings are added:
-// the shop has no product reviews. Used by backend/routes/site.routes.js.
+// Everything comes from the real shop data (Admin → Products / Categories / Brands / Pages / Settings). Star ratings
+// are added to a product only from its own published reviews with stars (never made up). Used by GET /api/seo.
 const config = require('../config');
 const { query } = require('../db');
 const catalog = require('./catalog');
@@ -47,15 +47,30 @@ async function forPage(file, q) {
     if (!p) return { status: 404, title: `Product not found | ${store}`, description: home.description, robots: 'noindex' };
     const url = config.baseUrl + ADDR.url.product(p.slug);
     const imgs = (p.images || []).map((i) => abs(i.large));
-    const desc = clip(p.description || `${p.name}${p.ages && p.ages.length ? ` for ages ${p.ages.map(AGE).join(', ')}` : ''}. Rs ${p.price.toLocaleString('en-US')} at ${store}, delivered across Pakistan.`);
+    const desc = clip((p.seo && p.seo.description) || p.description || `${p.name}${p.ages && p.ages.length ? ` for ages ${p.ages.map(AGE).join(', ')}` : ''}. Rs ${p.price.toLocaleString('en-US')} at ${store}, delivered across Pakistan.`);
     const prod = {
       '@context': 'https://schema.org', '@type': 'Product', name: p.name, url, description: clip(p.description || desc, 5000),
       offers: { '@type': 'Offer', url, priceCurrency: 'PKR', price: String(p.price), availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: store } },
     };
     if (imgs.length) prod.image = imgs;
-    if (p.category) prod.category = p.category.name;
+    if (p.category) prod.category = p.subcategory ? `${p.category.name} > ${p.subcategory.name}` : p.category.name;
+    if (p.sku) prod.sku = p.sku;
+    if (p.brand) prod.brand = { '@type': 'Brand', name: p.brand.name };
+    if (p.rating && p.rating.count > 0) prod.aggregateRating = { '@type': 'AggregateRating', ratingValue: String(p.rating.average), reviewCount: p.rating.count, bestRating: '5', worstRating: '1' };
     const bc = [['Home', '/']].concat(p.category ? [[p.category.name, ADDR.url.category(p.category.slug)]] : [['All toys', '/shop']]).concat([[p.name, url]]);
-    return { title: `${p.name} | ${store}`, description: desc, canonical: url, image: imgs[0], type: 'product', data: [prod, crumbs(bc)] };
+    return { title: (p.seo && p.seo.title) || `${p.name} | ${store}`, description: desc, canonical: url, image: imgs[0], type: 'product', data: [prod, crumbs(bc)] };
+  }
+
+  if (file === 'pages/brand.html') {
+    const b = q.b ? await catalog.getBrand(q.b) : null;
+    if (!b) return { status: 404, title: `Brand not found | ${store}`, description: home.description, robots: 'noindex' };
+    const url = config.baseUrl + ADDR.url.brand(b.slug);
+    const desc = clip(b.description ? `${b.description} Shop ${b.product_count} ${b.name} toys at ${store}, delivered across Pakistan.` : `Shop ${b.product_count} ${b.name} toys at ${store}, delivered across Pakistan.`);
+    const filtered = Object.keys(q).some((k) => k !== 'b');
+    return {
+      title: `${b.name} toys | ${store}`, description: desc, canonical: url, type: 'website', robots: filtered ? 'noindex, follow' : '', image: b.logo ? abs(b.logo) : undefined,
+      data: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${b.name} toys`, url, description: desc }, crumbs([['Home', '/'], ['All toys', '/shop'], [b.name, url]])],
+    };
   }
 
   if (file === 'pages/category.html') {

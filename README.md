@@ -5,8 +5,12 @@ card & wallet via PayFast), order tracking, emails, and the admin panel. It runs
 deploys from GitHub, with the data in **Neon PostgreSQL** (through Cloudflare Hyperdrive) and uploaded photos in
 **Cloudflare R2**.
 
-Version 5 (December 2026) rebuilt every customer page in **Next.js + React + TypeScript** with a new design. The
-backend, database, payments, admin panel, Cloudflare resources and GitHub deployment are the same as before.
+Version 5 (December 2026) rebuilt every customer page in **Next.js + React + TypeScript** with a new design.
+Version 6 adds a **starter catalogue of 216 toys** (232 with the original 16), **brands**, product **types**
+(subcategories), **wish lists**, **search suggestions**, a richer **product page** (tabs, specifications, reviews and a
+review form, "frequently bought together", recently viewed), a **category menu**, new home page sections and 15 new toy
+illustrations. Report: `docs/V6_REPORT_DEC17.md`. The backend, payments, admin panel, Cloudflare resources and GitHub
+deployment are the same; the database gets one additive update (`database/migrations/009_catalog_v6.sql`).
 
 Contents: [1 How it works](#1-how-it-works) · [2 Folder structure](#2-folder-structure) ·
 [3 Run it on your computer](#3-run-it-on-your-computer) · [4 Settings and secrets](#4-settings-and-secrets) ·
@@ -56,24 +60,28 @@ Hourly Cron Trigger → cancel online orders unpaid for 24 h, delete expired ses
 │   ├── app/                      one folder per address: page.tsx (+ layout.tsx = header/footer frame)
 │   │   ├── page.tsx              home page          ├── shop/            All toys + search (/shop?q=…)
 │   │   ├── category/[slug]/      /category/<name>   ├── product/[slug]/  /product/<name>
+│   │   ├── brand/[slug]/         /brand/<name>      ├── wishlist/        the visitor's wish list
 │   │   ├── checkout/  order/[number]/  track-order/
 │   │   ├── about/ contact/ shipping-delivery/ returns-refunds/ privacy-policy/ terms-and-conditions/  page/[slug]/
 │   │   ├── account/ login/ register/ forgot-password/ reset-password/
 │   │   └── not-found.tsx  error.tsx  global-error.tsx
 │   ├── components/               reusable parts
-│   │   ├── layout/               announcement bar, header, category bar, menu & cart drawers, footer, toast
+│   │   ├── layout/               announcement bar, header, search suggestions, category bar + menu, drawers, footer
 │   │   ├── home/                 hero slider, product rows, shop by age, reviews, videos, store visit…
-│   │   ├── product/              product card, price, picture, gallery + photo viewer, buy box
+│   │   ├── product/              product card, wish-list heart, gallery + photo viewer, buy box, tabs, review form,
+│   │   │                         bought together, recently viewed
+│   │   ├── wishlist/             wish list page
 │   │   ├── shop/                 filters + results (shop-state.ts = filter rules)
 │   │   ├── checkout/  order/  account/  content/   (contact form, information pages)
 │   │   └── ui/                   icons, breadcrumbs, section heading, sliders…
-│   ├── lib/                      store.tsx (cart & shared state) · api.ts (browser → /api) ·
+│   ├── lib/                      store.tsx (cart & shared state) · lists.tsx (wish list, recently viewed) · api.ts ·
 │   │                             server-api.ts (server → backend) · seo.tsx · format.ts · site.ts ★ · types.ts
 │   └── styles/                   tokens.css ★ (colours, fonts, spacing) · base · components · layout · home · pages
 ├── backend/                      Express API (unchanged business logic)
 │   ├── app.js  config/  db/  middleware/  routes/  controllers/  services/  utils/
 │   └── scripts/                  migrate, seed, create-admin, check, migrate-from-mysql
 ├── database/                     setup.sql (all tables) · seed.sql (store content) · migrations/
+│   └── catalog/                  starter catalogue: products.js (data) → catalog.sql / catalog.csv, photos-needed.csv
 ├── public/                       static files (copied into .open-next/assets by the build)
 │   ├── admin/                    admin panel pages (written by tools/pages.js)
 │   ├── assets/                   fonts, images, icons, videos, admin CSS/JS, addresses.js (shared address rules),
@@ -81,7 +89,8 @@ Hourly Cron Trigger → cancel online orders unpaid for 24 h, delete expired ses
 │   ├── pages/404.html            "not found" page for backend addresses
 │   └── _headers                  security headers and caching for static files
 ├── worker/index.js               Cloudflare entry: routing, CSP nonce, backend bridge, redirects, cron
-├── tools/pages.js                writes the admin page files from tools/pages.config.json
+├── tools/                        pages.js (admin page files) · catalog.js (build the catalogue files) ·
+│                                 catalog-photos.js (add photos named by SKU)
 ├── tests/                        api/ (backend), seo/ (search-engine parity), e2e/ (browser), support/ (mocks)
 ├── docs/                         guides (section 11); docs/archive/ = earlier update reports
 ├── next.config.ts  open-next.config.ts  tsconfig.json
@@ -156,10 +165,17 @@ PayFast secrets the online-payment option is shown as "coming soon" and cannot b
 
 ## 5. Database (Neon)
 
-The schema is unchanged by version 5: **no migration is needed** for this update.
+**Version 6 needs one database update**: `database/migrations/009_catalog_v6.sql`. It only adds tables and columns
+(brands, product types, specifications, photo descriptions, wish lists) and changes no existing data. Run it once:
+Neon → SQL Editor → paste the file → Run (or `DATABASE_URL=… npm run migrate`). Until it is run the shop keeps working;
+brands, types, specifications and account wish lists simply stay hidden.
 
-New database: Neon → SQL Editor → run all of `database/setup.sql`, then `database/seed.sql` (or, from your computer
-with `DATABASE_URL` set: `npm run migrate` then `npm run seed`). Give Hyperdrive Neon's **direct** connection string
+**Starter catalogue** (optional, 216 toys): Neon → SQL Editor → paste `database/catalog/catalog.sql` → Run (or
+`DATABASE_URL=… npm run catalog:import`, `-- --hidden` to add them hidden). Safe to run again; existing products are
+never changed. **Read `database/catalog/README.md` first**: prices, stock and facts must be checked, and photos added.
+
+New database: Neon → SQL Editor → run all of `database/setup.sql` (includes 009), then `database/seed.sql` (or, from
+your computer with `DATABASE_URL` set: `npm run migrate` then `npm run seed`). Give Hyperdrive Neon's **direct** connection string
 (connection pooling **off**, `?sslmode=require`). Details: `docs/POSTGRESQL.md`, `docs/CLOUDFLARE_DEPLOYMENT.md`.
 
 Future schema changes go in a new numbered file in `database/migrations/`; `npm run migrate` applies only the files
@@ -194,8 +210,8 @@ After a deploy: open `/healthz` (`{"ok":true,"database":"ok"}`), the home page, 
 First-time setup of a new Cloudflare account, the domain and PayFast: `docs/CLOUDFLARE_DEPLOYMENT.md`.
 Moving the live site safely, with rollback: `docs/LIVE_DEPLOYMENT.md`.
 
-**Rollback:** Workers & Pages → your Worker → Deployments → choose the previous version → **Rollback**. (The database
-is not changed by this update, so rolling back the Worker is enough.)
+**Rollback:** Workers & Pages → your Worker → Deployments → choose the previous version → **Rollback**. Version 5
+works with a database that has migration 009 (it ignores the new columns), so rolling back the Worker is enough.
 
 ## 7. Updating through GitHub
 
@@ -204,7 +220,7 @@ Every commit to `main` deploys the site.
 - **Best: GitHub Desktop or git** (no file limits): edit, commit, push. Work on a separate branch and merge into
   `main` when it is ready; Workers Builds can also build preview versions of other branches.
 - **GitHub website**: fine for editing one file (✏️ → Commit). Uploading a whole new version through the website is
-  limited to **100 files per upload**; this project has about 270 files, so upload folder by folder
+  limited to **100 files per upload**; this project has about 310 files, so upload folder by folder
   (`docs/LIVE_DEPLOYMENT.md`, Step 5), or use GitHub Desktop.
 - Never upload `node_modules/`, `.next/`, `.open-next/`, `.wrangler/`, `dist/`, `.env` or `.dev.vars`
   (`.gitignore` already excludes them).
@@ -217,13 +233,14 @@ server and PayFast (`tests/support/mocks.mjs`). Setup: `tests/README.md`.
 ```bash
 npm run test:mocks     # terminal 1: stand-in email server (2525) and PayFast (4010)
 npm run dev            # terminal 2: the site on 127.0.0.1:8787 with the test .dev.vars from tests/README.md
-npm test               # backend: store, accounts + email codes, admin, payments, rate limits (38 tests)
+npm test               # backend: store, accounts, admin, payments, rate limits, catalogue v6 (46 tests)
 npm run test:seo       # search-engine parity with the site before the redesign (37 addresses)
-npm run test:e2e       # browser journeys at phone / tablet / laptop widths, fails on any console or CSP error
+npm run test:e2e       # 13 browser journeys at phone / tablet / laptop widths, fails on any console or CSP error
 npm run typecheck      # TypeScript
 npm run check          # syntax, required files, links, settings
 ```
 
+`TEST_DATABASE_URL=postgresql://…local… npm test` also checks that the catalogue importer adds nothing the second time.
 The e2e tests need Playwright with Chromium (`npm i -D playwright && npx playwright install chromium` if your
 computer doesn't have it).
 
@@ -232,6 +249,10 @@ computer doesn't have it).
 | What | Where |
 |---|---|
 | Products, categories, prices, stock, photos, coupons, home slides, information page texts, announcements, delivery fees, payment options, contact details, social links, home videos and figures | **Admin panel** (`/admin/`) – no code needed |
+| Brands (logo, "Shop by brand" on the home page), a product's brand, type, key features, specifications, search words, search-engine title, photo descriptions | **Admin panel** → Brands, and the product form ("Product page details") |
+| Product photos for many toys at once | Admin → Products → Import → photos named by SKU (`ZKC-BT-01.jpg`, `ZKC-BT-01-2.jpg`…) |
+| The starter catalogue (before importing it) | `database/catalog/products.js`, then `npm run catalog:build` (see `database/catalog/README.md`) |
+| Toy illustrations shown until a photo is added | `src/lib/art.ts` (and `public/assets/js/art.js` for the admin previews) |
 | Colours, fonts, corner rounding, shadows | `src/styles/tokens.css` |
 | Order of the home page sections, hero slides, footer links, newsletter texts, search placeholder, sample reviews, default videos | `src/lib/site.ts` |
 | Look of one area | `src/styles/home.css` (home), `layout.css` (header, drawers, footer), `pages.css` (shop, product, checkout, order, account, information pages), `components.css` (buttons, cards, forms) |
@@ -263,6 +284,7 @@ After editing: `npm run typecheck`, try it with `npm run dev:web` (or `npm run d
 | `docs/CLOUDFLARE_DEPLOYMENT.md` | first setup: Neon, Hyperdrive, R2, GitHub, secrets, domain, PayFast |
 | `docs/LIVE_DEPLOYMENT.md` | moving the live zeekaboo.com safely, with checks and rollback |
 | `docs/LOCAL_DEVELOPMENT.md` | running everything on your computer |
+| `docs/V6_REPORT_DEC17.md` | version 6: live-site inspection, what changed, catalogue and photos, test results, limitations |
 | `docs/MODERNIZATION_REPORT_DEC17.md` | what version 5 changed, test results, what still needs checking with real accounts |
 | `docs/ADMIN_GUIDE.md`, `docs/OPERATIONS_GUIDE.md` | using the admin panel, daily operations |
 | `docs/PAYMENT_GATEWAYS.md`, `docs/NOTIFICATIONS.md`, `docs/POSTGRESQL.md` | PayFast, email / WhatsApp, database |
